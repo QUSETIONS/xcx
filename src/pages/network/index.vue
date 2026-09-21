@@ -54,12 +54,10 @@
       <scroll-view class="chip-scroll" scroll-x show-scrollbar="false">
         <view class="chip-row">
           <text class="chip" :class="{ active: cityFilter === 'all' }" @tap="setCity('all')">全部</text>
-          <text class="chip" :class="{ active: cityFilter === '上海' }" @tap="setCity('上海')">上海</text>
-          <text class="chip" :class="{ active: cityFilter === '北京' }" @tap="setCity('北京')">北京</text>
-          <text class="chip" :class="{ active: cityFilter === '深圳' }" @tap="setCity('深圳')">深圳</text>
-          <text class="chip" :class="{ active: cityFilter === '杭州' }" @tap="setCity('杭州')">杭州</text>
+          <text v-for="city in directoryCities" :key="city" class="chip" :class="{ active: cityFilter === city }" @tap="setCity(city)">{{ city }}</text>
         </view>
       </scroll-view>
+      <picker class="directory-industry-picker" :range="directoryIndustries" range-key="name" :value="peopleIndustryIndex" @change="setPeopleIndustry"><view>{{ directoryIndustries[peopleIndustryIndex].name }} ▾</view></picker>
       <scroll-view class="chip-scroll identity-filter-scroll" scroll-x show-scrollbar="false">
         <view class="chip-row">
           <text v-for="item in identityFilters" :key="item.value" class="chip" :class="{ active: identityFilter === item.value }" @tap="setIdentity(item.value)">{{ item.label }}</text>
@@ -69,12 +67,13 @@
       <view v-if="loading && !people.length" class="state-card"><view class="loading-dot" /><text>正在加载名单…</text></view>
       <view v-else-if="!loading && !people.length" class="state-card"><image src="/static/icons/users.svg" mode="aspectFit" /><text>暂时没有找到匹配的人</text><text class="state-action" @tap="clearSearch">清除筛选</text></view>
       <view v-if="loading && people.length" class="inline-refresh" aria-live="polite"><view class="loading-dot small" /><text>正在更新名单…</text></view>
+      <text v-if="people.some(isShowcaseProfile)" class="showcase-notice">示例资料，非真实用户。标注“示例资料”的档案不提供实际业务或回复。</text>
       <view v-if="people.length" class="people-list">
         <view class="person-card card-press" v-for="(person, index) in people" :key="person.id" @tap="goProfile(person.id)">
           <view class="person-top">
             <view class="person-avatar" :style="{ background: avatarColors[index % avatarColors.length] }"><image v-if="person.avatar" class="person-avatar-image" :src="person.avatar" mode="aspectFill" /><text v-else>{{ getInitial(person.nickname) }}</text></view>
             <view class="person-main">
-              <view class="person-name-line"><text class="person-name">{{ person.nickname }}</text><text v-if="person.kind === 'provider'" class="verified-label">已认证</text></view>
+              <view class="person-name-line"><text class="person-name">{{ person.nickname }}</text><text v-if="isShowcaseProfile(person)" class="showcase-label">示例资料</text><text v-else-if="person.kind === 'provider'" class="verified-label">已认证</text></view>
               <text class="person-company">{{ person.company || '媒合智联成员' }}<text v-if="person.city"> · {{ person.city }}</text></text>
             </view>
             <view class="follow-button" :class="{ following: person.followed, busy: followBusyId === String(person.id) }" @tap.stop="toggleFollow(person)">
@@ -165,6 +164,8 @@ import { useNavTitle } from '@/hooks/useNavTitle'
 import { toastError } from '@/utils/feedback'
 import { useUserStore } from '@/stores/user'
 import { requirePageLogin } from '@/utils/require-login'
+import { displayProfile, isShowcaseProfile } from '@/utils/showcase-profile'
+import { DEMAND_CATEGORIES, REGIONS } from '@/config/constants'
 useNavTitle('titles.network')
 
 const activeTab = ref('people')
@@ -173,6 +174,10 @@ const industryFilter = ref('all')
 const cityFilter = ref('all')
 const identityFilter = ref('all')
 const keyword = ref('')
+const directoryCities = REGIONS.filter(city => city !== '全国')
+const directoryIndustries = [{ id: '', name: '全部行业' }, ...DEMAND_CATEGORIES.slice(10), ...DEMAND_CATEGORIES.slice(0, 10)]
+const peopleIndustryIndex = ref(0)
+function setPeopleIndustry(e) { peopleIndustryIndex.value = Number(e.detail.value); scheduleReload({ immediate: true }) }
 const sortActive = ref(false)
 const joinedOnly = ref(false)
 const joiningId = ref('')
@@ -227,6 +232,7 @@ const identityFilters = [
 ]
 
 const currentPeopleParams = computed(() => ({
+  category_id: directoryIndustries[peopleIndustryIndex.value].id,
   keyword: keyword.value,
   city: cityFilter.value === 'all' ? '' : cityFilter.value,
   identity: identityFilter.value === 'all' ? '' : identityFilter.value,
@@ -266,7 +272,7 @@ async function reload() {
     stats.value = overview?.stats || stats.value
     if (overview?.stats) lastOverviewAt = Date.now()
     if (requestedTab === 'people') {
-      people.value = Array.isArray(peopleResult?.list) ? peopleResult.list : []
+      people.value = Array.isArray(peopleResult?.list) ? peopleResult.list.map(displayProfile) : []
       peopleHasMore.value = Boolean(peopleResult?.has_more ?? peopleResult?.hasMore)
     } else {
       groups.value = Array.isArray(groupsResult?.list) ? groupsResult.list : []
@@ -312,7 +318,7 @@ async function loadMorePeople() {
       existingIds.add(id)
       return true
     })
-    people.value = [...people.value, ...uniqueNextList]
+    people.value = [...people.value, ...uniqueNextList.map(displayProfile)]
     peoplePage.value = nextPage
     peopleHasMore.value = Boolean(result?.has_more ?? result?.hasMore)
   } catch (error) {
@@ -333,7 +339,7 @@ function setGroupFilter(type) { groupFilter.value = type; joinedOnly.value = fal
 function setIndustryFilter(industry) { industryFilter.value = industry; joinedOnly.value = false; activeTab.value = 'groups'; scheduleReload() }
 function setJoinedFilter() { joinedOnly.value = !joinedOnly.value; groupFilter.value = 'all'; activeTab.value = 'groups'; scheduleReload() }
 function setActiveSort() { sortActive.value = !sortActive.value; scheduleReload() }
-function clearSearch() { keyword.value = ''; cityFilter.value = 'all'; identityFilter.value = 'all'; groupFilter.value = 'all'; joinedOnly.value = false; scheduleReload() }
+function clearSearch() { keyword.value = ''; cityFilter.value = 'all'; identityFilter.value = 'all'; peopleIndustryIndex.value = 0; groupFilter.value = 'all'; joinedOnly.value = false; scheduleReload() }
 function getInitial(value) { return String(value || '人').trim().slice(0, 1) || '人' }
 function formatCount(value) {
   const normalized = typeof value === 'string' ? value.replace(/[，,\s]/g, '') : value
@@ -448,6 +454,7 @@ onUnload(() => {
 </script>
 
 <style scoped lang="scss">
+.showcase-notice { display: block; padding: 12px; margin: 12px 0; background: #eee9e0; color: #65553e; font-size: 13px; line-height: 1.6; }.showcase-label { font-size: 12px; color: #806441; margin-left: 8px; }.directory-industry-picker { padding: 12px; margin: 10px 0; border: 1px solid #ddd5ca; border-radius: 8px; color: #5c2828; font-size: 14px; }
 .page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow: hidden; color: #27334f; background: #f5f7fb; box-sizing: border-box; }
 /* #ifdef H5 */
 .page { height: calc(100vh - 44px); }

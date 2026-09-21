@@ -10,6 +10,9 @@
       </view>
     </view>
 
+    <view class="directory-tabs"><button :class="{ selected: browseMode === 'demands' }" @tap="browseMode = 'demands'">找需求</button><button :class="{ selected: browseMode === 'people' }" @tap="browseMode = 'people'">找企业 / 联系人</button></view>
+    <PeopleDirectory v-if="browseMode === 'people'" />
+    <template v-else>
     <view class="search-row">
       <view class="search-box" :class="{ focused: searchFocused }">
         <image class="search-icon" src="/static/icons/search.svg" mode="aspectFit"/>
@@ -138,6 +141,7 @@
         <view class="empty-icon"><image src="/static/icons/tab/list.svg" mode="aspectFit" /></view>
         <text class="empty-text">{{ t('listPage.emptyDemand') }}</text>
         <text class="empty-hint" @tap="resetFilter">{{ t('listPage.clearFilter') }}</text>
+        <button class="directory-empty-action" @tap="browseMode = 'people'">查看企业与联系人</button>
       </view>
     </scroll-view>
 
@@ -147,16 +151,16 @@
     <view v-if="showCatPicker" class="picker-mask" @tap="showCatPicker = false">
       <view class="picker-panel" @tap.stop>
         <view class="picker-header"><text>{{ t('listPage.selectCategory') }}</text><text class="picker-close" @tap="showCatPicker = false">✕</text></view>
-        <text class="picker-group-label">市场与专业服务</text>
+        <text class="picker-group-label">产业、资本与技术</text>
         <view class="picker-grid">
           <view class="picker-opt" :class="{ active: !currentCat }" @tap="selectCat(null)"><text>{{ t('common.all') }}</text></view>
-          <view class="picker-opt" :class="{ active: currentCat === categoryId(cat) }" v-for="cat in mediaCategories" :key="categoryId(cat)" @tap="selectCat(categoryId(cat))">
+          <view class="picker-opt" :class="{ active: currentCat === categoryId(cat) }" v-for="cat in industryCategories" :key="categoryId(cat)" @tap="selectCat(categoryId(cat))">
             <text>{{ categoryName(categoryId(cat), cat.name) }}</text>
           </view>
         </view>
-        <text class="picker-group-label industry">产业与技术合作</text>
+        <text class="picker-group-label industry">企业、渠道与专业服务</text>
         <view class="picker-grid">
-          <view class="picker-opt" :class="{ active: currentCat === categoryId(cat) }" v-for="cat in industryCategories" :key="categoryId(cat)" @tap="selectCat(categoryId(cat))">
+          <view class="picker-opt" :class="{ active: currentCat === categoryId(cat) }" v-for="cat in mediaCategories" :key="categoryId(cat)" @tap="selectCat(categoryId(cat))">
             <text>{{ categoryName(categoryId(cat), cat.name) }}</text>
           </view>
         </view>
@@ -198,6 +202,7 @@
         </view>
       </view>
     </view>
+    </template>
   </view>
 </template>
 
@@ -212,7 +217,9 @@ import { a11yStyle } from '@/utils/accessibility'
 import { t } from '@/i18n'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { hasStoredAccessToken } from '@/utils/session'
+import PeopleDirectory from '@/components/PeopleDirectory.vue'
 useNavTitle('titles.demandHall')
+const browseMode = ref('demands')
 
 const categories = ref([...DEMAND_CATEGORIES])
 const regions = REGIONS
@@ -243,7 +250,7 @@ const currentCat = ref(null)
 const currentRegion = ref(null)
 const currentQuoteType = ref(null)
 const currentSort = ref('latest')
-const currentCatName = computed(() => categories.value.find(c => (c.id || c._id) === currentCat.value)?.name || '')
+const currentCatName = computed(() => categoryName(currentCat.value, categories.value.find(c => (c.id || c._id) === currentCat.value)?.name))
 const mediaCategories = computed(() => categories.value.filter((item) => categoryNumber(item) <= 10))
 const industryCategories = computed(() => categories.value.filter((item) => categoryNumber(item) > 10))
 const quoteFilterLabel = computed(() => currentQuoteType.value ? quoteTypes.value.find(q => q.value === currentQuoteType.value)?.label || t('demand.quote') : t('demand.quote'))
@@ -436,6 +443,7 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 </script>
 
 <style lang="scss" scoped>
+.directory-tabs { display: flex; flex-shrink: 0; gap: 10px; margin-bottom: 14px; }.directory-tabs button,.directory-empty-action { margin: 0; padding: 10px 16px; border-radius: 8px; background: #eee9e0; color: #5c2828; font-size: 15px; line-height: 1.5; }.directory-tabs button { flex: 1; }.directory-tabs .selected { background: #5c2828; color: #fffaf4; }.directory-tabs button::after { border: 0; }.directory-empty-action { margin-top: 18px; }
 .page { display: flex; flex-direction: column; min-height: 100vh; height: 100vh; overflow: hidden; box-sizing: border-box; background: #F5F7FB; padding: 18rpx 24rpx 0; color: #303B57; }
 /* #ifdef H5 */
 .page { height: calc(100vh - 44px); }
@@ -561,10 +569,10 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 .publish-fab text { font-size: 21rpx; font-weight: 650; }
 
 .picker-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1200; display: flex; align-items: flex-end; }
-.picker-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; }
+.picker-panel { width: 100%; max-height: 80vh; overflow-y: auto; box-sizing: border-box; padding: 32rpx; padding-bottom: calc(32rpx + env(safe-area-inset-bottom)); background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; }
 .picker-header { display: flex; justify-content: space-between; margin-bottom: 24rpx; font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
 .picker-close { color: rgba(0,0,0,0.4); padding: 4rpx; }
-.picker-grid { display: flex; flex-wrap: wrap; }
+.picker-grid { display: flex; flex-wrap: wrap; gap: 12rpx; }
 .picker-list { display: flex; flex-direction: column; }
 .picker-opt { padding: 14rpx 28rpx; border-radius: 20rpx; font-size: 26rpx; background: #F5F6FA; color: rgba(0,0,0,0.6); }
 .picker-opt.active { background: rgba(255,107,53,0.1); color: #FF6B35; font-weight: bold; }

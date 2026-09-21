@@ -8,7 +8,7 @@
   <view v-else-if="user" class="page" :style="a11yStyle">
     <view class="profile-hero" :style="{ background: coverColor }">
       <view class="hero-orb hero-orb-one" /><view class="hero-orb hero-orb-two" />
-      <view class="profile-kicker"><text>独立的人</text><text v-if="user.verified" class="verified-badge">已认证</text></view>
+      <view class="profile-kicker"><text>{{ isShowcaseProfile(user) ? '示例资料 · 非真实用户' : '独立的人' }}</text><text v-if="user.verified" class="verified-badge">已认证</text></view>
       <view class="profile-main">
         <view class="avatar" :style="{ background: avatarColor }"><text>{{ initial(user.nickname) }}</text></view>
         <view class="profile-copy">
@@ -125,6 +125,7 @@ import { toastError } from '@/utils/feedback'
 import { useUserStore } from '@/stores/user'
 import { hasStoredAccessToken } from '@/utils/session'
 import { requirePageLogin } from '@/utils/require-login'
+import { displayProfile, isShowcaseProfile } from '@/utils/showcase-profile'
 useNavTitle('titles.userProfile')
 
 const userId = ref('')
@@ -187,7 +188,7 @@ const { state: loadState, run: loadRequest } = useRequest(async (id) => {
     ? nextUser.userDemands
     : (demandsResult?.list || []).filter((item) => item.created_by === id)
   return {
-    user: merged,
+    user: displayProfile(merged),
     isFollowing: nextPerson?.followed ?? nextUser?.isFollowing ?? false,
     relationship: nextPerson?.friend_status || nextPerson?.friendStatus || 'none',
     posts,
