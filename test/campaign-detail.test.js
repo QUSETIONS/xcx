@@ -51,4 +51,13 @@ describe('活动详情页', () => {
     await flushPromises()
     expect(wrapper.find('.detail-state').text()).toContain('暂未找到这项活动')
   })
+
+  it('主题预览有独立详情，且即使误填报名链接也不能报名', async () => {
+    mocks.detail.mockResolvedValue({ id: 'activity_preview_20260921_opc', title: 'OPC服务分身交流', tag: '主题预览', desc: '交流议程', signup_url: 'https://example.com/signup' })
+    await onLoadCallback({ id: 'activity_preview_20260921_opc' })
+    await flushPromises()
+    expect(wrapper.text()).toContain('不是已确定场次')
+    expect(wrapper.find('.action-button').attributes()).toHaveProperty('disabled')
+    expect(wrapper.text()).not.toContain('复制报名链接')
+  })
 })

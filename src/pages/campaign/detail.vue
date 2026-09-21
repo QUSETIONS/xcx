@@ -50,7 +50,7 @@
         <text class="detail-copy">{{ signupDescription }}</text>
       </view>
 
-      <button class="action-button" :disabled="ended" @tap="handleSignup">{{ actionText }}</button>
+      <button class="action-button" :disabled="ended || preview" @tap="handleSignup">{{ actionText }}</button>
     </view>
 
     <view v-else class="detail-state">
@@ -66,6 +66,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { bridge } from '@/api/bridge'
 import { useRequest } from '@/hooks/useRequest'
 import { a11yStyle } from '@/utils/accessibility'
+import { isActivityPreview } from '@/utils/information-content'
 
 const campaignId = ref('')
 const campaign = ref(null)
@@ -136,16 +137,18 @@ const locationText = computed(() => {
   const values = [campaign.value.city, campaign.value.location].filter(Boolean).map(String)
   return [...new Set(values)].join(' · ') || '地点待定'
 })
-const canJoin = computed(() => Boolean(campaign.value && !ended.value && validSignup(campaign.value.signup_url)))
-const actionText = computed(() => canJoin.value ? '复制报名链接' : ended.value ? '活动已结束' : '报名方式待补充')
+const preview = computed(() => isActivityPreview(campaign.value))
+const canJoin = computed(() => Boolean(campaign.value && !ended.value && !preview.value && validSignup(campaign.value.signup_url)))
+const actionText = computed(() => preview.value ? '主题预览 · 暂未开放报名' : canJoin.value ? '复制报名链接' : ended.value ? '活动已结束' : '报名方式待补充')
 const signupDescription = computed(() => {
+  if (preview.value) return '这是活动方向的主题预览，不是已确定场次。时间、场地、主办方与费用待确认，当前不收取报名信息或费用。'
   if (ended.value) return '活动已结束，暂不接受新的报名。'
   if (canJoin.value) return '点击下方按钮复制报名链接，再按主办方要求完成报名。'
   return '主办方暂未补充报名链接，请留意后续通知或联系活动主办方。'
 })
 
 function handleSignup() {
-  if (!campaign.value || ended.value) return
+  if (!campaign.value || ended.value || preview.value) return
   if (!canJoin.value) {
     return uni.showModal({ title: '报名说明', content: '主办方暂未补充报名链接，请留意后续通知。', showCancel: false, confirmText: '知道了' })
   }

@@ -11,7 +11,7 @@
         <text class="account-index">ACCOUNT / PROFILE</text>
         <text class="page-kicker">我的档案</text>
         <text class="page-title">{{ userInfo.nickname || t('user.defaultNickname') }}</text>
-        <text class="identity-badge" :class="identityOffer.tone" @tap="goMember">{{ identityOffer.badge }} · {{ memberLevel.level }} ›</text>
+        <view class="identity-badge" :class="identityOffer.tone" @tap="goMember"><image class="identity-emblem" :src="`/static/icons/levels/${memberLevel.id}.svg`" mode="aspectFit" /><text>{{ identityOffer.badge }} · {{ memberLevel.level }} ›</text></view>
         <text class="page-subtitle">{{ userInfo.company || '先补全资料，再开始匹配' }}</text>
       </view>
       <view class="avatar-box"><text>{{ userInitial }}</text></view>
@@ -220,6 +220,7 @@ void followCount
 
 <style scoped lang="scss">
 .identity-badge { display: inline-block; margin-top: 12rpx; padding: 6rpx 16rpx; border-radius: 6rpx; font-size: 22rpx; background: #eae5dc; color: #635b50; }.identity-badge.blue { background: #e1edf8; color: #265b8a; }.identity-badge.gold { background: #f2e5c9; color: #7a561d; }
+.identity-badge { display: inline-flex; align-items: center; gap: 6px; }.identity-emblem { width: 26px; height: 26px; }
 .ai-plan-entry { display: flex; justify-content: space-between; align-items: center; gap: 20rpx; padding: 28rpx; margin: 18rpx 0; border: 1rpx solid #ded6c9; background: #fcfaf5; color: #5a2530; font-size: 24rpx; }
 .service-promotion { margin: 24rpx 0; padding: 32rpx; border-radius: 12rpx; background: #42212a; color: #fcfaf5; }.promotion-kicker,.promotion-title,.promotion-desc,.promotion-action { display: block; }.promotion-kicker { font-size: 22rpx; color: #e5cda7; }.promotion-title { margin: 18rpx 0; font-size: 34rpx; line-height: 1.5; font-weight: 650; }.promotion-desc { color: #eedfda; font-size: 25rpx; line-height: 1.7; }.promotion-action { margin-top: 26rpx; font-size: 26rpx; color: #e5cda7; }
 .page { box-sizing: border-box; min-height: 100vh; padding: 28rpx 36rpx 0; overflow: hidden; color: #25231f; background: #f7f6f2; }

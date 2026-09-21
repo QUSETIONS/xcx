@@ -3,7 +3,8 @@
     <view class="news-half">
       <view class="news-header"><view class="news-header-main"><text class="page-title">资讯</text><button class="refresh-button" :disabled="loading" @tap="load">{{ loading ? '更新中' : '刷新' }}</button></view><text class="today">{{ today }}</text><text class="news-subtitle">行业快讯 · 活动信息</text></view>
       <view class="news-panel">
-        <view class="section-heading"><text class="section-title">行业快讯速览</text><text class="section-count">{{ news.length }} 条快讯</text></view>
+        <view class="section-heading"><text class="section-title">行业与市场快讯</text><text class="section-count">{{ news.length }} 条资讯</text></view>
+        <text class="editorial-note">行业动态 · 股市资讯 · 投教资料。日期为原文发布日期，非实时行情，不构成投资建议。</text>
         <view v-if="loading && !news.length" class="empty-state">正在加载快讯…</view>
         <view v-else-if="newsError" class="empty-state"><text>快讯暂时加载失败</text><button @tap="load">重新加载</button></view>
         <scroll-view v-else-if="news.length" scroll-y class="news-feed">
@@ -24,7 +25,8 @@
       <view v-else class="activity-list">
         <view v-for="item in activities" :key="item.id || item._id" class="activity-card">
           <view v-if="validImage(item.cover)" class="activity-cover" @tap="openActivity(item)"><image :src="item.cover" mode="aspectFill" /><text class="activity-badge">{{ item.ended ? '已结束' : item.tag || '开放中' }}</text></view>
-          <view class="activity-copy"><text class="activity-title" @tap="openActivity(item)">{{ item.title }}</text><text class="activity-desc">{{ item.desc || item.subtitle }}</text><view class="activity-bottom"><view class="activity-meta"><text class="activity-category">{{ item.category || item.tag || '平台活动' }} · {{ item.tag || '活动' }}</text><text>{{ item.end || '时间以活动说明为准' }}{{ item.city ? ' · ' + item.city : '' }}</text><text v-if="item.registration_count != null">已有 {{ item.registration_count }} 人报名</text></view><button class="join-button" @tap="openActivity(item)">{{ !item.ended && !item.started && (item.group_id || validSignup(item.signup_url)) ? '立即参与' : '查看详情' }}</button></view></view>
+          <view v-else class="activity-cover activity-poster" @tap="openActivity(item)"><text class="activity-badge">{{ item.ended ? '已结束' : item.tag || '活动信息' }}</text><text class="poster-kicker">MEDIA MATCH</text><text class="poster-topic">{{ item.category || '交流活动' }}</text><text class="poster-city">{{ item.city || '线上交流' }}</text></view>
+          <view class="activity-copy"><text class="activity-title" @tap="openActivity(item)">{{ item.title }}</text><text class="activity-desc">{{ activitySummary(item) }}</text><view class="activity-bottom"><view class="activity-meta"><text class="activity-category">{{ item.category || item.tag || '平台活动' }} · {{ item.tag || '活动' }}</text><text>{{ item.end || '时间以活动说明为准' }}{{ item.city ? ' · ' + item.city : '' }}</text><text v-if="item.registration_count != null">已有 {{ item.registration_count }} 人报名</text></view><button class="join-button" @tap="openActivity(item)">{{ !isActivityPreview(item) && !item.ended && !item.started && (item.group_id || validSignup(item.signup_url)) ? '立即参与' : '查看详情' }}</button></view></view>
         </view>
       </view>
     </view>
@@ -37,6 +39,7 @@
 import { onMounted, ref, computed } from 'vue'
 import { bridge } from '@/api/bridge'
 import { a11yStyle } from '@/utils/accessibility'
+import { newsTime, isActivityPreview, activitySummary } from '@/utils/information-content'
 const loading = ref(false)
 const news = ref([])
 const activities = ref([])
@@ -57,13 +60,6 @@ async function load() {
   if (!newsError.value) news.value = asList(newsResult.value)
   if (!activityError.value) activities.value = asList(activityResult.value).filter(item => item.status !== 'disabled')
   loading.value = false
-}
-function newsTime(value) {
-  if (!value) return '时间待更新'
-  const normalized = String(value).trim().replace(' ', 'T')
-  const date = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized) ? normalized : normalized + 'Z')
-  if (Number.isNaN(date.getTime())) return '时间待更新'
-  return `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 }
 function validImage(url) { return /^(https?:\/\/|\/(?!\/))/i.test(String(url || '')) }
 function validSignup(url) { return /^https:\/\/[^\s]+$/i.test(String(url || '')) }
@@ -99,6 +95,11 @@ onMounted(load)
 .section-title { padding-left: 11px; border-left: 2px solid var(--accent, #b49460); color: var(--ink, #17232d); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 22px; font-weight: 400; letter-spacing: -.025em; line-height: 1.25; }
 .section-count { color: var(--ink-muted, #968f83); font-size: 12px; white-space: nowrap; }
 .news-feed { height: 240px; max-height: 30vh; }
+.editorial-note { display: block; margin: -4px 0 10px; color: #626b6d; font-size: 11px; line-height: 1.6; }
+.activity-poster { display: flex; box-sizing: border-box; flex-direction: column; justify-content: center; gap: 10px; padding: 30px 16px 12px; background: linear-gradient(135deg, #eee4d4, #fcfaf5); border: 1px solid #dfd1b9; color: #5a2530; }
+.poster-kicker { font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .1em; color: #8b7655; }
+.poster-topic { font-family: 'Songti SC', serif; font-size: 22px; line-height: 1.3; }
+.poster-city { font-size: 12px; color: #626b6d; }
 .news-item { display: block; width: 100%; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line-soft, rgba(23, 35, 45, .075)); border-radius: 0; background: transparent; text-align: left; line-height: 1.6; }
 .news-item:active { opacity: .7; }
 .news-meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--ink-muted, #968f83); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .02em; }
@@ -115,6 +116,7 @@ onMounted(load)
 .activity-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; }
 .activity-title { color: var(--ink, #17232d); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 18px; font-weight: 400; line-height: 1.45; overflow-wrap: anywhere; }
 .activity-desc { margin-top: 6px; color: var(--ink-soft, #626b6d); font-size: 13px; line-height: 1.55; }
+.activity-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .activity-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; }
 .activity-meta { display: flex; min-width: 0; flex-direction: column; gap: 4px; color: var(--ink-muted, #968f83); font-size: 11px; line-height: 1.45; }
 .activity-category { color: var(--brand, #5a2530); font-size: 12px; }

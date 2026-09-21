@@ -37,7 +37,7 @@ import { IDENTITY_OFFERS } from '@/data/service-offers'
 const userStore = useUserStore()
 const current = ref({ tier: 'free' })
 const offerFor = (id) => IDENTITY_OFFERS.find(item => item.id === id) || IDENTITY_OFFERS[0]
-const levels = computed(() => MEMBER_LEVELS.map(level => ({ ...level, name: offerFor(level.id).name, privileges: offerFor(level.id).benefits })))
+const levels = computed(() => MEMBER_LEVELS.map(level => ({ ...level, icon: `/static/icons/levels/${level.id}.svg`, name: offerFor(level.id).name, privileges: offerFor(level.id).benefits })))
 const activeLevel = computed(() => { const level = getMemberLevel(current.value); return { ...level, name: offerFor(level.id).name } })
 const currentLevel = computed(() => activeLevel.value.id)
 const currentRank = computed(() => activeLevel.value.rank)
@@ -76,12 +76,12 @@ onMounted(reload)
 .level-card.current { border-color: #5A2530; box-shadow: 0 8px 24px rgba(90, 37, 48, .08); }
 .level-card.locked { background: #FCFAF5; color: #626B6D; }
 .level-card-heading { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; }
-.level-card-heading image { width: 36px; height: 36px; flex-shrink: 0; }
+.level-card-heading image { width: 64px; height: 64px; flex-shrink: 0; }
 .level-number { display: block; font-size: 12px; letter-spacing: 1px; color: #968F83; margin-bottom: 4px; }
 .level-tagline { display: block; margin-top: 16px; color: #626B6D; font-size: 14px; line-height: 1.6; }
 .upgrade-button { margin: 0; padding: 6px 12px; border-radius: 6px; background: #F2EBDD; color: #5A2530; font-size: 13px; line-height: 1.5; }
 .upgrade-button::after { border: 0; }
-.locked .level-card-heading image { opacity: .5; filter: grayscale(1); }
+.locked .level-card-heading image { opacity: 1; }
 .lock-label { margin-left: auto; color: #A47B42; font-size: 12px; font-weight: 400; white-space: nowrap; }
 .level-benefits { display: flex; flex-direction: column; gap: 16px; padding: 32px 0; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
 .level-footer { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(23, 35, 45, .1); font-size: 14px; font-weight: 600; }
