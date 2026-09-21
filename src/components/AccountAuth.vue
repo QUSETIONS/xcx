@@ -121,6 +121,11 @@
               <view v-for="item in ORGANIZATION_TYPE_OPTIONS" :key="item.value" class="org-option" :class="{ active: form.organization_type === item.value }" @tap="form.organization_type = item.value">{{ item.label }}</view>
             </view>
           </view>
+          <view class="field inviter-name-field">
+            <view class="field-label-row"><text class="field-label">邀请人姓名</text><text class="field-hint">选填</text></view>
+            <input v-model="inviterName" class="field-input" type="text" maxlength="40" placeholder="可以单独填写邀请人的姓名" />
+            <text class="field-hint">姓名仅暂存在本页，不会提交；绑定邀请关系及领取权益请填写邀请码。</text>
+          </view>
           <view class="field invite-field">
             <view class="field-label-row"><text class="field-label">邀请码</text><text class="field-hint">可选，受邀人可单独选择权益</text></view>
             <view class="verification-wrap">
@@ -188,19 +193,19 @@
 
       <view class="legal-links">
         <text @tap="goLegal('agreement')">用户协议</text><text> · </text><text @tap="goLegal('privacy')">隐私政策</text>
-        <text class="legal-version">版本 {{ LEGAL_DOCUMENT_VERSION }}</text>
+        <text class="legal-version">版本 {{ legalVersion }}</text>
       </view>
     </view>
   </scroll-view>
 </template>
 
 <script setup>
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { bridge } from '@/api/bridge'
 import { useUserStore } from '@/stores/user'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { ENV } from '@/utils/env'
-import { LEGAL_DOCUMENT_VERSION } from '@/config/legal'
+import { legalBundle, refreshLegalBundle } from '@/utils/legal-bundle'
 
 const props = defineProps({ fixedParty: { type: String, default: '' }, inviteCode: { type: String, default: '' } })
 if (!props.fixedParty) useNavTitle('titles.login')
@@ -223,6 +228,15 @@ const resetChannel = ref('phone')
 const submitting = ref(false)
 const passwordVisible = ref(false)
 const consentChecked = ref(false)
+const inviterName = ref('')
+const legalVersion = computed(() => legalBundle.value.version)
+watch(legalVersion, () => {
+  if (consentChecked.value) {
+    consentChecked.value = false
+    formError.value = '协议已更新，请阅读当前版本并重新勾选同意。'
+  }
+})
+onMounted(() => { refreshLegalBundle().catch(() => { /* 离线时仍可阅读随包协议 */ }) })
 const formError = ref('')
 const codeSending = ref(false)
 const codeCountdown = ref(0)
@@ -249,11 +263,11 @@ const form = ref({
 })
 
 const consentPayload = computed(() => ({
-  agreement_consent: true,
-  privacy_consent: true,
-  legal_version: LEGAL_DOCUMENT_VERSION,
-  agreement_version: LEGAL_DOCUMENT_VERSION,
-  privacy_version: LEGAL_DOCUMENT_VERSION
+  agreement_consent: consentChecked.value,
+  privacy_consent: consentChecked.value,
+  legal_version: legalVersion.value,
+  agreement_version: legalVersion.value,
+  privacy_version: legalVersion.value
 }))
 
 function switchMode(next) {
@@ -337,6 +351,7 @@ function switchResetChannel(next) {
 
 function toggleConsent() {
   consentChecked.value = !consentChecked.value
+  if (consentChecked.value && /协议/.test(formError.value)) formError.value = ''
 }
 
 function validate() {
@@ -405,6 +420,16 @@ async function submit() {
       else uni.switchTab({ url: '/pages/index/index' })
     }, 300)
   } catch (error) {
+    if (Number(error?.code) === 428) {
+      consentChecked.value = false
+      try {
+        await refreshLegalBundle()
+        formError.value = '协议已更新，请阅读当前版本并重新勾选同意。'
+      } catch {
+        formError.value = '当前协议暂时无法加载，请检查网络后刷新页面再试。'
+      }
+      return
+    }
     formError.value = error?.message || (
       mode.value === 'register'
         ? '注册失败，请稍后重试'

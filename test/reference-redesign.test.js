@@ -3,17 +3,21 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import AccountAuth from '@/components/AccountAuth.vue'
 import MemberPage from '@/pages/member/index.vue'
 import InformationPage from '@/pages/information/index.vue'
+import ServicesPage from '@/pages/services/index.vue'
+import { legalBundle } from '@/utils/legal-bundle'
+import { LEGAL_DOCUMENTS, LEGAL_DOCUMENT_VERSION } from '@/config/legal'
 
 const mocks = vi.hoisted(() => ({
-  register: vi.fn(), requestCode: vi.fn(), preview: vi.fn(), member: vi.fn(), news: vi.fn(), campaigns: vi.fn(),
+  register: vi.fn(), requestCode: vi.fn(), preview: vi.fn(), member: vi.fn(), news: vi.fn(), campaigns: vi.fn(), legal: vi.fn(),
   user: { userInfo: { usage_credits: 3 }, isLoggedIn: true }
 }))
 vi.mock('@/stores/user', () => ({ useUserStore: () => ({ ...mocks.user, register: mocks.register }) }))
 vi.mock('@/hooks/useNavTitle', () => ({ useNavTitle: () => {} }))
+vi.mock('@dcloudio/uni-app', () => ({ onLoad: () => {} }))
 vi.mock('@/utils/require-login', () => ({ requirePageLogin: async () => true }))
 vi.mock('@/api/bridge', () => ({ bridge: {
   user: { requestRegisterCode: mocks.requestCode }, intake: { invitePreview: mocks.preview },
-  member: { current: mocks.member }, information: { news: mocks.news, activities: mocks.campaigns }
+  member: { current: mocks.member }, information: { news: mocks.news, activities: mocks.campaigns }, config: { legal: mocks.legal }
 } }))
 
 const wrappers = []
@@ -27,6 +31,8 @@ beforeEach(() => {
   mocks.member.mockResolvedValue({ certification_level: 'C', tier: 'pro', name: '优享级', expire: '2999-10-15' })
   mocks.news.mockResolvedValue([])
   mocks.campaigns.mockResolvedValue([])
+  legalBundle.value = { version: LEGAL_DOCUMENT_VERSION, documents: LEGAL_DOCUMENTS }
+  mocks.legal.mockResolvedValue(legalBundle.value)
 })
 afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()); vi.useRealTimers() })
 
@@ -55,6 +61,7 @@ describe('参考图改版实际交互', () => {
     await wrapper.find('input[placeholder="所在公司或机构"]').setValue('测试机构')
     await wrapper.find('input[placeholder="例如：市场负责人"]').setValue('负责人')
     await wrapper.find('input[placeholder="例如：上海"]').setValue('上海')
+    await wrapper.find('input[placeholder="可以单独填写邀请人的姓名"]').setValue('邀请人测试')
     await wrapper.find('.primary-btn').trigger('tap')
     expect(mocks.register).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('请选择你的机构类型')
@@ -68,33 +75,101 @@ describe('参考图改版实际交互', () => {
     expect(mocks.register).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('请先阅读并同意用户协议和隐私政策')
     await wrapper.find('.consent-row').trigger('tap')
+    expect(wrapper.find('.form-error').exists()).toBe(false)
     await wrapper.find('.primary-btn').trigger('tap')
     await flushPromises()
     expect(mocks.register).toHaveBeenCalledWith(expect.objectContaining({ registration_party: workflow, organization_type: 'capital', workflow_role: workflow, code: '012345', agreement_consent: true }))
+    expect(mocks.register.mock.calls[0][0]).not.toHaveProperty('inviter_name')
+    expect(JSON.stringify(mocks.register.mock.calls[0][0])).not.toContain('邀请人测试')
     await vi.advanceTimersByTimeAsync(300)
     expect(uni.reLaunch).toHaveBeenCalledWith({ url: '/pages/intake/index' })
   })
 
-  it('原专业会员直接对应优享级，旧认证字段不影响权益', async () => {
+  it('现有会员映射蓝标，AI服务包单独展示，咨询不会改变当前权益', async () => {
     const wrapper = render(MemberPage)
     await flushPromises()
     expect(wrapper.findAll('.level-card')).toHaveLength(3)
-    expect(wrapper.find('.level-card.current').text()).toContain('优享级')
+    expect(wrapper.find('.level-card.current').text()).toContain('蓝标会员')
     expect(wrapper.findAll('.level-card.locked')).toHaveLength(1)
     expect(wrapper.text()).toContain('2999-10-15')
     expect(wrapper.text()).toContain('3 次')
-    expect(wrapper.text()).not.toMatch(/OPC|认证|路线图|专家/)
+    expect(wrapper.findAll('.package-option')).toHaveLength(3)
+    expect(wrapper.text()).toContain('¥5999')
+    expect(wrapper.text()).toContain('¥9999')
+    expect(wrapper.text()).toContain('¥199')
+    expect(wrapper.text()).not.toMatch(/路线图|专家/)
     await wrapper.find('.upgrade-button').trigger('tap')
-    expect(uni.showModal).toHaveBeenCalledWith(expect.objectContaining({ title: '了解尊享级', content: expect.stringContaining('暂未开放') }))
+    expect(uni.showModal).toHaveBeenCalledWith(expect.objectContaining({ title: '了解金标会员', content: expect.stringContaining('暂未开放') }))
+    expect(wrapper.find('.level-card.current').text()).toContain('蓝标会员')
   })
 
   it('过期会员恢复基础级但仍显示邀请余额，不再显示过期等级特权', async () => {
     mocks.member.mockResolvedValue({ tier: 'enterprise', expire: '2020-01-01' })
     const wrapper = render(MemberPage)
     await flushPromises()
-    expect(wrapper.find('.level-card.current').text()).toContain('基础级')
+    expect(wrapper.find('.level-card.current').text()).toContain('普通用户')
     expect(wrapper.text()).toContain('原等级已到期')
     expect(wrapper.text()).toContain('3 次')
+  })
+
+  it('广告页区分甲乙方，双方保留OPC服务，二维码占位不伪装为可扫码', async () => {
+    const wrapper = render(ServicesPage)
+    expect(wrapper.text()).toContain('投资 Agent 定制')
+    expect(wrapper.text()).toContain('OPC 服务分身')
+    await wrapper.findAll('.party-tabs button')[1].trigger('tap')
+    expect(wrapper.text()).toContain('个人 OPC')
+    expect(wrapper.text()).not.toContain('投资 Agent 定制')
+    await wrapper.find('.service-dock button').trigger('tap')
+    expect(wrapper.find('.contact-dialog').text()).toContain('群二维码待补充')
+    expect(wrapper.find('.contact-dialog').text()).toContain('暂不能扫码')
+    await wrapper.find('.contact-dialog .secondary').trigger('tap')
+    expect(wrapper.find('.contact-dialog').exists()).toBe(false)
+  })
+
+  it('协议更新后撤销旧勾选，不沿用旧版本的同意状态', async () => {
+    const wrapper = render(AccountAuth, { fixedParty: 'capital' })
+    await flushPromises()
+    await wrapper.find('.consent-row').trigger('tap')
+    expect(wrapper.find('.consent-box.checked').exists()).toBe(true)
+    legalBundle.value = { ...legalBundle.value, version: '2026-09-22' }
+    await flushPromises()
+    expect(wrapper.find('.consent-box.checked').exists()).toBe(false)
+    expect(wrapper.find('.form-error').text()).toContain('协议已更新')
+    expect(mocks.register).not.toHaveBeenCalled()
+  })
+
+  it.each(['capital', 'project'])('%s 注册读取服务端协议版本，428后必须重新同意才可重试', async (party) => {
+    vi.useFakeTimers()
+    const serverBundle = version => ({ version, documents: Object.fromEntries(Object.entries(LEGAL_DOCUMENTS).map(([key, doc]) => [key, { ...doc, version }])) })
+    // 重现线上后端仍使用七月版本、前端随包协议是九月版本的情况。
+    mocks.legal.mockResolvedValue(serverBundle('2026-07-19'))
+    const wrapper = render(AccountAuth, { fixedParty: party })
+    await flushPromises()
+    expect(wrapper.find('.legal-version').text()).toContain('2026-07-19')
+    const fields = [
+      ['请输入姓名或常用称呼', '协议测试'], ['请输入11位手机号', '13900000001'],
+      ['至少8位，包含字母和数字', 'TestPass123'], ['再输入一次密码', 'TestPass123'],
+      ['所在公司或机构', '测试机构'], ['例如：市场负责人', '负责人'],
+      ['例如：上海', '上海'], ['请输入6位验证码', '012345']
+    ]
+    for (const [placeholder, value] of fields) await wrapper.find(`input[placeholder="${placeholder}"]`).setValue(value)
+    await wrapper.findAll('.org-option')[1].trigger('tap')
+    await wrapper.find('.consent-row').trigger('tap')
+    mocks.register.mockRejectedValueOnce(Object.assign(new Error('请先阅读并同意用户协议和隐私政策'), { code: 428 }))
+    mocks.legal.mockResolvedValue(serverBundle('2026-09-22'))
+    await wrapper.find('.primary-btn').trigger('tap')
+    await flushPromises()
+    expect(mocks.register).toHaveBeenCalledWith(expect.objectContaining({ legal_version: '2026-07-19', agreement_version: '2026-07-19', privacy_version: '2026-07-19' }))
+    expect(wrapper.find('.consent-box.checked').exists()).toBe(false)
+    expect(wrapper.find('.form-error').text()).toContain('协议已更新')
+    expect(wrapper.find('.legal-version').text()).toContain('2026-09-22')
+    await wrapper.find('.primary-btn').trigger('tap')
+    expect(mocks.register).toHaveBeenCalledTimes(1)
+    mocks.register.mockResolvedValueOnce({})
+    await wrapper.find('.consent-row').trigger('tap')
+    await wrapper.find('.primary-btn').trigger('tap')
+    await flushPromises()
+    expect(mocks.register).toHaveBeenLastCalledWith(expect.objectContaining({ legal_version: '2026-09-22', agreement_consent: true, privacy_consent: true }))
   })
 
   it('快讯失败不会抹掉活动，刷新后可以阅读新闻正文', async () => {

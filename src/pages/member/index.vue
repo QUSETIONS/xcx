@@ -1,6 +1,6 @@
 <template>
   <view class="level-page" :style="a11yStyle">
-    <view class="level-heading"><text class="page-title">我的等级与权益</text><text class="page-desc">让每一次连接，都多一些合作可能。</text></view>
+    <view class="level-heading"><text class="page-title">我的身份等级</text><text class="page-desc">普通、蓝标、金标，让每一次连接多一些合作可能。</text></view>
     <view v-if="loadState === 'loading'" class="page-state">正在读取等级…</view>
     <view v-else-if="loadState === 'error'" class="page-state"><text>等级信息加载失败</text><button @tap="reload">重新加载</button></view>
     <template v-else>
@@ -8,17 +8,19 @@
         <view v-for="level in levels" :key="level.id" class="level-card" :class="{ current: currentLevel === level.id, locked: level.rank > currentRank }">
           <view class="level-card-heading"><image :src="level.icon" mode="aspectFit" /><view><text class="level-number">{{ level.level }}</text><text>{{ level.name }}</text></view><text v-if="level.rank > currentRank" class="lock-label">可升级</text></view>
           <text class="level-tagline">{{ level.tagline }}</text>
+          <text class="identity-price">¥{{ offerFor(level.id).price }}<text class="price-period"> / {{ offerFor(level.id).period }}</text></text>
           <view class="level-benefits"><text v-for="benefit in level.privileges" :key="benefit">{{ benefit }}</text></view>
           <view class="level-footer"><text>{{ currentLevel === level.id ? '当前等级' : level.rank < currentRank ? '已包含此级权益' : '升级后享有' }}</text><button v-if="level.rank > currentRank" class="upgrade-button" @tap="showUpgrade(level)">了解升级</button></view>
         </view>
       </view>
-      <view class="level-explanation"><image src="/static/icons/shield.svg" mode="aspectFit" /><text>等级代表平台使用权益，甲乙方均适用。匹配数量是每轮上限，实际以符合条件的项目或团队为准；更高等级不保证成交，也不绕过联系授权。</text></view>
+      <view class="level-explanation"><image src="/static/icons/shield.svg" mode="aspectFit" /><text>身份会员甲乙方均适用，蓝标与金标按年提供服务；标识代表平台会员档位，不等同于资质核验。AI 工具与 OPC 服务包单独选择。</text></view>
       <view class="account-benefits">
-        <view><text class="benefits-title">我的现有权益</text><text class="benefits-desc">原会员等级、有效期、邀请奖励与优惠券继续保留。</text></view>
+        <view><text class="benefits-title">我的现有权益</text><text class="benefits-desc">现有等级、有效期、邀请奖励与优惠券继续保留。</text></view>
         <view class="benefits-grid"><view><text class="benefits-value">{{ activeLevel.level }} · {{ activeLevel.name }}</text><text>{{ expiryText }}</text></view><view><text class="benefits-value">{{ userStore.userInfo?.usage_credits || 0 }} 次</text><text>邀请体验余额 · {{ activeLevel.included_matching ? '当前匹配不扣减' : '按原有规则使用' }}</text></view></view>
         <text class="benefits-desc">需求发布、Agent 对话、档案、数据看板与人脉浏览均保留。等级到期后恢复基础级，已有资料与合作记录不会删除。在线付费升级暂未开放，邀请获得的等级体验仍可使用。</text>
         <view class="benefits-actions"><button @tap="goProfile">完善我的档案</button><button @tap="goCoupons">查看优惠券</button></view>
       </view>
+      <view class="ai-packages"><text class="benefits-title">AI 工具与 OPC 服务包</text><text class="benefits-desc">让分身了解你的业务与经验。与身份会员独立选择，服务周期与额度在咨询时确认。</text><view class="package-options"><view v-for="plan in AI_SERVICE_OFFERS" :key="plan.id" class="package-option"><text class="benefits-title">{{ plan.name }}</text><text class="identity-price">¥{{ plan.price }}</text><text v-for="benefit in plan.benefits" :key="benefit" class="benefits-desc">{{ benefit }}</text><button class="upgrade-button" @tap="goServices">了解服务</button></view></view><text class="benefits-desc">当前邀请体验余额 {{ userStore.userInfo?.usage_credits || 0 }} 次；套餐报价不代表已经开通，实际使用额度以账号权益为准。</text></view>
     </template>
   </view>
 </template>
@@ -31,10 +33,12 @@ import { useUserStore } from '@/stores/user'
 import { requirePageLogin } from '@/utils/require-login'
 import { a11yStyle } from '@/utils/accessibility'
 import { MEMBER_LEVELS, getMemberLevel } from '../../../../Package/Member/levels.mjs'
+import { IDENTITY_OFFERS, AI_SERVICE_OFFERS, serviceParty } from '@/data/service-offers'
 const userStore = useUserStore()
 const current = ref({ tier: 'free' })
-const levels = computed(() => current.value.levels || MEMBER_LEVELS)
-const activeLevel = computed(() => getMemberLevel(current.value))
+const offerFor = (id) => IDENTITY_OFFERS.find(item => item.id === id) || IDENTITY_OFFERS[0]
+const levels = computed(() => MEMBER_LEVELS.map(level => ({ ...level, name: offerFor(level.id).name, privileges: offerFor(level.id).benefits })))
+const activeLevel = computed(() => { const level = getMemberLevel(current.value); return { ...level, name: offerFor(level.id).name } })
 const currentLevel = computed(() => activeLevel.value.id)
 const currentRank = computed(() => activeLevel.value.rank)
 const expiryText = computed(() => current.value.expired || (current.value.tier !== 'free' && currentLevel.value === 'free')
@@ -54,12 +58,14 @@ async function reload() {
 function goProfile() { uni.navigateTo({ url: '/pages/intake/index' }) }
 function goCoupons() { uni.navigateTo({ url: '/pages/coupon/index' }) }
 function showUpgrade(level) {
-  uni.showModal({ title: `了解${level.name}`, content: `${level.name}每轮最多匹配 ${level.match_limit} 个候选，有效期内不扣邀请体验次数。在线付费升级暂未开放；已有等级及邀请体验正常生效。`, showCancel: false, confirmText: '知道了' })
+  uni.showModal({ title: `了解${level.name}`, content: `${level.name} ¥${offerFor(level.id).price}/年。在线付费升级暂未开放，可通过在线客服了解开通与服务范围。AI 服务包独立选择。`, confirmText: '联系客服', success: ({ confirm }) => { if (confirm) uni.navigateTo({ url: '/pages/chat/index' }) } })
 }
+function goServices() { uni.navigateTo({ url: `/pages/services/index?party=${serviceParty(userStore.userInfo?.workflow_role)}` }) }
 onMounted(reload)
 </script>
 
 <style scoped>
+.identity-price { display: block; margin-top: 18px; font-size: 30px; color: #5a2530; }.price-period { font-size: 13px; color: #696762; }.ai-packages { margin: 28px auto 0; max-width: 1440px; }.package-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 20px 0; }.package-option { min-width: 0; padding: 22px; background: #fcfaf5; border: 1px solid #e3dcd1; border-radius: 12px; }.package-option .upgrade-button { margin-top: 20px; }@media(max-width:760px) { .package-options { grid-template-columns: 1fr; } }
 /* 与主站 Quiet Intelligence 令牌一致：暖纸白底、酒红主色、香槟金点缀。 */
 .level-page { box-sizing: border-box; min-height: 100vh; padding: 32px 28px 80px; background: #F6F2EA; color: #17232D; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
 .level-heading, .level-roadmap, .level-explanation, .account-benefits { width: 100%; max-width: 1440px; margin: 0 auto; box-sizing: border-box; }

@@ -11,6 +11,7 @@
         <text class="account-index">ACCOUNT / PROFILE</text>
         <text class="page-kicker">我的档案</text>
         <text class="page-title">{{ userInfo.nickname || t('user.defaultNickname') }}</text>
+        <text class="identity-badge" :class="identityOffer.tone" @tap="goMember">{{ identityOffer.badge }} · {{ memberLevel.level }} ›</text>
         <text class="page-subtitle">{{ userInfo.company || '先补全资料，再开始匹配' }}</text>
       </view>
       <view class="avatar-box"><text>{{ userInitial }}</text></view>
@@ -32,20 +33,24 @@
     </view>
 
     <view class="access-card card-press" @tap="goMember">
-      <view class="access-card-top"><text class="access-kicker">MEMBERSHIP / ACCESS</text><text class="access-arrow">↗</text></view>
+      <view class="access-card-top"><text class="access-kicker">身份等级 · 年度会员</text><text class="access-arrow">↗</text></view>
       <view class="access-card-main"><text class="access-tier">{{ memberTierLabel }}</text><text class="access-copy">{{ accessCopy }}</text></view>
       <view class="access-card-stats">
         <view><text>{{ credit.score || 0 }}</text><text>信用分</text></view>
-        <view><text>{{ userInfo.usage_credits || 0 }}</text><text>AI 次数</text></view>
+        <view><text>{{ memberExpiry }}</text><text>身份有效期</text></view>
         <view><text>{{ memberLevel.level }}</text><text>权益等级</text></view>
       </view>
     </view>
+
+    <view class="ai-plan-entry" @tap="goServices"><view><text class="entry-title">AI 工具与 OPC 服务包</text><text class="entry-desc">基础 ¥0 · Lite ¥199 · Pro ¥599，与身份会员独立</text></view><text>了解 ›</text></view>
 
     <view class="intake-entry card-press" @tap="goIntake">
       <view class="entry-mark">IN</view>
       <view class="entry-copy"><text class="entry-title">{{ intakeProfile ? '继续完善内测档案' : '填写内测档案' }}</text><text class="entry-desc">{{ intakeStatusText }}</text></view>
       <text class="entry-action">{{ intakeProfile ? '查看' : '开始' }} ›</text>
     </view>
+
+    <view class="service-promotion" @tap="goServices"><text class="promotion-kicker">{{ isPartyB ? '个人 OPC · 服务分身' : '企业专属 Agent · 投资 / 产业' }}</text><text class="promotion-title">{{ isPartyB ? '让你的能力，被更多合适的机会看见。' : '让每一次合作，都从理解你的企业开始。' }}</text><text class="promotion-desc">{{ isPartyB ? '从经历、案例和合作偏好开始，了解你的 OPC 服务分身。' : '投资、产业 Agent 按需定制，企业伙伴也可申请 OPC 服务分身。' }}</text><text class="promotion-action">了解服务 · 加群咨询 →</text></view>
 
     <view class="work-entry network-entry card-press" @tap="goNetwork">
       <view class="work-entry-icon"><image src="/static/icons/users.svg" mode="aspectFit" /></view>
@@ -88,6 +93,7 @@ import { useNavTitle } from '@/hooks/useNavTitle'
 import { useRequest } from '@/hooks/useRequest'
 import { toastError } from '@/utils/feedback'
 import { getMemberLevel } from '../../../../Package/Member/levels.mjs'
+import { IDENTITY_OFFERS, serviceParty } from '@/data/service-offers'
 
 useNavTitle('titles.me')
 
@@ -99,7 +105,10 @@ const workflowRoleLabel = computed(() => userInfo.value.workflow_role === 'servi
 const organizationTypeLabels = { project: '项目企业', capital: '资金 / 投资机构', brand: '品牌方', agency: '服务机构', other: '其他机构' }
 const organizationTypeLabel = computed(() => organizationTypeLabels[userInfo.value.organization_type] || '项目企业')
 const memberLevel = computed(() => getMemberLevel(userInfo.value))
-const memberTierLabel = computed(() => `${memberLevel.value.level} · ${memberLevel.value.name}`)
+const identityOffer = computed(() => IDENTITY_OFFERS.find(item => item.id === memberLevel.value.id) || IDENTITY_OFFERS[0])
+const memberTierLabel = computed(() => `${memberLevel.value.level} · ${identityOffer.value.name}`)
+const isPartyB = computed(() => serviceParty(userInfo.value.workflow_role) === 'b')
+const memberExpiry = computed(() => memberLevel.value.id === 'free' ? '长期' : String(userInfo.value.member_expire || '').slice(0, 10))
 const accessCopy = computed(() => userInfo.value.workflow_role === 'service_provider' ? '可用 AI 匹配项目并管理接单权限' : '可用 AI 梳理需求并发起合作')
 const userInitial = computed(() => String(userInfo.value.nickname || '我').trim().slice(0, 1) || '我')
 const profileCompletion = computed(() => {
@@ -177,6 +186,7 @@ async function reload() {
 function goProfile() { uni.navigateTo({ url: '/pages/user/profile' }) }
 function goIntake() { uni.navigateTo({ url: '/pages/intake/index' }) }
 function goMember() { uni.navigateTo({ url: '/pages/member/index' }) }
+function goServices() { uni.navigateTo({ url: `/pages/services/index?party=${serviceParty(userInfo.value.workflow_role)}` }) }
 function goNetwork() { uni.switchTab({ url: '/pages/network/index' }) }
 function goProviderOnboard() { uni.navigateTo({ url: '/pages/provider/onboard' }) }
 function goDashboard() { uni.navigateTo({ url: '/pages/dashboard/index' }) }
@@ -208,6 +218,9 @@ void followCount
 </script>
 
 <style scoped lang="scss">
+.identity-badge { display: inline-block; margin-top: 12rpx; padding: 6rpx 16rpx; border-radius: 6rpx; font-size: 22rpx; background: #eae5dc; color: #635b50; }.identity-badge.blue { background: #e1edf8; color: #265b8a; }.identity-badge.gold { background: #f2e5c9; color: #7a561d; }
+.ai-plan-entry { display: flex; justify-content: space-between; align-items: center; gap: 20rpx; padding: 28rpx; margin: 18rpx 0; border: 1rpx solid #ded6c9; background: #fcfaf5; color: #5a2530; font-size: 24rpx; }
+.service-promotion { margin: 24rpx 0; padding: 32rpx; border-radius: 12rpx; background: #42212a; color: #fcfaf5; }.promotion-kicker,.promotion-title,.promotion-desc,.promotion-action { display: block; }.promotion-kicker { font-size: 22rpx; color: #e5cda7; }.promotion-title { margin: 18rpx 0; font-size: 34rpx; line-height: 1.5; font-weight: 650; }.promotion-desc { color: #eedfda; font-size: 25rpx; line-height: 1.7; }.promotion-action { margin-top: 26rpx; font-size: 26rpx; color: #e5cda7; }
 .page { box-sizing: border-box; min-height: 100vh; padding: 28rpx 36rpx 0; overflow: hidden; color: #25231f; background: #f7f6f2; }
 .page-state { display: flex; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8a847b; }
 .state-spinner { width: 42rpx; height: 42rpx; border: 3rpx solid #e5ded4; border-top-color: #5c2828; border-radius: 50%; animation: spin .9s linear infinite; }
@@ -218,7 +231,7 @@ void followCount
 .page-kicker { margin-top: 20rpx; font-family: inherit; letter-spacing: .04em; }
 .page-title { display: block; margin-top: 8rpx; color: #191816; font: 400 44rpx/1.2 'Songti SC', serif; }
 .page-subtitle { display: block; margin-top: 8rpx; color: #8a847b; font-size: 19rpx; }
-.avatar-box { display: flex; width: 70rpx; height: 70rpx; align-items: center; justify-content: center; border: 1rpx solid rgba(92, 40, 40, .18); border-radius: 4rpx; color: #5c2828; background: #f0e5df; font: 400 28rpx/1 Georgia, serif; }
+.avatar-box { display: flex; width: 70rpx; height: 70rpx; align-items: center; justify-content: center; border: 1rpx solid rgba(92, 40, 40, .18); border-radius: 4rpx; color: #fffaf4; background: #5c2828; font: 400 28rpx/1 Georgia, serif; }
 .identity-summary { display: flex; align-items: flex-end; justify-content: space-between; gap: 18rpx; padding: 30rpx 0 24rpx; border-bottom: 1rpx solid rgba(30, 27, 22, .09); }
 .identity-summary-main { min-width: 0; }
 .identity-summary-label { display: block; color: #8a847b; font-size: 17rpx; }

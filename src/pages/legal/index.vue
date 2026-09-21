@@ -20,12 +20,12 @@
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
-import { getLegalDocument } from '@/config/legal'
+import { legalBundle, refreshLegalBundle } from '@/utils/legal-bundle'
 
 const documentType = ref('agreement')
 const scrollTop = ref(0)
 const scrollAnchor = ref('')
-const document = computed(() => getLegalDocument(documentType.value))
+const document = computed(() => legalBundle.value.documents[documentType.value])
 
 onLoad((query = {}) => {
   if (query.type === 'privacy' || query.type === 'agreement') documentType.value = query.type
@@ -48,7 +48,10 @@ function resetReadingPosition() {
   try { uni.pageScrollTo({ scrollTop: 0, duration: 0 }) } catch {}
 }
 
-onMounted(resetReadingPosition)
+onMounted(() => {
+  resetReadingPosition()
+  refreshLegalBundle().catch(() => { /* 保留当前已载入正文，不伪造新版本 */ })
+})
 onShow(resetReadingPosition)
 </script>
 

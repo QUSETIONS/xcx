@@ -7,6 +7,12 @@ const h5Index = fs.readFileSync(path.join(appRoot, 'index.html'), 'utf8')
 const appStyle = fs.readFileSync(path.join(appRoot, 'src', 'App.vue'), 'utf8')
 
 describe('H5 固定宽屏壳层回归', () => {
+  it('我的页面头像在全局深色背景覆盖下仍保留浅色姓名', () => {
+    const user = fs.readFileSync(path.join(appRoot, 'src', 'pages', 'user', 'index.vue'), 'utf8')
+    const avatar = user.match(/\.avatar-box\s*\{([^}]+)\}/)?.[1] || ''
+    expect(avatar).toMatch(/color:\s*#fffaf4/)
+    expect(avatar).toMatch(/background:\s*#5c2828/)
+  })
   it('画布应使用固定视口高度的内部滚动，不再把 fixed 元素绑到内容总高度', () => {
     expect(h5Index).toContain('--h5-shell-width: min(960px, calc(100vw - 48px))')
     expect(h5Index).toMatch(/#app\s*\{[\s\S]*height:\s*100vh;/)

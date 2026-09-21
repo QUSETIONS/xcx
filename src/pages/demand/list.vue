@@ -51,7 +51,7 @@
 
     <!-- 热门标签 -->
     <view class="recommend-tags" v-if="!keyword && demandList.length && hotKeywords.length">
-      <text class="recommend-title">{{ t('listPage.hotSearch') }}</text>
+      <text class="recommend-title">合作方向</text>
       <view class="tags-wrap">
         <text class="hot-tag" v-for="t in hotKeywords" :key="t" @tap="searchTag(t)">{{ t }}</text>
       </view>
@@ -288,14 +288,7 @@ function loadHistory() {
   try { searchHistory.value = JSON.parse(uni.getStorageSync('demand_search_history') || '[]').slice(0, 5) } catch {}
 }
 async function loadHotKeywords() {
-  try {
-    const keywords = await bridge.search.hotKeywords()
-    hotKeywords.value = Array.isArray(keywords) ? keywords.slice(0, 8) : []
-  } catch (error) {
-    console.warn('[demand-list] load hot keywords failed:', error)
-    // 接口短暂不可用时，使用已经从后端加载的分类做兜底，不展示另一份写死的热词。
-    hotKeywords.value = categories.value.slice(0, 5).map((item) => item.name).filter(Boolean)
-  }
+  hotKeywords.value = ['投融资', '产业合作', '客户拓展', '供应链', '技术合作', '渠道', '人才', '专业服务']
 }
 async function loadSavedSearches() {
   if (!hasStoredAccessToken()) {

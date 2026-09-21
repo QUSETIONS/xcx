@@ -1,6 +1,7 @@
 {
   "pages": [
     { "path": "pages/index/index", "style": { "navigationBarTitleText": "媒合智联 MediaMatch", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
+    { "path": "pages/services/index", "style": { "navigationBarTitleText": "专属 Agent 与 OPC 分身", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
     { "path": "pages/agent/index", "style": { "navigationBarTitleText": "需求对话", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
     { "path": "pages/demand-agent/index", "style": { "navigationBarTitleText": "需求 Agent", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
     { "path": "pages/demand/list", "style": { "navigationBarTitleText": "需求大厅", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
