@@ -4,6 +4,10 @@ import AccountAuth from '@/components/AccountAuth.vue'
 import MemberPage from '@/pages/member/index.vue'
 import InformationPage from '@/pages/information/index.vue'
 import ServicesPage from '@/pages/services/index.vue'
+import AgentPlansPage from '@/pages/agent-plans/index.vue'
+import { AGENT_PLANS } from '@/data/agent-plans'
+import userPageSource from '@/pages/user/index.vue?raw'
+import pagesConfig from '@/pages.json'
 import { legalBundle } from '@/utils/legal-bundle'
 import { LEGAL_DOCUMENTS, LEGAL_DOCUMENT_VERSION } from '@/config/legal'
 
@@ -93,7 +97,7 @@ describe('参考图改版实际交互', () => {
     expect(wrapper.findAll('.level-card.locked')).toHaveLength(1)
     expect(wrapper.text()).toContain('2999-10-15')
     expect(wrapper.text()).toContain('3 次')
-    expect(wrapper.findAll('.package-option')).toHaveLength(3)
+    expect(wrapper.findAll('.package-option')).toHaveLength(0)
     expect(wrapper.text()).toContain('¥5999')
     expect(wrapper.text()).toContain('¥9999')
     expect(wrapper.text()).toContain('¥199')
@@ -101,6 +105,8 @@ describe('参考图改版实际交互', () => {
     await wrapper.find('.upgrade-button').trigger('tap')
     expect(uni.showModal).toHaveBeenCalledWith(expect.objectContaining({ title: '了解金标会员', content: expect.stringContaining('暂未开放') }))
     expect(wrapper.find('.level-card.current').text()).toContain('蓝标会员')
+    await wrapper.find('.ai-packages button').trigger('tap')
+    expect(uni.navigateTo).toHaveBeenLastCalledWith({ url: '/pages/agent-plans/index' })
   })
 
   it('过期会员恢复基础级但仍显示邀请余额，不再显示过期等级特权', async () => {
@@ -116,14 +122,46 @@ describe('参考图改版实际交互', () => {
     const wrapper = render(ServicesPage)
     expect(wrapper.text()).toContain('投资 Agent 定制')
     expect(wrapper.text()).toContain('OPC 服务分身')
+    expect(wrapper.text()).not.toMatch(/¥|Lite|Pro|服务包/)
+    expect(wrapper.findAll('.package-card')).toHaveLength(0)
     await wrapper.findAll('.party-tabs button')[1].trigger('tap')
     expect(wrapper.text()).toContain('个人 OPC')
     expect(wrapper.text()).not.toContain('投资 Agent 定制')
+    expect(wrapper.text()).not.toMatch(/¥|Lite|Pro|服务包/)
     await wrapper.find('.service-dock button').trigger('tap')
     expect(wrapper.find('.contact-dialog').text()).toContain('群二维码待补充')
     expect(wrapper.find('.contact-dialog').text()).toContain('暂不能扫码')
     await wrapper.find('.contact-dialog .secondary').trigger('tap')
     expect(wrapper.find('.contact-dialog').exists()).toBe(false)
+  })
+
+  it('额度服务包独立显示价格与使用定位，不虚构额度或提供广告咨询购买入口', () => {
+    const wrapper = render(AgentPlansPage)
+    expect(wrapper.findAll('.plan-card')).toHaveLength(3)
+    expect(AGENT_PLANS.map(plan => plan.price)).toEqual([0, 199, 599])
+    for (const plan of AGENT_PLANS) {
+      expect(plan.quota).toBeNull()
+      expect(plan.unit).toBeNull()
+      expect(plan.validity).toBeNull()
+    }
+    const cards = wrapper.findAll('.plan-card')
+    expect(cards[1].text()).toContain('Lite')
+    expect(cards[2].text()).toContain('比 Lite 更高')
+    for (const card of cards) {
+      expect(card.text()).toContain('包含额度：待公布')
+      expect(card.text()).not.toMatch(/分身配置|人工辅导|OPC|扫码/)
+    }
+    expect(wrapper.text()).toContain('暂未开放购买')
+    expect(wrapper.findAll('button')).toHaveLength(0)
+    expect(uni.navigateTo).not.toHaveBeenCalled()
+  })
+
+  it('我的页面广告与额度包绑定不同入口，新页面已注册', () => {
+    const userPage = userPageSource
+    expect(userPage).toContain('class="ai-plan-entry" @tap="goAgentPlans"')
+    expect(userPage).toContain('class="service-promotion" @tap="goServices"')
+    expect(userPage).toContain("function goAgentPlans() { uni.navigateTo({ url: '/pages/agent-plans/index' }) }")
+    expect(pagesConfig.pages.some(page => page.path === 'pages/agent-plans/index')).toBe(true)
   })
 
   it('协议更新后撤销旧勾选，不沿用旧版本的同意状态', async () => {

@@ -5,12 +5,6 @@ export const IDENTITY_OFFERS = [
   { id: 'enterprise', name: '金标会员', badge: '金标', price: 9999, period: '年', tone: 'gold', benefits: ['包含蓝标会员权益', '金标身份展示', '年度重点合作需求对接支持'] }
 ]
 
-export const AI_SERVICE_OFFERS = [
-  { id: 'basic', name: '基础体验', price: 0, benefits: ['了解 OPC 服务分身', '梳理自己的能力与需求', '体验当前账号已开放的 AI 功能'] },
-  { id: 'lite', name: 'Lite 服务包', price: 199, benefits: ['OPC 分身配置辅导', '整理个人介绍与服务资料', '确认适合自己的工作场景'] },
-  { id: 'pro', name: 'Pro 服务包', price: 599, benefits: ['OPC 分身场景配置服务', '梳理案例、业务知识与合作偏好', '按实际需求讨论进阶工作流程'] }
-]
-
 export function serviceParty(workflowRole) {
   return workflowRole === 'service_provider' ? 'b' : 'a'
 }

@@ -42,7 +42,7 @@
       </view>
     </view>
 
-    <view class="ai-plan-entry" @tap="goServices"><view><text class="entry-title">AI 工具与 OPC 服务包</text><text class="entry-desc">基础 ¥0 · Lite ¥199 · Pro ¥599，与身份会员独立</text></view><text>了解 ›</text></view>
+    <view class="ai-plan-entry" @tap="goAgentPlans"><view><text class="entry-title">AI Agent 额度服务包</text><text class="entry-desc">基础 ¥0 · Lite ¥199 · Pro ¥599，不同档位对应不同使用额度</text></view><text>查看 ›</text></view>
 
     <view class="intake-entry card-press" @tap="goIntake">
       <view class="entry-mark">IN</view>
@@ -186,6 +186,7 @@ async function reload() {
 function goProfile() { uni.navigateTo({ url: '/pages/user/profile' }) }
 function goIntake() { uni.navigateTo({ url: '/pages/intake/index' }) }
 function goMember() { uni.navigateTo({ url: '/pages/member/index' }) }
+function goAgentPlans() { uni.navigateTo({ url: '/pages/agent-plans/index' }) }
 function goServices() { uni.navigateTo({ url: `/pages/services/index?party=${serviceParty(userInfo.value.workflow_role)}` }) }
 function goNetwork() { uni.switchTab({ url: '/pages/network/index' }) }
 function goProviderOnboard() { uni.navigateTo({ url: '/pages/provider/onboard' }) }
