@@ -11,6 +11,7 @@
     <view class="hero-card decision-hero">
       <text class="decision-eyebrow">PROJECT BRIEF</text>
       <view class="hero-tags">
+        <text v-if="isShowcaseDemand(demand)" class="tag-cat">示例需求</text>
         <text class="tag-cat">{{ categoryName(demand.category_id, demand.category_name) }}</text>
         <text class="tag-quote">{{ formatQuote(demand.quote_type) }}</text>
         <text class="tag-status" :class="'status-' + demand.status" v-if="demand.status && demand.status !== 'published'">{{ demandStatusMap[demand.status] || demand.status }}</text>
@@ -20,6 +21,7 @@
       <view class="hero-company">
         <text class="hero-name">{{ companyName(demand.company_name) }}</text>
         <text class="hero-region">{{ regionName(demand.region) }}</text>
+        <text v-if="demand.created_by" class="publisher-link" @tap="goPublisher">查看发布者 →</text>
       </view>
     </view>
 
@@ -188,7 +190,8 @@
         <view class="action-btn" @tap="toggleFavorite"><image class="action-icon" src="/static/icons/heart.svg" mode="aspectFit" /><text class="action-text">{{ isFavorited ? '已收藏' : t('demandDetail.favorite') }}</text></view>
         <view class="action-btn" @tap="share"><image class="action-icon" src="/static/icons/handshake.svg" mode="aspectFit" /><text class="action-text">{{ t('demandDetail.share') }}</text></view>
       </view>
-      <button v-if="demand.status === 'published'" class="primary-btn" @tap="showLeadModal = true"><text>{{ t('demandDetail.connectNow') }}</text></button>
+      <button v-if="isShowcaseDemand(demand)" class="primary-btn" @tap="goDemandAgent"><text>与需求 AI 对接</text></button>
+      <button v-else-if="demand.status === 'published'" class="primary-btn" @tap="showLeadModal = true"><text>{{ t('demandDetail.connectNow') }}</text></button>
       <button v-else class="secondary-btn" @tap="goMyDemands"><text>查看我的需求</text></button>
     </view>
 
@@ -212,6 +215,7 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import { isShowcaseDemand } from '@/utils/showcase-demand'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { quoteLabel, categoryName, regionName, companyName, demandStatusMap } from '@/utils/i18n-maps'
 import { bridge } from '@/api/bridge'
@@ -495,6 +499,7 @@ async function submitLead() {
 }
 
 function goDetail(id) { uni.redirectTo({ url: `/pages/demand/detail?id=${id}` }) }
+function goPublisher() { if (demand.value.created_by) uni.navigateTo({ url: `/pages/profile/index?id=${encodeURIComponent(demand.value.created_by)}` }) }
 
 onLoad(async (q) => {
   demandId.value = q.id || ''
@@ -503,6 +508,7 @@ onLoad(async (q) => {
 </script>
 
 <style lang="scss" scoped>
+.publisher-link { color: #5c2828; font-size: 14px; padding: 8px 0; }.hero-company { flex-wrap: wrap; gap: 10px; }
 .page { min-height: 100vh; background: #F5F6FA; padding: 24rpx; padding-bottom: 180rpx; }
 
 .hero-card { background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 20rpx; padding: 24rpx; margin-bottom: 12rpx; }

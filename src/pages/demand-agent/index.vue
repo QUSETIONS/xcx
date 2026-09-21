@@ -8,6 +8,7 @@
       </view>
 
       <view class="context-card">
+        <text v-if="isShowcaseDemand(demand)" class="context-description">示例需求 · AI 仅基于项目资料回答，不代表真实企业，不作实际合作承诺。</text>
         <view class="context-card-head"><text>公开需求上下文</text><text>{{ context.region || '地区待沟通' }}</text></view>
         <text class="context-category">{{ context.category_name || context.category || '合作需求' }}</text>
         <text class="context-description">{{ context.description || '甲方正在整理这条需求，欢迎先问合作范围、推进城市和交付边界。' }}</text>
@@ -48,6 +49,7 @@ import { useUserStore } from '@/stores/user'
 import { requirePageLogin } from '@/utils/require-login'
 import { quoteLabel } from '@/utils/i18n-maps'
 import AgentMemoryPanel from '@/components/AgentMemoryPanel.vue'
+import { isShowcaseDemand } from '@/utils/showcase-demand'
 
 useNavTitle('titles.demandAgent')
 const userStore = useUserStore()

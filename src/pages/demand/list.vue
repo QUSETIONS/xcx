@@ -106,6 +106,7 @@
 
       <!-- 列表 -->
       <view class="demand-list" v-else :class="{ 'animate-in': animated }">
+        <text v-if="demandList.some(isShowcaseDemand)" class="showcase-demand-notice">标注“示例需求”的项目可体验筛选与 AI 对接，非真实委托，不接受实际投标或付款。</text>
         <view class="demand-item card-press" v-for="(item, idx) in demandList" :key="item._id" @tap="goDetail(item._id)"
           :class="{ 'fade-in': animated }" :style="{ animationDelay: (idx * 0.08) + 's' }">
           <view class="item-top">
@@ -117,6 +118,7 @@
           </view>
           <text class="item-title">{{ item.title }}</text>
           <view class="item-tag-row">
+            <view v-if="isShowcaseDemand(item)" class="item-cat-tag">示例需求 · 可聊 AI</view>
             <view class="item-cat-tag">{{ categoryName(item.category_id, item.category_name) }}</view>
             <view class="item-quote-tag">{{ formatQuote(item.quote_type) }}</view>
             <text class="item-time">更新于 {{ formatTime(item.publish_time) }}</text>
@@ -218,6 +220,7 @@ import { t } from '@/i18n'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { hasStoredAccessToken } from '@/utils/session'
 import PeopleDirectory from '@/components/PeopleDirectory.vue'
+import { isShowcaseDemand } from '@/utils/showcase-demand'
 useNavTitle('titles.demandHall')
 const browseMode = ref('demands')
 
@@ -443,6 +446,7 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 </script>
 
 <style lang="scss" scoped>
+.showcase-demand-notice { display: block; padding: 12px; margin-bottom: 12px; background: #eee9e0; color: #65553e; font-size: 13px; line-height: 1.6; }
 .directory-tabs { display: flex; flex-shrink: 0; gap: 10px; margin-bottom: 14px; }.directory-tabs button,.directory-empty-action { margin: 0; padding: 10px 16px; border-radius: 8px; background: #eee9e0; color: #5c2828; font-size: 15px; line-height: 1.5; }.directory-tabs button { flex: 1; }.directory-tabs .selected { background: #5c2828; color: #fffaf4; }.directory-tabs button::after { border: 0; }.directory-empty-action { margin-top: 18px; }
 .page { display: flex; flex-direction: column; min-height: 100vh; height: 100vh; overflow: hidden; box-sizing: border-box; background: #F5F7FB; padding: 18rpx 24rpx 0; color: #303B57; }
 /* #ifdef H5 */
