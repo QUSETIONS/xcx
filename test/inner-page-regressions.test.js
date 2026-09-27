@@ -6,12 +6,15 @@ const appRoot = process.cwd()
 const read = (...parts) => fs.readFileSync(path.join(appRoot, ...parts), 'utf8')
 
 describe('内页真实使用回归', () => {
-  it('首页不挂载开屏层，首屏输入不受动画、全局锁或卸载时序影响', () => {
+  it('首页开屏每个会话只播一次，播完或跳过后落会话标记', () => {
     const home = read('src', 'pages', 'index', 'index.vue')
-    expect(home).not.toContain('<OpeningRitual')
-    expect(home).not.toContain('showOpening')
-    expect(home).not.toContain('finishOpening')
-    expect(home).not.toContain('window.sessionStorage')
+    expect(home).toContain('<OpeningRitual v-if="showOpening" @complete="finishOpening" />')
+    expect(home).toContain("const OPENING_SESSION_KEY = 'mediamatch:opening-seen:v2'")
+    expect(home).toContain('const showOpening = ref(!readOpeningSeen())')
+    // 只读不写会让开屏每次回到首页都重播、反复遮挡首屏，必须落标记。
+    expect(home).toMatch(
+      /function finishOpening\(\)\s*\{[\s\S]*?showOpening\.value = false[\s\S]*?setItem\(OPENING_SESSION_KEY, '1'\)/
+    )
     expect(home).not.toContain("import { onShow } from '@dcloudio/uni-app'")
   })
 

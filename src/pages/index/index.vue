@@ -1,5 +1,7 @@
 <template>
   <view class="home" :style="a11yStyle">
+    <OpeningRitual v-if="showOpening" @complete="finishOpening" />
+
     <!-- 保留独立加载态契约，但不再用它阻塞首页入口；个人数据在后台补齐。 -->
     <view
       v-if="showHomeLoader"
@@ -93,10 +95,23 @@ import { bridge } from '@/api/bridge'
 import { a11yStyle } from '@/utils/accessibility'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { useUserStore } from '@/stores/user'
+import OpeningRitual from '@/components/OpeningRitual.vue'
 
 useNavTitle('titles.home')
 
 const userStore = useUserStore()
+const OPENING_SESSION_KEY = 'mediamatch:opening-seen:v2'
+
+function readOpeningSeen() {
+  if (typeof window === 'undefined') return false
+  try {
+    return window.sessionStorage?.getItem(OPENING_SESSION_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+const showOpening = ref(!readOpeningSeen())
 const homeFirstLoad = ref(true)
 // 首页只有一个首要入口，数据刷新不应再遮住这个入口。
 const showHomeLoader = computed(() => false)
@@ -128,6 +143,17 @@ watch(() => userStore.userId, (nextUserId, previousUserId) => {
 })
 
 const userInitial = computed(() => String(userStore.userInfo?.nickname || '我').trim().slice(0, 1) || '我')
+
+function finishOpening() {
+  showOpening.value = false
+  // 播完或主动跳过后落一次会话标记，避免每次回到首页都被同一段动画重复遮挡。
+  if (typeof window === 'undefined') return
+  try {
+    window.sessionStorage?.setItem(OPENING_SESSION_KEY, '1')
+  } catch {
+    // 隐私模式下 sessionStorage 可能不可写；写入失败只是下次仍会播放，不影响主流程。
+  }
+}
 
 function blockHomeLoadingScroll(event) {
   event?.preventDefault?.()
