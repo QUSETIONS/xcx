@@ -1165,9 +1165,10 @@ async function inviteMatchedTeams(message) {
 /* 底部行整体抬到遮罩之上，这样菜单展开时触发条和发送按钮仍然可点。 */
 .composer-bottom { position: relative; z-index: 70; }
 .composer-actions { position: relative; display: flex; align-items: center; gap: 10rpx; }
-.runtime-select { display: flex; align-items: center; gap: 7rpx; max-width: 300rpx; min-height: 52rpx; box-sizing: border-box; padding: 0 12rpx; border: 1rpx solid rgba(22, 25, 27, .16); border-radius: 4rpx; color: #5e6264; background: transparent; transition: border-color .32s cubic-bezier(.19, 1, .22, 1), color .32s cubic-bezier(.19, 1, .22, 1); }
+/* 触发条不带外框：靠图标、分隔线和箭头表达可点，选中态改用酒红文字。 */
+.runtime-select { display: flex; align-items: center; gap: 7rpx; max-width: 300rpx; min-height: 52rpx; box-sizing: border-box; padding: 0 4rpx; color: #5e6264; background: transparent; transition: color .32s cubic-bezier(.19, 1, .22, 1); }
 .runtime-select.open,
-.runtime-select:active { border-color: #5a2530; color: #5a2530; }
+.runtime-select:active { color: #5a2530; }
 .runtime-select.disabled { opacity: .5; }
 .runtime-select-icon { width: 24rpx; height: 24rpx; flex: 0 0 24rpx; opacity: .7; }
 .runtime-select-model { overflow: hidden; max-width: 170rpx; font-size: 19rpx; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
