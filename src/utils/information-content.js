@@ -10,7 +10,7 @@ export function newsTime(value) {
 }
 
 export function isActivityPreview(item) {
-  return String(item?.id || item?._id || '').startsWith('activity_preview_20260921_') && item?.tag === '主题预览'
+  return item?.tag === '主题预览' || String(item?.id || item?._id || '').startsWith('activity_preview_')
 }
 
 export function activitySummary(item) {

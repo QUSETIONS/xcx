@@ -87,20 +87,20 @@ function deleteProduct(item) {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #F5F6FA; padding-bottom: 120rpx; }
+.page { min-height: 100vh; background: #f6f3ec; padding-bottom: 120rpx; }
 .header { padding: 24rpx; display: flex; justify-content: space-between; align-items: center; }
 .header-title { font-size: 36rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
-.add-btn { padding: 10rpx 24rpx; background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 20rpx; }
+.add-btn { padding: 10rpx 24rpx; background: #5A2530; border-radius: 8rpx; }
 .add-btn text { font-size: 24rpx; color: #fff; font-weight: bold; }
 
 .list-scroll { height: calc(100vh - 100rpx); padding: 0 24rpx; }
 .product-list { display: flex; flex-direction: column; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.product-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 16rpx; padding: 20rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); opacity: 0; }
+.product-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 
 .product-main { display: flex; margin-bottom: 12rpx; }
-.product-icon-box { width: 64rpx; height: 64rpx; border-radius: 14rpx; display: flex; align-items: center; justify-content: center; }
+.product-icon-box { width: 64rpx; height: 64rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; }
 .type-member { background: rgba(255,107,53,0.1); }
 .type-linker { background: rgba(99,102,241,0.1); }
 .type-survey { background: rgba(16,185,129,0.1); }
@@ -115,13 +115,13 @@ function deleteProduct(item) {
 .product-price { font-size: 28rpx; font-weight: bold; color: #FF6B35; }
 .product-market { font-size: 20rpx; color: rgba(0,0,0,0.4); text-decoration: line-through; }
 
-.product-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 12rpx; border-top: 1rpx solid #F5F6FA; }
+.product-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 12rpx; border-top: 1rpx solid #f6f3ec; }
 .product-stats { display: flex; align-items: center; }
 .product-stats text { font-size: 22rpx; color: rgba(0,0,0,0.5); }
-.product-status { padding: 4rpx 12rpx; background: #F5F6FA; border-radius: 8rpx; font-size: 20rpx; color: rgba(0,0,0,0.5); }
+.product-status { padding: 4rpx 12rpx; background: #f6f3ec; border-radius: 8rpx; font-size: 20rpx; color: rgba(0,0,0,0.5); }
 .product-status.featured { background: rgba(255,107,53,0.1); color: #FF6B35; }
 .product-actions { display: flex; }
-.action-btn { font-size: 24rpx; color: rgba(0,0,0,0.6); padding: 6rpx 16rpx; background: #F5F6FA; border-radius: 12rpx; }
+.action-btn { font-size: 24rpx; color: rgba(0,0,0,0.6); padding: 6rpx 16rpx; background: #f6f3ec; border-radius: 6rpx; }
 .action-btn.danger { color: #EF4444; background: rgba(239,68,68,0.1); }
 .empty { text-align: center; padding: 64rpx; font-size: 28rpx; color: rgba(0,0,0,0.5); }
 .loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: rgba(0,0,0,0.5); }

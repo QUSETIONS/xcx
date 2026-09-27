@@ -212,8 +212,11 @@ function request(config) {
           handleError(err)
           reject(err)
         } else {
-          const err = new Error(`HTTP ${statusCode}`)
+          const err = new Error(typeof data?.message === 'string' && data.message.trim()
+            ? data.message
+            : `HTTP ${statusCode}`)
           err.statusCode = statusCode
+          err.code = data?.code
           err.data = data
           err.hadToken = Boolean(token)
           handleError(err)

@@ -22,7 +22,7 @@
           <text class="qty-num">{{ item.quantity }}</text>
           <view class="qty-btn" @tap="changeQty(item, 1)"><text>+</text></view>
         </view>
-        <view class="item-remove" @tap="removeItem(item._id)"><text>✕</text></view>
+        <view class="item-remove" @tap="removeItem(item._id)"><text class="mm-close"></text></view>
       </view>
     </view>
 
@@ -151,15 +151,15 @@ function goMall() { uni.navigateTo({ url: '/pages/member/index' }) }
 </script>
 
 <style scoped>
-.page { min-height: 100vh; background: #F5F6FA; padding: 24rpx; padding-bottom: 140rpx; }
+.page { min-height: 100vh; background: #f6f3ec; padding: 24rpx; padding-bottom: 140rpx; }
 .page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }
 .page-state-action { font-size: 24rpx; color: rgba(0,0,0,0.45); }
 
 .cart-list { display: flex; flex-direction: column; }
-.cart-item { display: flex; align-items: center; background: #FFFFFF; border-radius: 16rpx; padding: 20rpx; margin-bottom: 12rpx; }
-.item-icon { width: 72rpx; height: 72rpx; border-radius: 16rpx; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
+.cart-item { display: flex; align-items: center; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.item-icon { width: 72rpx; height: 72rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
 .type-member { background: rgba(255,107,53,0.1); }
 .type-linker { background: rgba(99,102,241,0.1); }
 .type-survey { background: rgba(16,185,129,0.1); }
@@ -171,7 +171,7 @@ function goMall() { uni.navigateTo({ url: '/pages/member/index' }) }
 .item-price { font-size: 32rpx; font-weight: bold; color: #FF6B35; }
 
 .qty-control { display: flex; align-items: center; margin-right: 16rpx; }
-.qty-btn { width: 48rpx; height: 48rpx; background: #F5F6FA; border-radius: 12rpx; display: flex; align-items: center; justify-content: center; }
+.qty-btn { width: 48rpx; height: 48rpx; background: #f6f3ec; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; }
 .qty-btn text { font-size: 32rpx; color: rgba(0,0,0,0.6); }
 .qty-num { font-size: 28rpx; color: rgba(0,0,0,0.85); min-width: 56rpx; text-align: center; }
 
@@ -181,7 +181,7 @@ function goMall() { uni.navigateTo({ url: '/pages/member/index' }) }
 .empty { display: flex; flex-direction: column; align-items: center; padding-top: 200rpx; }
 .empty-icon { display: block; width: 72rpx; height: 72rpx; margin-bottom: 24rpx; }
 .empty-text { font-size: 28rpx; color: rgba(0,0,0,0.4); margin-bottom: 32rpx; }
-.empty-btn { background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 32rpx; padding: 20rpx 56rpx; }
+.empty-btn { background: #5A2530; border-radius: 8rpx; padding: 20rpx 56rpx; }
 .empty-btn text { font-size: 28rpx; color: #FFFFFF; font-weight: bold; }
 
 /* 结算栏 */
@@ -193,7 +193,7 @@ function goMall() { uni.navigateTo({ url: '/pages/member/index' }) }
 .settle-total { margin-right: 16rpx; }
 .total-label { font-size: 24rpx; color: rgba(0,0,0,0.5); }
 .total-amount { font-size: 36rpx; font-weight: bold; color: #FF6B35; }
-.settle-btn { background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 32rpx; padding: 22rpx 40rpx; }
+.settle-btn { background: #5A2530; border-radius: 8rpx; padding: 22rpx 40rpx; }
 .settle-btn text { font-size: 28rpx; color: #FFFFFF; font-weight: bold; }
 .settle-btn.disabled { opacity: 0.4; }
 

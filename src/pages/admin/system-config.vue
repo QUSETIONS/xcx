@@ -129,7 +129,7 @@ async function save() {
 
 function defaultConfig() {
   return {
-    site_name: '媒合智联 MediaMatch',
+    site_name: 'MediaMatch',
     site_slogan: '找项目、找伙伴、找服务',
     contact_phone: '400-800-1234',
     service_wechat: 'mediamatch_service',
@@ -144,13 +144,13 @@ function defaultConfig() {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding: 24rpx 24rpx 120rpx; box-sizing: border-box; background: #F5F6FA; }
+.page { min-height: 100vh; padding: 24rpx 24rpx 120rpx; box-sizing: border-box; background: #f6f3ec; }
 .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22rpx; }
-.title { display: block; color: rgba(0,0,0,.86); font-size: 38rpx; font-weight: 750; }
+.title { display: block; color: rgba(0,0,0,.86); font-size: 38rpx; font-weight: 600; }
 .subtitle { display: block; margin-top: 8rpx; color: rgba(0,0,0,.45); font-size: 22rpx; }
-.status-dot { display: flex; align-items: center; gap: 8rpx; padding: 8rpx 12rpx; border-radius: 20rpx; color: #10B981; background: rgba(16,185,129,.1); font-size: 20rpx; }
+.status-dot { display: flex; align-items: center; gap: 8rpx; padding: 8rpx 12rpx; border-radius: 8rpx; color: #10B981; background: rgba(16,185,129,.1); font-size: 20rpx; }
 .status-dot text { width: 10rpx; height: 10rpx; border-radius: 50%; background: #10B981; }
-.loading-card, .section-card { border-radius: 20rpx; background: #FFFFFF; box-shadow: 0 2rpx 8rpx rgba(0,0,0,.04); }
+.loading-card, .section-card { border-radius: 8rpx; background: #FFFFFF; box-shadow: none; }
 .loading-card { padding: 50rpx 24rpx; color: rgba(0,0,0,.45); text-align: center; font-size: 26rpx; }
 .section-card { margin-bottom: 18rpx; padding: 24rpx; }
 .section-title { display: block; color: rgba(0,0,0,.86); font-size: 29rpx; font-weight: 700; }
@@ -159,8 +159,8 @@ function defaultConfig() {
 .field-row { display: flex; gap: 20rpx; }
 .field.half { flex: 1; min-width: 0; }
 .field-label { display: block; margin-bottom: 9rpx; color: rgba(0,0,0,.62); font-size: 23rpx; }
-.field-input { width: 100%; padding: 16rpx; box-sizing: border-box; border: 1rpx solid #E9EBF0; border-radius: 12rpx; color: rgba(0,0,0,.82); background: #FAFBFC; font-size: 25rpx; }
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 20rpx 0; border-bottom: 1rpx solid #F1F2F5; }
+.field-input { width: 100%; padding: 16rpx; box-sizing: border-box; border: 1rpx solid #E9EBF0; border-radius: 6rpx; color: rgba(0,0,0,.82); background: #FAFBFC; font-size: 25rpx; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 20rpx 0; border-bottom: 1rpx solid #f0ebe1; }
 .switch-row.no-border { border-bottom: 0; padding-bottom: 0; }
 .switch-copy { flex: 1; min-width: 0; }
 .switch-label, .switch-desc { display: block; }
@@ -168,7 +168,7 @@ function defaultConfig() {
 .switch-desc { margin-top: 5rpx; color: rgba(0,0,0,.4); font-size: 20rpx; }
 .save-bar { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-top: 24rpx; }
 .save-hint { flex: 1; color: rgba(0,0,0,.4); font-size: 20rpx; line-height: 1.4; }
-.save-btn { padding: 18rpx 32rpx; border-radius: 16rpx; color: #FFFFFF; background: linear-gradient(135deg, #FF6B35, #FF9A5C); font-size: 25rpx; font-weight: 700; }
+.save-btn { padding: 18rpx 32rpx; border-radius: 6rpx; color: #FFFFFF; background: #5A2530; font-size: 25rpx; font-weight: 700; }
 .save-btn.disabled { opacity: .55; }
 
 /* 配置页的状态、开关和保存条在小屏自动收缩，说明文字不会挤出卡片。 */

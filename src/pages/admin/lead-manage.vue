@@ -107,44 +107,44 @@ function editNote(item) {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #F5F6FA; padding-bottom: 120rpx; }
+.page { min-height: 100vh; background: #f6f3ec; padding-bottom: 120rpx; }
 .header { padding: 24rpx; display: flex; justify-content: space-between; align-items: center; }
 .header-title { font-size: 36rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
-.filter-btn { padding: 10rpx 20rpx; background: #FFFFFF; border-radius: 20rpx; font-size: 24rpx; color: rgba(0,0,0,0.6); box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }
+.filter-btn { padding: 10rpx 20rpx; background: #FFFFFF; border-radius: 8rpx; font-size: 24rpx; color: rgba(0,0,0,0.6); box-shadow: none; }
 .filter-btn.active { background: rgba(255,107,53,0.1); color: #FF6B35; }
 
 .list-scroll { height: calc(100vh - 100rpx); padding: 0 24rpx; }
 .lead-list { display: flex; flex-direction: column; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.lead-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 16rpx; padding: 20rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); opacity: 0; }
+.lead-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 
 .lead-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
 .lead-contact { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
 .status-tag { font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 8rpx; }
-.status-new { background: rgba(59,130,246,0.1); color: #3B82F6; }
+.status-new { background: rgba(59,130,246,0.1); color: #5a2530; }
 .status-contacted { background: rgba(245,158,11,0.1); color: #F59E0B; }
 .status-deal { background: rgba(16,185,129,0.1); color: #10B981; }
-.status-invalid { background: #F5F6FA; color: rgba(0,0,0,0.45); }
+.status-invalid { background: #f6f3ec; color: rgba(0,0,0,0.45); }
 .lead-phone { font-size: 24rpx; color: rgba(0,0,0,0.6); display: block; margin-bottom: 8rpx; }
 .lead-msg { font-size: 24rpx; color: rgba(0,0,0,0.5); display: block; margin-bottom: 8rpx; line-height: 1.4; }
 .lead-bottom { display: flex; justify-content: space-between; margin-bottom: 12rpx; }
 .lead-demand { font-size: 22rpx; color: rgba(0,0,0,0.5); }
 .lead-time { font-size: 22rpx; color: rgba(0,0,0,0.4); }
-.lead-actions { display: flex; flex-wrap: wrap; gap: 8rpx; padding-top: 12rpx; border-top: 1rpx solid #F5F6FA; }
-.action-btn { padding: 8rpx 16rpx; background: #F5F6FA; border-radius: 12rpx; font-size: 22rpx; color: rgba(0,0,0,0.6); }
+.lead-actions { display: flex; flex-wrap: wrap; gap: 8rpx; padding-top: 12rpx; border-top: 1rpx solid #f6f3ec; }
+.action-btn { padding: 8rpx 16rpx; background: #f6f3ec; border-radius: 6rpx; font-size: 22rpx; color: rgba(0,0,0,0.6); }
 .action-btn.success { background: rgba(16,185,129,0.1); color: #10B981; }
-.action-btn.warn { background: #F5F6FA; color: rgba(0,0,0,0.45); }
-.action-btn.note { background: #eef0ff; color: #6372d8; }
+.action-btn.warn { background: #f6f3ec; color: rgba(0,0,0,0.45); }
+.action-btn.note { background: #f5f0e8; color: #5a2530; }
 .lead-note { display: block; margin-bottom: 10rpx; padding: 10rpx 12rpx; border-radius: 10rpx; color: #8f6d2f; background: #fff8e9; font-size: 22rpx; line-height: 1.45; }
 .empty { text-align: center; padding: 64rpx; font-size: 28rpx; color: rgba(0,0,0,0.5); }
 .loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: rgba(0,0,0,0.5); }
 
 .picker-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1200; display: flex; align-items: flex-end; }
-.picker-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; }
+.picker-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 8rpx 8rpx 0 0; }
 .picker-header { font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); margin-bottom: 24rpx; }
 .picker-grid { display: flex; flex-wrap: wrap; }
-.picker-opt { padding: 14rpx 28rpx; border-radius: 20rpx; font-size: 26rpx; background: #F5F6FA; color: rgba(0,0,0,0.6); }
+.picker-opt { padding: 14rpx 28rpx; border-radius: 8rpx; font-size: 26rpx; background: #f6f3ec; color: rgba(0,0,0,0.6); }
 .picker-opt.active { background: rgba(255,107,53,0.1); color: #FF6B35; font-weight: bold; }
 
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }

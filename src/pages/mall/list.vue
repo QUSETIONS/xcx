@@ -10,7 +10,7 @@
       <view class="search-box" :class="{ focused: searchFocused }">
         <image class="search-icon" src="/static/icons/search.svg" mode="aspectFit"/>
         <input class="search-input" v-model="keyword" :placeholder="t('mall.searchPlaceholder')" @confirm="doSearch" @focus="searchFocused = true" @blur="searchFocused = false"/>
-        <text class="search-clear" v-if="keyword" @tap="clearSearch">✕</text>
+        <text class="search-clear mm-close" v-if="keyword" @tap="clearSearch"></text>
       </view>
       <text class="search-btn" @tap="doSearch">{{ t('common.search') }}</text>
     </view>
@@ -83,7 +83,7 @@
             <text class="product-title">{{ item.title }}</text>
             <text class="product-proof">{{ item.sale_count }}{{ t('mallDetail.boughtSuffix') }} · 订单与进度可查询</text>
           </view>
-          <view class="price-row"><text class="price-current">¥{{ (item.price / 100).toFixed(0) }}</text><text class="price-market">¥{{ (item.market_price / 100).toFixed(0) }}</text><text class="detail-arrow">→</text></view>
+          <view class="price-row"><text class="price-current">¥{{ (item.price / 100).toFixed(0) }}</text><text class="price-market">¥{{ (item.market_price / 100).toFixed(0) }}</text><text class="detail-arrow mm-chevron"></text></view>
         </view>
       </view>
 
@@ -166,64 +166,64 @@ function searchOffer(offer) { keyword.value = offer.keyword; doSearch() }
 </script>
 
 <style lang="scss" scoped>
-.page { display: flex; flex-direction: column; min-height: 100vh; height: 100vh; overflow: hidden; box-sizing: border-box; padding: 18rpx 24rpx 0; color: #303B57; background: #F5F7FB; }
+.page { display: flex; flex-direction: column; min-height: 100vh; height: 100vh; overflow: hidden; box-sizing: border-box; padding: 18rpx 24rpx 0; color: #303B57; background: #f6f3ec; }
 /* #ifdef H5 */
 .page { height: calc(100vh - 44px); }
 /* #endif */
 .header { padding: 0 0 16rpx; }
-.header-eyebrow { display: block; color: #A0AABD; font-family: monospace; font-size: 17rpx; font-weight: 700; letter-spacing: .1em; }
-.header-title { display: block; margin-top: 7rpx; color: #303B57; font-size: 42rpx; font-weight: 760; letter-spacing: -.04em; }
+.header-eyebrow { display: block; color: #b3ab9c; font-family: monospace; font-size: 17rpx; font-weight: 700; letter-spacing: .1em; }
+.header-title { display: block; margin-top: 7rpx; color: #303B57; font-size: 42rpx; font-weight: 600; letter-spacing: -.04em; }
 .search-row { display: flex; align-items: center; margin-bottom: 18rpx; }
-.search-box { flex: 1; display: flex; align-items: center; height: 74rpx; border: 1rpx solid #E7EBF2; border-radius: 21rpx; padding: 0 20rpx; background: #FFF; box-shadow: 0 8rpx 24rpx rgba(70,87,123,.035); }
+.search-box { flex: 1; display: flex; align-items: center; height: 74rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; padding: 0 20rpx; background: #FFF; box-shadow: none; }
 .search-box.focused { border-color: #AEB7ED; box-shadow: 0 0 0 5rpx rgba(101,115,220,.08); }
 .search-icon { display: block; width: 34rpx; height: 34rpx; flex: 0 0 34rpx; object-fit: contain; opacity: .76; }
 .search-input { flex: 1; margin: 0 12rpx; color: #303B57; font-size: 25rpx; }
-.search-clear { padding: 4rpx; color: #A0AABD; font-size: 24rpx; }
-.search-btn { margin-left: 18rpx; color: #6573DC; font-size: 24rpx; font-weight: 650; }
-.mall-intro { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18rpx; padding: 19rpx 20rpx; border: 1rpx solid #E6EAF3; border-radius: 21rpx; background: linear-gradient(135deg, #F2F4FF, #FFF); }
+.search-clear { padding: 4rpx; color: #b3ab9c; font-size: 24rpx; }
+.search-btn { margin-left: 18rpx; color: #5a2530; font-size: 24rpx; font-weight: 650; }
+.mall-intro { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18rpx; padding: 19rpx 20rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; background: #f5f0e8; }
 .intro-title { display: block; color: #4B5872; font-size: 26rpx; font-weight: 700; }
 .intro-desc { display: block; margin-top: 6rpx; color: #98A4B7; font-size: 19rpx; }
-.intro-mark { display: flex; align-items: center; justify-content: center; width: 64rpx; height: 64rpx; border-radius: 19rpx; background: #EEF0FF; }
+.intro-mark { display: flex; align-items: center; justify-content: center; width: 64rpx; height: 64rpx; border-radius: 6rpx; background: #f5f0e8; }
 .intro-mark image { display: block; width: 34rpx; height: 34rpx; object-fit: contain; opacity: .82; }
 .hot-tags { margin: 0 0 14rpx; }
-.hot-title { display: block; margin-bottom: 8rpx; color: #A0AABD; font-size: 18rpx; font-weight: 700; letter-spacing: .05em; }
+.hot-title { display: block; margin-bottom: 8rpx; color: #b3ab9c; font-size: 18rpx; font-weight: 700; letter-spacing: .05em; }
 .tags-wrap { display: flex; flex-wrap: wrap; }
 .hot-tag { margin-right: 8rpx; padding: 7rpx 13rpx; border: 1rpx solid #E4E8F0; border-radius: 9rpx; color: #7C899D; background: #FFF; font-size: 19rpx; }
 .cat-scroll { padding: 0 0 16rpx; }
 .cat-list { display: flex; }
 .cat-item { margin-right: 10rpx; padding: 10rpx 16rpx; border: 1rpx solid #E4E8F0; border-radius: 11rpx; color: #7A879B; background: #FFF; font-size: 21rpx; white-space: nowrap; }
-.cat-item.active { border-color: #D7DBF7; color: #5D6BD2; background: #EEF0FF; font-weight: 650; }
+.cat-item.active { border-color: #e3dcd0; color: #5D6BD2; background: #f5f0e8; font-weight: 650; }
 .sort-scroll { margin: -2rpx 0 16rpx; }
 .sort-list { display: flex; align-items: center; }
-.sort-label { flex: 0 0 auto; margin-right: 10rpx; color: #A0AABD; font-size: 19rpx; }
+.sort-label { flex: 0 0 auto; margin-right: 10rpx; color: #b3ab9c; font-size: 19rpx; }
 .sort-item { flex: 0 0 auto; margin-right: 8rpx; padding: 8rpx 14rpx; border: 1rpx solid #E4E8F0; border-radius: 10rpx; color: #7A879B; background: #FFF; font-size: 19rpx; white-space: nowrap; }
-.sort-item.active { border-color: #D7DBF7; color: #5D6BD2; background: #EEF0FF; font-weight: 650; }
+.sort-item.active { border-color: #e3dcd0; color: #5D6BD2; background: #f5f0e8; font-weight: 650; }
 .list-scroll { flex: 1; min-height: 0; height: auto; padding-bottom: calc(130rpx + env(safe-area-inset-bottom)); }
 .skeleton-grid { display: flex; flex-wrap: wrap; gap: 12rpx; }
-.skeleton-item { width: calc(50% - 6rpx); border: 1rpx solid #E7EBF2; border-radius: 20rpx; padding: 20rpx; background: #FFF; }
-.skeleton-icon { width: 72rpx; height: 72rpx; border-radius: 18rpx; margin-bottom: 12rpx; background: #EEF1F6; animation: pulse 1.5s infinite; }
-.skeleton-title { width: 80%; height: 28rpx; border-radius: 8rpx; margin-bottom: 8rpx; background: #EEF1F6; animation: pulse 1.5s infinite; }
-.skeleton-price { width: 50%; height: 24rpx; border-radius: 8rpx; background: #EEF1F6; animation: pulse 1.5s infinite; }
+.skeleton-item { width: calc(50% - 6rpx); border: 1rpx solid #e9e3d8; border-radius: 8rpx; padding: 20rpx; background: #FFF; }
+.skeleton-icon { width: 72rpx; height: 72rpx; border-radius: 6rpx; margin-bottom: 12rpx; background: #ece6da; animation: pulse 1.5s infinite; }
+.skeleton-title { width: 80%; height: 28rpx; border-radius: 8rpx; margin-bottom: 8rpx; background: #ece6da; animation: pulse 1.5s infinite; }
+.skeleton-price { width: 50%; height: 24rpx; border-radius: 8rpx; background: #ece6da; animation: pulse 1.5s infinite; }
 .product-grid { display: flex; flex-wrap: wrap; gap: 12rpx; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity .5s ease-out; }
-.product-item { width: calc(50% - 6rpx); border: 1rpx solid #E7EBF2; border-radius: 20rpx; padding: 18rpx; background: #FFF; box-shadow: 0 8rpx 22rpx rgba(70,87,123,.035); opacity: 0; }
+.product-item { width: calc(50% - 6rpx); border: 1rpx solid #e9e3d8; border-radius: 8rpx; padding: 18rpx; background: #FFF; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp .4s ease-out both; }
-.product-icon-box { display: flex; align-items: center; justify-content: center; width: 72rpx; height: 72rpx; margin-bottom: 12rpx; border-radius: 18rpx; }
-.type-member { background: #FFF0ED; }.type-linker { background: #EEF0FF; }.type-survey { background: #E7F8F0; }.type-resource_pack { background: #FFF5DF; }.type-certification { background: #FCECF6; }
+.product-icon-box { display: flex; align-items: center; justify-content: center; width: 72rpx; height: 72rpx; margin-bottom: 12rpx; border-radius: 6rpx; }
+.type-member { background: #FFF0ED; }.type-linker { background: #f5f0e8; }.type-survey { background: #E7F8F0; }.type-resource_pack { background: #FFF5DF; }.type-certification { background: #FCECF6; }
 .product-icon { display: block; width: 44rpx; height: 44rpx; object-fit: contain; }
 .product-title { display: -webkit-box; min-height: 42rpx; overflow: hidden; margin-bottom: 4rpx; color: #4D5A73; font-size: 22rpx; font-weight: 700; line-height: 1.35; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .product-type { display: block; margin-bottom: 12rpx; color: #9AA6B8; font-size: 18rpx; }
 .price-row { display: flex; align-items: baseline; margin-bottom: 8rpx; }
-.price-current { color: #E4745F; font-size: 30rpx; font-weight: 800; }
-.price-market { color: #A0AABD; font-size: 18rpx; text-decoration: line-through; }
+.price-current { color: #E4745F; font-size: 30rpx; font-weight: 600; }
+.price-market { color: #b3ab9c; font-size: 18rpx; text-decoration: line-through; }
 .sales-tag { display: inline-flex; padding: 4rpx 10rpx; border-radius: 8rpx; background: #E7F8F0; }
 .sales-tag text { color: #39A879; font-size: 17rpx; }
 .loading, .end { padding: 32rpx; color: #9AA6B8; font-size: 22rpx; text-align: center; }
 .empty { display: flex; flex-direction: column; align-items: center; padding: 64rpx 24rpx; }
-.empty-icon { display: flex; align-items: center; justify-content: center; width: 86rpx; height: 86rpx; margin-bottom: 16rpx; border-radius: 28rpx; background: #EEF0FF; }
+.empty-icon { display: flex; align-items: center; justify-content: center; width: 86rpx; height: 86rpx; margin-bottom: 16rpx; border-radius: 8rpx; background: #f5f0e8; }
 .empty-icon image { display: block; width: 38rpx; height: 38rpx; object-fit: contain; opacity: .66; }
 .empty-text { display: block; margin-bottom: 16rpx; color: #7D899D; font-size: 27rpx; }
-.empty-hint { color: #6573DC; font-size: 23rpx; }
+.empty-hint { color: #5a2530; font-size: 23rpx; }
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulse { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
 

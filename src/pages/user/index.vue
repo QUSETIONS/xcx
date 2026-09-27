@@ -3,15 +3,15 @@
     <view class="state-spinner" /><text>{{ t('common.loading') }}</text>
   </view>
   <view v-else-if="loadState === 'error'" class="page-state error-state" @tap="reload">
-    <view class="page-state-icon">!</view><text>{{ t('common.loadFailed') }}</text><text class="page-state-action">{{ t('common.retry') }}</text>
+    <view class="page-state-icon"><text class="mm-mark"></text></view><text>{{ t('common.loadFailed') }}</text><text class="page-state-action">{{ t('common.retry') }}</text>
   </view>
   <view v-else class="page account-page" :style="a11yStyle">
     <view class="header">
       <view>
-        <text class="account-index">ACCOUNT / PROFILE</text>
+        <text class="account-index">账户</text>
         <text class="page-kicker">我的档案</text>
         <text class="page-title">{{ userInfo.nickname || t('user.defaultNickname') }}</text>
-        <view class="identity-badge" :class="identityOffer.tone" @tap="goMember"><image class="identity-emblem" :src="`/static/icons/levels/${memberLevel.id}.svg`" mode="aspectFit" /><text>{{ identityOffer.badge }} · {{ memberLevel.level }} ›</text></view>
+        <view class="identity-badge" :class="identityOffer.tone" @tap="goMember"><image class="identity-emblem" :src="`/static/icons/levels/${memberLevel.id}.svg`" mode="aspectFit" /><text>{{ identityOffer.badge }} · {{ memberLevel.level }}</text></view>
         <text class="page-subtitle">{{ userInfo.company || '先补全资料，再开始匹配' }}</text>
       </view>
       <view class="avatar-box"><text>{{ userInitial }}</text></view>
@@ -23,17 +23,17 @@
         <text class="identity-summary-title">{{ workflowRoleLabel }}</text>
         <text class="identity-summary-desc">{{ organizationTypeLabel }} · {{ userInfo.title || '职位待补充' }} · {{ userInfo.city || '城市待补充' }}</text>
       </view>
-      <text class="identity-summary-action" @tap="goProfile">编辑 ›</text>
+      <text class="identity-summary-action" @tap="goProfile">编辑</text>
     </view>
 
     <view class="profile-completion card-press" @tap="goProfile">
       <view class="completion-ring"><text>{{ profileCompletion }}%</text></view>
       <view class="completion-copy"><text class="completion-title">把资料补完整，匹配会更准</text><text class="completion-desc">{{ profileCompletion >= 100 ? '档案已具备基础匹配条件' : '补充公司、职位、城市和身份信息' }}</text></view>
-      <text class="completion-arrow">›</text>
+      <text class="completion-arrow mm-chevron"></text>
     </view>
 
     <view class="access-card card-press" @tap="goMember">
-      <view class="access-card-top"><text class="access-kicker">身份等级 · 年度会员</text><text class="access-arrow">↗</text></view>
+      <view class="access-card-top"><text class="access-kicker">身份等级 · 年度会员</text><text class="access-arrow mm-chevron"></text></view>
       <view class="access-card-main"><text class="access-tier">{{ memberTierLabel }}</text><text class="access-copy">{{ accessCopy }}</text></view>
       <view class="access-card-stats">
         <view><text>{{ credit.score || 0 }}</text><text>信用分</text></view>
@@ -42,40 +42,40 @@
       </view>
     </view>
 
-    <view class="ai-plan-entry" @tap="goAgentPlans"><view><text class="entry-title">AI Agent 额度服务包</text><text class="entry-desc">基础 ¥0 · Lite ¥199 · Pro ¥599，不同档位对应不同使用额度</text></view><text>查看 ›</text></view>
+    <view class="ai-plan-entry" @tap="goAgentPlans"><view><text class="entry-title">额度服务包</text><text class="entry-desc">基础 ¥0 · Lite ¥199 · Pro ¥599，不同档位对应不同使用额度</text></view><text>查看</text></view>
 
     <view class="intake-entry card-press" @tap="goIntake">
-      <view class="entry-mark">IN</view>
+      <view class="entry-mark"><text class="mm-mark"></text></view>
       <view class="entry-copy"><text class="entry-title">{{ intakeProfile ? '继续完善内测档案' : '填写内测档案' }}</text><text class="entry-desc">{{ intakeStatusText }}</text></view>
-      <text class="entry-action">{{ intakeProfile ? '查看' : '开始' }} ›</text>
+      <text class="entry-action">{{ intakeProfile ? '查看' : '开始' }}</text>
     </view>
 
-    <view class="service-promotion" @tap="goServices"><text class="promotion-kicker">{{ isPartyB ? '个人 OPC · 服务分身' : '企业专属 Agent · 投资 / 产业' }}</text><text class="promotion-title">{{ isPartyB ? '让你的能力，被更多合适的机会看见。' : '让每一次合作，都从理解你的企业开始。' }}</text><text class="promotion-desc">{{ isPartyB ? '从经历、案例和合作偏好开始，了解你的 OPC 服务分身。' : '投资、产业 Agent 按需定制，企业伙伴也可申请 OPC 服务分身。' }}</text><text class="promotion-action">了解服务 · 加群咨询 →</text></view>
+    <view class="service-promotion" @tap="goServices"><text class="promotion-kicker">{{ isPartyB ? '个人 OPC · 服务分身' : '企业专属 Agent · 投资 / 产业' }}</text><text class="promotion-title">{{ isPartyB ? '让你的能力，被更多合适的机会看见。' : '让每一次合作，都从理解你的企业开始。' }}</text><text class="promotion-desc">{{ isPartyB ? '从经历、案例和合作偏好开始，了解你的 OPC 服务分身。' : '投资、产业 Agent 按需定制，企业伙伴也可申请 OPC 服务分身。' }}</text><text class="promotion-action">了解服务 · 加群咨询</text></view>
 
     <view class="work-entry network-entry card-press" @tap="goNetwork">
       <view class="work-entry-icon"><image src="/static/icons/users.svg" mode="aspectFit" /></view>
       <view class="work-entry-copy"><text class="work-entry-title">人脉圈</text><text class="work-entry-desc">按城市和身份找到值得交流的人</text></view>
-      <text class="work-entry-action">{{ networkJoinedCount }} 个社群 ›</text>
+      <text class="work-entry-action">{{ networkJoinedCount }} 个社群</text>
     </view>
 
     <view class="work-entry provider-entry card-press" @tap="goProviderOnboard">
       <view class="work-entry-icon"><image src="/static/icons/handshake.svg" mode="aspectFit" /></view>
       <view class="work-entry-copy"><text class="work-entry-title">{{ isProvider ? '管理服务方档案' : '成为服务商' }}</text><text class="work-entry-desc">{{ isProvider ? providerStatusText : '提交服务能力，让合适的需求找到你' }}</text></view>
-      <text class="work-entry-action">{{ isProvider ? '进入' : '申请' }} ›</text>
+      <text class="work-entry-action">{{ isProvider ? '进入' : '申请' }}</text>
     </view>
 
     <view class="dashboard-entry card-press" @tap="goDashboard">
-      <view class="dashboard-copy"><text class="entry-kicker">DATA / DASHBOARD</text><text class="dashboard-title">数据看板</text><text class="dashboard-desc">查看需求、对接和平台使用情况</text></view>
-      <image src="/static/icons/dashboard.svg" mode="aspectFit" /><text class="dashboard-arrow">↗</text>
+      <view class="dashboard-copy"><text class="entry-kicker">经营数据</text><text class="dashboard-title">数据看板</text><text class="dashboard-desc">查看需求、对接和平台使用情况</text></view>
+      <image src="/static/icons/dashboard.svg" mode="aspectFit" /><text class="dashboard-arrow mm-chevron"></text>
     </view>
 
     <view v-if="referralRewards.length || Number(userInfo.usage_credits || 0) > 0" class="invite-entry" @tap="goIntake">
-      <text class="invite-mark">礼</text><view><text class="invite-title">邀请权益</text><text class="invite-desc">{{ referralRewardText }}</text></view><text class="invite-arrow">›</text>
+      <text class="invite-mark">礼</text><view><text class="invite-title">邀请权益</text><text class="invite-desc">{{ referralRewardText }}</text></view><text class="invite-arrow mm-chevron"></text>
     </view>
 
-    <view v-if="isAdmin" class="admin-entry" @tap="goAdmin"><text>运营后台</text><text>进入 ›</text></view>
+    <view v-if="isAdmin" class="admin-entry" @tap="goAdmin"><text>运营后台</text><text>进入</text></view>
     <view class="account-actions">
-      <view class="settings-entry card-press" @tap="goSettings"><text>设置</text><text>账号、安全与偏好 ›</text></view>
+      <view class="settings-entry card-press" @tap="goSettings"><text>设置</text><text>账号、安全与偏好</text></view>
       <view class="logout-entry" @tap="logout"><text>退出登录</text></view>
     </view>
     <view style="height: 130rpx" />
@@ -94,6 +94,7 @@ import { useRequest } from '@/hooks/useRequest'
 import { toastError } from '@/utils/feedback'
 import { getMemberLevel } from '../../../../Package/Member/levels.mjs'
 import { IDENTITY_OFFERS, serviceParty } from '@/data/service-offers'
+import { organizationLabel } from '@/data/organization-options'
 
 useNavTitle('titles.me')
 
@@ -102,14 +103,13 @@ const userInfo = computed(() => userStore.userInfo || {})
 const isAdmin = computed(() => userStore.isAdmin)
 const isProvider = computed(() => userInfo.value.account_type === 'provider' || userInfo.value.role === 'provider' || Boolean(userInfo.value.provider_id))
 const workflowRoleLabel = computed(() => userInfo.value.workflow_role === 'service_provider' ? '乙方视角 / 寻找项目' : '甲方视角 / 发布需求')
-const organizationTypeLabels = { project: '项目企业', capital: '资金 / 投资机构', brand: '品牌方', agency: '服务机构', other: '其他机构' }
-const organizationTypeLabel = computed(() => organizationTypeLabels[userInfo.value.organization_type] || '项目企业')
+const organizationTypeLabel = computed(() => organizationLabel(userInfo.value))
 const memberLevel = computed(() => getMemberLevel(userInfo.value))
 const identityOffer = computed(() => IDENTITY_OFFERS.find(item => item.id === memberLevel.value.id) || IDENTITY_OFFERS[0])
 const memberTierLabel = computed(() => `${memberLevel.value.level} · ${identityOffer.value.name}`)
 const isPartyB = computed(() => serviceParty(userInfo.value.workflow_role) === 'b')
 const memberExpiry = computed(() => memberLevel.value.id === 'free' ? '长期' : String(userInfo.value.member_expire || '').slice(0, 10))
-const accessCopy = computed(() => userInfo.value.workflow_role === 'service_provider' ? '可用 AI 匹配项目并管理接单权限' : '可用 AI 梳理需求并发起合作')
+const accessCopy = computed(() => userInfo.value.workflow_role === 'service_provider' ? '智能匹配项目，管理接单权限' : '智能梳理需求，随时发起合作')
 const userInitial = computed(() => String(userInfo.value.nickname || '我').trim().slice(0, 1) || '我')
 const profileCompletion = computed(() => {
   const fields = [userInfo.value.nickname, userInfo.value.company, userInfo.value.title, userInfo.value.city, userInfo.value.workflow_role, userInfo.value.organization_type]
@@ -222,7 +222,7 @@ void followCount
 .identity-badge { display: inline-block; margin-top: 12rpx; padding: 6rpx 16rpx; border-radius: 6rpx; font-size: 22rpx; background: #eae5dc; color: #635b50; }.identity-badge.blue { background: #e1edf8; color: #265b8a; }.identity-badge.gold { background: #f2e5c9; color: #7a561d; }
 .identity-badge { display: inline-flex; align-items: center; gap: 6px; }.identity-emblem { width: 26px; height: 26px; }
 .ai-plan-entry { display: flex; justify-content: space-between; align-items: center; gap: 20rpx; padding: 28rpx; margin: 18rpx 0; border: 1rpx solid #ded6c9; background: #fcfaf5; color: #5a2530; font-size: 24rpx; }
-.service-promotion { margin: 24rpx 0; padding: 32rpx; border-radius: 12rpx; background: #42212a; color: #fcfaf5; }.promotion-kicker,.promotion-title,.promotion-desc,.promotion-action { display: block; }.promotion-kicker { font-size: 22rpx; color: #e5cda7; }.promotion-title { margin: 18rpx 0; font-size: 34rpx; line-height: 1.5; font-weight: 650; }.promotion-desc { color: #eedfda; font-size: 25rpx; line-height: 1.7; }.promotion-action { margin-top: 26rpx; font-size: 26rpx; color: #e5cda7; }
+.service-promotion { margin: 24rpx 0; padding: 32rpx; border-radius: 6rpx; background: #42212a; color: #fcfaf5; }.promotion-kicker,.promotion-title,.promotion-desc,.promotion-action { display: block; }.promotion-kicker { font-size: 22rpx; color: #e5cda7; }.promotion-title { margin: 18rpx 0; font-size: 34rpx; line-height: 1.5; font-weight: 650; }.promotion-desc { color: #eedfda; font-size: 25rpx; line-height: 1.7; }.promotion-action { margin-top: 26rpx; font-size: 26rpx; color: #e5cda7; }
 .page { box-sizing: border-box; min-height: 100vh; padding: 28rpx 36rpx 0; overflow: hidden; color: #25231f; background: #f7f6f2; }
 .page-state { display: flex; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8a847b; }
 .state-spinner { width: 42rpx; height: 42rpx; border: 3rpx solid #e5ded4; border-top-color: #5c2828; border-radius: 50%; animation: spin .9s linear infinite; }
@@ -247,7 +247,7 @@ void followCount
 .completion-title { color: #3a342e; font-size: 21rpx; }
 .completion-desc { margin-top: 6rpx; color: #8a847b; font-size: 17rpx; }
 .completion-arrow { color: #5c2828; font-size: 28rpx; }
-.access-card { margin: 32rpx 0 0; padding: 24rpx; border: 1rpx solid rgba(180, 148, 96, .28); border-left: 4rpx solid #b49460; border-radius: 6rpx; color: #fcfbf8; background: #25231f; }
+.access-card { margin: 32rpx 0 0; padding: 32rpx; border: 1rpx solid rgba(180, 148, 96, .28); border-left: 4rpx solid #b49460; border-radius: 8rpx; color: #fcfbf8; background: #252d31; }
 .access-card-top, .access-card-main, .access-card-stats { display: flex; align-items: center; justify-content: space-between; }
 .access-card-top, .access-card-main, .access-card-stats, .access-card-stats view { min-width: 0; }
 .access-kicker { color: rgba(252, 251, 248, .58); }
@@ -284,6 +284,28 @@ void followCount
 .settings-entry { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 24rpx 0; border-bottom: 1rpx solid rgba(30, 27, 22, .09); color: #3a342e; font-size: 20rpx; }
 .settings-entry text:last-child { color: #8a847b; font-size: 17rpx; }
 .logout-entry { margin-top: 18rpx; padding: 22rpx; border: 1rpx solid rgba(143, 73, 73, .18); border-radius: 5rpx; color: #8a5146; background: #f8efeb; text-align: center; font-size: 20rpx; }
+.account-page .identity-emblem { filter: none; }
+.ai-plan-entry { border-radius: 6rpx; }
+.account-page .service-promotion { border-radius: 8rpx; }
+.completion-title, .entry-title, .work-entry-title, .settings-entry { font-size: 26rpx; }
+.page-subtitle, .identity-summary-desc, .completion-desc, .entry-desc, .work-entry-desc, .dashboard-desc { font-size: 22rpx; }
+.entry-desc, .work-entry-desc { white-space: normal; line-height: 1.6; }
+.ai-plan-entry > view { min-width: 0; flex: 1; }
+.ai-plan-entry > text { flex: 0 0 auto; }
+.access-card-stats view text:last-child { font-size: 20rpx; }
+@media (min-width: 561px) {
+  .account-page { padding: 24px 32px 0; }
+  .account-page .page-title { font-size: 30px; }
+  .identity-summary-title, .dashboard-title { font-size: 20px; }
+  .completion-title, .entry-title, .work-entry-title, .settings-entry, .ai-plan-entry { font-size: 15px; }
+  .page-subtitle, .identity-summary-desc, .completion-desc, .entry-desc, .work-entry-desc, .dashboard-desc, .settings-entry text:last-child { font-size: 13px; }
+  .access-tier { font-size: 26px; }
+  .access-copy, .access-card-stats view text:last-child { font-size: 12px; }
+  .access-card-stats view text:first-child { font-size: 20px; }
+  .promotion-title { font-size: 25px; }
+  .promotion-desc { font-size: 15px; }
+  .promotion-action { font-size: 14px; }
+}
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .state-spinner { animation: none; } }
 @media (max-width: 420px) { .page { padding-right: 28rpx; padding-left: 28rpx; }.access-card { padding: 20rpx; }.access-card-main { align-items: flex-start; flex-direction: column; gap: 6rpx; }.access-copy { width: 100%; font-size: 16rpx; text-align: left; }.access-card-stats { margin-top: 18rpx; }.page-title { font-size: 40rpx; } }

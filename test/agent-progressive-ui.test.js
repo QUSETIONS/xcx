@@ -54,4 +54,23 @@ describe('Agent 渐进式行动界面', () => {
     expect(source).toContain("补充行业经验、案例资源或希望承接的项目类型")
     expect(source).toContain("可以先去需求广场浏览项目")
   })
+
+  it('模型、思考强度和附件能力来自真实能力目录，不是假切换', () => {
+    expect(source).toContain('bridge.agent.capabilities()')
+    expect(source).toContain('model_id: selectedModelId.value')
+    expect(source).toContain('reasoning_effort: selectedReasoning.value')
+    expect(source).toContain('class="agent-runtime-panel"')
+    expect(source).toContain('class="runtime-model-option"')
+    expect(source).toContain("/static/icons/settings.svg")
+    expect(source).toContain("/static/icons/chat.svg")
+    expect(source).toContain('capabilities.attachments.max_files')
+  })
+
+  it('在接口接入前展示 Kimi K3，并明确标记为即将接入', () => {
+    const capabilities = readFileSync(resolve(process.cwd(), 'src/data/agent-capabilities.js'), 'utf8')
+    expect(capabilities).toContain("id: 'kimi-k3'")
+    expect(capabilities).toContain("status_label: '即将接入'")
+    expect(capabilities).toContain('export function mergeAgentCapabilities')
+    expect(source).toContain("model.unavailable_message || `${model.label} 尚未配置`")
+  })
 })

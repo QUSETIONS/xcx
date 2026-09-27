@@ -1,7 +1,7 @@
 <template>
   <scroll-view class="legal-page" scroll-y :scroll-top="scrollTop" :scroll-into-view="scrollAnchor">
     <view id="legal-document-top" class="legal-hero">
-      <text class="legal-kicker">媒合智联 MediaMatch</text>
+      <text class="legal-kicker">MediaMatch</text>
       <text class="legal-title">{{ document.title }}</text>
       <text class="legal-meta">版本 {{ document.version }} · 更新日期 {{ document.version }}</text>
     </view>
@@ -13,7 +13,7 @@
       </view>
     </view>
 
-    <text class="legal-footer">如需咨询，请通过“设置—在线客服”联系媒合智联运营团队。</text>
+    <text class="legal-footer">如需咨询，请通过“设置—在线客服”联系 MediaMatch 运营团队。</text>
   </scroll-view>
 </template>
 
@@ -56,15 +56,15 @@ onShow(resetReadingPosition)
 </script>
 
 <style scoped>
-.legal-page { min-height: 100vh; padding: 34rpx 28rpx 80rpx; background: #F5F7FB; }
+.legal-page { min-height: 100vh; padding: 34rpx 28rpx 80rpx; background: #f6f3ec; }
 .legal-hero { padding: 22rpx 8rpx 28rpx; }
-.legal-kicker { display: block; color: #6573DC; font-size: 22rpx; letter-spacing: 2rpx; }
-.legal-title { display: block; margin-top: 12rpx; color: #303B57; font-size: 44rpx; font-weight: 800; }
-.legal-meta { display: block; margin-top: 12rpx; color: #8D99AC; font-size: 22rpx; }
-.legal-card { padding: 30rpx 28rpx; border: 1rpx solid #E7EBF2; border-radius: 24rpx; background: #FFFFFF; box-shadow: 0 12rpx 32rpx rgba(70,87,123,.05); }
+.legal-kicker { display: block; color: #5a2530; font-size: 22rpx; letter-spacing: 2rpx; }
+.legal-title { display: block; margin-top: 12rpx; color: #303B57; font-size: 44rpx; font-weight: 600; }
+.legal-meta { display: block; margin-top: 12rpx; color: #999488; font-size: 22rpx; }
+.legal-card { padding: 30rpx 28rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; background: #FFFFFF; box-shadow: none; }
 .legal-section + .legal-section { margin-top: 30rpx; }
 .section-title { display: block; margin-bottom: 10rpx; color: #3C4965; font-size: 28rpx; font-weight: 700; }
-.section-body { display: block; color: #68758A; font-size: 25rpx; line-height: 1.8; }
+.section-body { display: block; color: #8a8378; font-size: 25rpx; line-height: 1.8; }
 .legal-footer { display: block; padding: 24rpx 12rpx 0; color: #9AA6B8; font-size: 22rpx; line-height: 1.6; }
 /* Overflow guard: legal copy must wrap inside the scroll container on small screens. */
 .legal-page,

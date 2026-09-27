@@ -1,7 +1,7 @@
 <template>
   <view class="agent-page brief-page">
     <view class="agent-header">
-      <text class="agent-document-index">MEDIAMATCH / BRIEF 01</text>
+      <text class="agent-document-index">媒合智联 · 需求梳理 01</text>
       <view class="agent-header-copy">
         <text class="agent-eyebrow">{{ agentEyebrow }}</text>
         <text class="agent-title">{{ agentTitle }}</text>
@@ -25,7 +25,7 @@
             <view v-if="message.attachments?.length" class="message-attachments">
               <view v-for="attachment in message.attachments" :key="attachment.id || attachment.name" class="message-attachment">
                 <image v-if="attachment.kind === 'image' && attachment.preview" class="message-attachment-image" :src="attachment.preview" mode="aspectFill" />
-                <view v-else class="message-attachment-icon">{{ attachment.kind === 'image' ? '图' : '件' }}</view>
+                <view v-else class="message-attachment-icon"><image :src="attachment.kind === 'image' ? '/static/icons/eye.svg' : '/static/icons/file.svg'" mode="aspectFit" /></view>
                 <view class="message-attachment-copy"><text class="message-attachment-name">{{ attachment.name }}</text><text class="message-attachment-meta">{{ attachment.kind === 'image' ? '图片' : '文件' }}</text></view>
               </view>
             </view>
@@ -34,7 +34,7 @@
             </view>
       <view v-if="isResultReady(message)" class="result-ready-action">
         <view class="result-ready-copy"><text class="result-ready-label">NEXT STEP</text><text class="result-ready-title">{{ resultActionTitle(message.result) }}</text><text class="result-ready-desc">{{ resultActionDescription(message.result) }}</text></view>
-        <view class="result-ready-actions"><text class="result-ready-detail" @tap="toggleResultDetails(message)">{{ shouldShowResultCard(message) ? '收起详情' : '查看已整理内容' }}</text><view class="result-ready-primary" @tap="handleResultPrimary(message)"><text>{{ resultPrimaryLabel(message) }}</text><text>→</text></view></view>
+        <view class="result-ready-actions"><text class="result-ready-detail" @tap="toggleResultDetails(message)">{{ shouldShowResultCard(message) ? '收起详情' : '查看已整理内容' }}</text><view class="result-ready-primary" @tap="handleResultPrimary(message)"><text>{{ resultPrimaryLabel(message) }}</text><text class="mm-chevron"></text></view></view>
       </view>
       <view v-if="message.result && shouldShowResultCard(message)" class="result-card">
               <view class="result-card-head">
@@ -50,7 +50,7 @@
                 <view v-if="message.quality.gaps?.length" class="quality-gaps"><text v-for="gap in message.quality.gaps" :key="gap">补充{{ gap }}</text></view>
               </view>
               <view class="conversation-state" :class="{ ready: message.result.recommendation_ready }">
-                <view class="conversation-state-mark">{{ message.result.recommendation_ready ? '✓' : '·' }}</view>
+                <view class="conversation-state-mark"><text :class="message.result.recommendation_ready ? 'mm-check' : 'mm-mark'"></text></view>
                 <view class="conversation-state-copy">
                   <text class="conversation-state-title">{{ conversationStateTitle(message.result) }}</text>
                   <text class="conversation-state-desc">{{ conversationStateDescription(message.result) }}</text>
@@ -72,7 +72,7 @@
               </view>
               <view v-if="message.result.questions?.length" class="result-questions">
                 <text class="questions-title">可以补这些</text>
-                <text v-for="question in message.result.questions.slice(0, 2)" :key="question" class="question-chip" @tap="openEditor(message)">{{ question }} →</text>
+                <text v-for="question in message.result.questions.slice(0, 2)" :key="question" class="question-chip" @tap="openEditor(message)">{{ question }}</text>
               </view>
                 <view v-if="editingMessageId === message.id" class="result-editor">
                   <view class="editor-heading"><view><text class="editor-title">修改这版内容</text><text class="editor-desc">保存后会重新计算匹配结果。</text></view><text class="editor-close" @tap="closeEditor">收起</text></view>
@@ -98,10 +98,10 @@
               <view v-if="!isServiceProvider && message.result.recommendation_ready && message.result.outreach_brief?.opening" class="outreach-note"><text class="outreach-label">FIRST OUTREACH</text><text class="outreach-title">首次沟通可以这样开始</text><text class="outreach-opening">{{ message.result.outreach_brief.opening }}</text><text v-if="message.result.outreach_brief.context" class="outreach-context">{{ message.result.outreach_brief.context }}</text><view v-if="message.result.outreach_brief.questions?.length" class="outreach-questions"><text v-for="question in message.result.outreach_brief.questions" :key="question">{{ question }}</text></view></view>
               <view v-if="isServiceProvider && message.result.recommendation_ready && message.result.matches?.demands?.length" class="match-section demand-match-section">
                 <view class="match-section-heading"><view><text class="match-section-kicker">匹配项目</text><text class="match-section-title">这些项目正在寻找相关服务</text></view><text class="match-section-count">{{ message.result.matches.demands.length }} 条</text></view>
-                <view v-for="demand in message.result.matches.demands" :key="demand._id" class="demand-match-card" @tap="goMatchedDemand(demand)"><view class="demand-match-copy"><text class="demand-match-title">{{ demand.title }}</text><text class="demand-match-meta">{{ demand.company_name || '项目方' }} · {{ demand.region }} · {{ demand.match_percent }} 相近</text><view class="match-feedback"><text class="feedback-label">这条结果</text><text class="feedback-action" :class="{ selected: demand.feedback_action === 'shortlisted' }" @tap.stop="recordMatchFeedback(message, 'demand', demand, 'shortlisted')">有用</text><text class="feedback-action" :class="{ selected: demand.feedback_action === 'not_relevant' }" @tap.stop="recordMatchFeedback(message, 'demand', demand, 'not_relevant')">不合适</text></view></view><text class="demand-match-arrow">→</text></view>
+                <view v-for="demand in message.result.matches.demands" :key="demand._id" class="demand-match-card" @tap="goMatchedDemand(demand)"><view class="demand-match-copy"><text class="demand-match-title">{{ demand.title }}</text><text class="demand-match-meta">{{ demand.company_name || '项目方' }} · {{ demand.region }} · {{ demand.match_percent }} 相近</text><view class="match-feedback"><text class="feedback-label">这条结果</text><text class="feedback-action" :class="{ selected: demand.feedback_action === 'shortlisted' }" @tap.stop="recordMatchFeedback(message, 'demand', demand, 'shortlisted')">有用</text><text class="feedback-action" :class="{ selected: demand.feedback_action === 'not_relevant' }" @tap.stop="recordMatchFeedback(message, 'demand', demand, 'not_relevant')">不合适</text></view></view><text class="demand-match-arrow mm-chevron"></text></view>
               </view>
               <view class="result-actions">
-                <view v-if="!isServiceProvider && message.result.recommendation_ready" class="apply-button" @tap="applyResult(message.result)">发布这条需求 <text>→</text></view>
+                <view v-if="!isServiceProvider && message.result.recommendation_ready" class="apply-button" @tap="applyResult(message.result)">发布这条需求 <text class="mm-chevron"></text></view>
                 <text class="continue-button" @tap="openEditor(message)">{{ isServiceProvider ? '调整找单条件' : '补充或修改' }}</text>
               </view>
               <view v-if="linkedDemandId" class="linked-demand-action">
@@ -138,18 +138,34 @@
     </scroll-view>
 
     <view class="composer">
+      <view class="agent-runtime-panel">
+        <view class="agent-runtime-heading"><view class="agent-runtime-title"><image src="/static/icons/settings.svg" mode="aspectFit" /><text>运行设置</text></view><text class="agent-runtime-status">{{ selectedModel?.label || '正在读取' }} · {{ selectedReasoningLabel }}</text></view>
+        <view class="agent-runtime-section agent-runtime-model-section">
+          <text class="agent-runtime-label">模型</text>
+          <view class="agent-runtime-models">
+            <view v-for="model in capabilities.models" :key="model.id" class="runtime-model-option" :class="{ selected: selectedModelId === model.id, unavailable: !model.available }" @tap="selectModel(model)">
+              <image class="runtime-model-icon" src="/static/icons/chat.svg" mode="aspectFit" />
+              <view class="runtime-model-copy"><text class="runtime-model-name">{{ model.label }}</text><text class="runtime-model-provider">{{ model.provider }}</text></view>
+              <text v-if="!model.available" class="runtime-model-status">{{ model.status_label || '待配置' }}</text>
+              <text v-else-if="selectedModelId === model.id" class="runtime-model-status active">使用中</text>
+            </view>
+          </view>
+        </view>
+        <view class="agent-runtime-section"><text class="agent-runtime-label">思考</text><view class="agent-runtime-options"><view v-for="option in reasoningOptions" :key="option.id" class="runtime-option compact" :class="{ selected: selectedReasoning === option.id }" @tap="selectReasoning(option.id)"><text>{{ option.label }}</text></view></view></view>
+        <text class="agent-runtime-note">模型密钥只保留在服务端；本次选择会随请求记录。</text>
+      </view>
       <view v-if="attachments.length" class="composer-attachments">
         <view v-for="attachment in attachments" :key="attachment.id || attachment.name" class="composer-attachment">
           <image v-if="attachment.kind === 'image' && attachment.preview" class="composer-attachment-preview" :src="attachment.preview" mode="aspectFill" />
-          <view v-else class="composer-attachment-icon">{{ attachment.kind === 'image' ? '图' : '件' }}</view>
+          <view v-else class="composer-attachment-icon"><image :src="attachment.kind === 'image' ? '/static/icons/eye.svg' : '/static/icons/file.svg'" mode="aspectFit" /></view>
           <text class="composer-attachment-name">{{ attachment.name }}</text>
           <text class="composer-attachment-remove" @tap="removeAttachment(attachment)">×</text>
         </view>
       </view>
       <view class="composer-tools">
-        <view class="attach-trigger" :class="{ disabled: attachmentBusy || sending }" @tap="chooseAttachment('image')"><text class="attach-trigger-icon">＋</text><text>图片</text></view>
-        <view class="attach-trigger" :class="{ disabled: attachmentBusy || sending }" @tap="chooseAttachment('file')"><text class="attach-trigger-icon">＋</text><text>文件</text></view>
-        <text class="attachment-hint">{{ attachmentBusy ? '正在上传…' : '最多 3 个，单个不超过 15MB' }}</text>
+        <view class="attach-trigger" :class="{ disabled: attachmentBusy || sending }" @tap="chooseAttachment('image')"><image class="attach-trigger-icon" src="/static/icons/eye.svg" mode="aspectFit" /><text>图片</text></view>
+        <view class="attach-trigger" :class="{ disabled: attachmentBusy || sending }" @tap="chooseAttachment('file')"><image class="attach-trigger-icon" src="/static/icons/plus.svg" mode="aspectFit" /><text>文件</text></view>
+        <text class="attachment-hint">{{ attachmentBusy ? '正在上传…' : `最多 ${capabilities.attachments.max_files} 个，单个不超过 ${capabilities.attachments.max_size_mb}MB` }}</text>
       </view>
       <textarea
         ref="composerInput"
@@ -167,7 +183,7 @@
       <view class="composer-bottom">
         <text class="composer-hint">{{ inputText.length }}/500</text>
         <view class="send-button" :class="{ active: (inputText.trim() || attachments.length) && !sending, disabled: sending }" @tap="send">
-        <text>{{ sending ? '处理中…' : '发送' }}</text><text class="send-arrow">↑</text>
+        <text>{{ sending ? '处理中…' : '发送' }}</text><text class="send-arrow mm-chevron"></text>
         </view>
       </view>
     </view>
@@ -188,6 +204,7 @@ import { hasStoredAccessToken, scopedStorageKey } from '@/utils/session'
 import { createStreamBuffer } from '@/utils/stream-buffer'
 import { collapseRetriedFailures, getRetryPayload } from '@/utils/agent-conversation'
 import AgentMemoryPanel from '@/components/AgentMemoryPanel.vue'
+import { FALLBACK_AGENT_CAPABILITIES, mergeAgentCapabilities } from '@/data/agent-capabilities'
 
 useNavTitle('titles.agent')
 const userStore = useUserStore()
@@ -198,6 +215,9 @@ const agentSessionId = ref('')
 const inputText = ref('')
 const attachments = ref([])
 const attachmentBusy = ref(false)
+const capabilities = ref(FALLBACK_AGENT_CAPABILITIES)
+const selectedModelId = ref(FALLBACK_AGENT_CAPABILITIES.default_model)
+const selectedReasoning = ref('none')
 const scrollTop = ref(0)
 const sending = ref(false)
 const lastFailedText = ref('')
@@ -225,17 +245,71 @@ const introMessage = computed(() => isServiceProvider.value
   ? '把你能提供的服务、擅长行业和希望承接的项目告诉我。信息不全也没关系，我们边聊边找。'
   : '把想找的项目或服务直接写下来就行。我们先把服务类型、地区、预算和时间列清楚，缺哪项再补。')
 const quickPrompts = computed(() => isServiceProvider.value
-  ? ['我们擅长品牌活动执行，想找上海项目', '可做短视频和内容运营，想接长期项目', '我们有医疗行业渠道资源，找合作需求']
-  : ['上海找活动执行团队', '预算 5 万，6 月开始', '想找长期合作的内容团队'])
+  ? ['我们擅长企业数字化，想找上海项目', '可做供应链协同，想接长期项目', '我们有医疗行业渠道资源，找合作需求']
+  : ['上海找产品研发团队', '预算 5 万，6 月开始', '想找长期合作的交付团队'])
 const composerPlaceholder = computed(() => isServiceProvider.value ? '补充服务能力、行业、城市或项目偏好…' : '补充预算、地区、时间或交付内容…')
+const selectedModel = computed(() => capabilities.value.models.find((model) => model.id === selectedModelId.value) || capabilities.value.models[0])
+const reasoningOptions = computed(() => selectedModel.value?.reasoning || [])
+const selectedReasoningLabel = computed(() => reasoningOptions.value.find((option) => option.id === selectedReasoning.value)?.label || '快速')
 // 保留最近 20 条给 Agent 作为上下文，但页面只渲染最近 12 条，避免历史结果
 // 卡片越来越多时拖慢滚动和输入响应。
 const visibleMessages = computed(() => messages.value.length > 12 ? messages.value.slice(-12) : messages.value)
 const userText = computed(() => messages.value.filter((message) => message.role === 'user').map((message) => message.content).join('；'))
 const linkedDemandTitle = computed(() => linkedDemand.value?.title || linkedDemand.value?.name || linkedDemandId.value)
 
-onMounted(loadConversation)
+onMounted(() => {
+  loadConversation()
+  loadAgentCapabilities()
+})
 onLoad(loadDemandContext)
+
+function agentPreferencesKey() {
+  return scopedStorageKey('agent-runtime', userStore.userId).split(':').pop()
+}
+
+function persistAgentPreferences() {
+  try {
+    uni.setStorageSync(agentPreferencesKey(), { model_id: selectedModelId.value, reasoning_effort: selectedReasoning.value })
+  } catch {}
+}
+
+function applyAgentPreferences() {
+  const model = selectedModel.value
+  if (!model?.available) selectedModelId.value = capabilities.value.default_model
+  const options = selectedModel.value?.reasoning || []
+  if (!options.some((option) => option.id === selectedReasoning.value)) selectedReasoning.value = options[0]?.id || 'none'
+  persistAgentPreferences()
+}
+
+async function loadAgentCapabilities() {
+  try {
+    const remote = await bridge.agent.capabilities()
+    if (remote?.models?.length) capabilities.value = mergeAgentCapabilities(remote)
+  } catch (error) {
+    console.warn('[agent] capabilities unavailable, using local fallback:', error)
+  }
+  try {
+    const stored = uni.getStorageSync(agentPreferencesKey())
+    if (stored?.model_id) selectedModelId.value = String(stored.model_id)
+    if (stored?.reasoning_effort) selectedReasoning.value = String(stored.reasoning_effort)
+  } catch {}
+  applyAgentPreferences()
+}
+
+function selectModel(model) {
+  if (!model?.available || sending.value) {
+    if (model && !model.available) uni.showToast({ title: model.unavailable_message || `${model.label} 尚未配置`, icon: 'none' })
+    return
+  }
+  selectedModelId.value = model.id
+  applyAgentPreferences()
+}
+
+function selectReasoning(value) {
+  if (sending.value || !reasoningOptions.value.some((option) => option.id === value)) return
+  selectedReasoning.value = value
+  persistAgentPreferences()
+}
 
 async function loadDemandContext(query = {}) {
   const demandId = String(query?.demandId || '').trim()
@@ -454,7 +528,7 @@ async function send({ retryAssistantId = '' } = {}) {
       }
     })
     const result = await bridge.agent.chatStream(
-      { text, attachments: outgoingAttachments, history, result: latestResult(), session_id: agentSessionId.value, client_message_id: clientMessageId },
+      { text, attachments: outgoingAttachments, history, result: latestResult(), session_id: agentSessionId.value, client_message_id: clientMessageId, model_id: selectedModelId.value, reasoning_effort: selectedReasoning.value },
       {
         onStatus: (status) => {
           if (status === 'retrying') return
@@ -827,7 +901,7 @@ async function contactTeam(team) {
   try {
     const result = await bridge.network.sendFriendRequest({
       target_user_id: userId,
-      message: '在媒合智联看到你的服务介绍，想进一步聊聊合作。'
+      message: '在 MediaMatch 看到你的服务介绍，想进一步聊聊合作。'
     })
     void recordMatchFeedback(null, 'team', team, 'contacted')
     if (result?.friend_status === 'friends' || result?.status === 'accepted') {
@@ -874,92 +948,92 @@ async function inviteMatchedTeams(message) {
 </script>
 
 <style scoped>
-.agent-page { display: flex; flex-direction: column; min-height: 100vh; height: 100vh; overflow: hidden; color: #28334e; background: #f5f7fb; box-sizing: border-box; }
+.agent-page { display: flex; flex-direction: column; min-height: 100vh; height: 100vh; overflow: hidden; color: #28334e; background: #f6f3ec; box-sizing: border-box; }
 /* #ifdef H5 */
 .agent-page { height: calc(100vh - 44px); }
 /* #endif */
-.agent-header { position:relative; z-index:1; display:flex; align-items:flex-start; justify-content:space-between; padding:22rpx 24rpx 18rpx; background:#fff; border-bottom:1rpx solid #edf0f5; box-shadow:0 4rpx 16rpx rgba(63,79,119,.035); }
+.agent-header { position:relative; z-index:1; display:flex; align-items:flex-start; justify-content:space-between; padding:22rpx 24rpx 18rpx; background:#fff; border-bottom:1rpx solid #ece6da; box-shadow: none; }
 .agent-header-copy { display:flex; flex-direction:column; min-width:0; }
-.agent-eyebrow { color:#6573dc; font-size:20rpx; font-weight:700; letter-spacing:.08em; }
-.agent-title { margin-top:6rpx; color:#29344f; font-size:34rpx; font-weight:800; letter-spacing:-.04em; }
+.agent-eyebrow { color:#5a2530; font-size:20rpx; font-weight:700; letter-spacing:.08em; }
+.agent-title { margin-top:6rpx; color:#16191b; font-size:34rpx; font-weight: 600; letter-spacing:-.04em; }
 .agent-subtitle { margin-top:6rpx; overflow:hidden; color:#9aa6b9; font-size:21rpx; text-overflow:ellipsis; white-space:nowrap; }
-.clear-button { padding: 10rpx 14rpx; border: 1rpx solid #e4e8f1; border-radius: 12rpx; color: #8490a7; background: #fafbfc; font-size: 21rpx; }
+.clear-button { padding: 10rpx 14rpx; border: 1rpx solid #e4e8f1; border-radius: 6rpx; color: #8490a7; background: #fafbfc; font-size: 21rpx; }
 .message-scroll { flex: 1; min-height: 0; }
 .conversation { padding:24rpx 20rpx 16rpx; }
 .message-row { display:flex; align-items:flex-start; margin-bottom:22rpx; }
 .message-row.user { justify-content: flex-end; }
-.message-avatar { display: flex; align-items: center; justify-content: center; flex: 0 0 58rpx; width: 58rpx; height: 58rpx; margin-right: 14rpx; border-radius: 18rpx; color: #fff; background: linear-gradient(145deg, #6975dc, #8e79d9); font-size: 24rpx; font-weight: 800; box-shadow: 0 8rpx 16rpx rgba(100, 112, 210, .17); }
+.message-avatar { display: flex; align-items: center; justify-content: center; flex: 0 0 58rpx; width: 58rpx; height: 58rpx; margin-right: 14rpx; border-radius: 6rpx; color: #fff; background: #1F2427; font-size: 24rpx; font-weight: 600; box-shadow: none; }
 .message-content { max-width:calc(100% - 72rpx); min-width:0; }
 .message-row.user .message-content { max-width:82%; }
 .message-row.user .message-content { display: flex; flex-direction: column; align-items: flex-end; }
-.message-label { display: block; margin: 0 8rpx 7rpx; color: #a0aabd; font-size: 19rpx; }
-.message-bubble { padding:16rpx 18rpx; border:1rpx solid #e9edf4; border-radius:18rpx; color:#3b4864; background:#fff; font-size:26rpx; line-height:1.52; box-shadow:0 5rpx 18rpx rgba(63,79,119,.04); }
-.message-row.user .message-bubble { border: 0; border-top-right-radius: 5rpx; color: #fff; background: linear-gradient(135deg, #6573dc, #7c76d8); box-shadow: 0 8rpx 18rpx rgba(101, 115, 220, .18); }
+.message-label { display: block; margin: 0 8rpx 7rpx; color: #b3ab9c; font-size: 19rpx; }
+.message-bubble { padding:16rpx 18rpx; border:1rpx solid #e9edf4; border-radius: 6rpx; color:#3b4864; background:#fff; font-size:26rpx; line-height:1.52; box-shadow: none; }
+.message-row.user .message-bubble { border: 0; border-top-right-radius: 5rpx; color: #fff; background: #1F2427; box-shadow: none; }
 .message-bubble.error { border-color: #f2d9d2; color: #bd6c5c; background: #fff7f4; }
 .message-attachments { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8rpx; margin: 0 0 8rpx; }
 .message-row.assistant .message-attachments { justify-content: flex-start; }
 .message-attachment { display: flex; align-items: center; gap: 7rpx; max-width: 320rpx; padding: 7rpx 9rpx; border: 1rpx solid #e2e6f0; border-radius: 10rpx; background: #fff; }
 .message-attachment-image { width: 58rpx; height: 58rpx; border-radius: 8rpx; background: #eef1f7; }
-.message-attachment-icon,.composer-attachment-icon { display: flex; align-items: center; justify-content: center; width: 42rpx; height: 42rpx; flex: 0 0 auto; border-radius: 9rpx; color: #6573dc; background: #eef0ff; font-size: 17rpx; font-weight: 750; }
+.message-attachment-icon,.composer-attachment-icon { display: flex; align-items: center; justify-content: center; width: 42rpx; height: 42rpx; flex: 0 0 auto; border-radius: 9rpx; color: #5a2530; background: #f5f0e8; font-size: 17rpx; font-weight: 600; }
 .message-attachment-copy { display: flex; flex-direction: column; min-width: 0; }
 .message-attachment-name { max-width: 220rpx; overflow: hidden; color: #4b5874; font-size: 17rpx; text-overflow: ellipsis; white-space: nowrap; }
-.message-attachment-meta { margin-top: 3rpx; color: #a0aabd; font-size: 14rpx; }
+.message-attachment-meta { margin-top: 3rpx; color: #b3ab9c; font-size: 14rpx; }
 .typing-bubble { display: flex; align-items: center; min-width: 76rpx; height: 62rpx; box-sizing: border-box; }
 .typing-dot { width: 11rpx; height: 11rpx; margin: 0 4rpx; border-radius: 50%; background: #8994b0; opacity: .55; animation: typing 1.2s ease-in-out infinite; }
 .typing-dot:nth-child(2) { animation-delay: .15s; }.typing-dot:nth-child(3) { animation-delay: .3s; }
-.result-card { margin-top:12rpx; padding:18rpx; border:1rpx solid #e6e9f5; border-radius:18rpx; background:#fbfcff; }
+.result-card { margin-top:12rpx; padding:18rpx; border:1rpx solid #e6e9f5; border-radius: 6rpx; background:#fbf9f4; }
 .result-card-head, .result-actions { display: flex; align-items: center; justify-content: space-between; }
-.result-label { color: #5865c9; font-size: 22rpx; font-weight: 750; }.fallback-label { margin-left: 10rpx; padding: 4rpx 8rpx; border-radius: 7rpx; color: #b77952; background: #fff1e6; font-size: 18rpx; }
-	.result-confidence { color: #9aa6b9; font-size: 19rpx; }.result-meter { height: 8rpx; margin-top: 12rpx; overflow: hidden; border-radius: 8rpx; background: #e8ebf6; }.result-meter-fill { height: 100%; border-radius: 8rpx; background: linear-gradient(90deg, #6573dc, #8e7bdc); }
+.result-label { color: #5865c9; font-size: 22rpx; font-weight: 600; }.fallback-label { margin-left: 10rpx; padding: 4rpx 8rpx; border-radius: 7rpx; color: #b77952; background: #fff1e6; font-size: 18rpx; }
+	.result-confidence { color: #9aa6b9; font-size: 19rpx; }.result-meter { height: 8rpx; margin-top: 12rpx; overflow: hidden; border-radius: 8rpx; background: #e8ebf6; }.result-meter-fill { height: 100%; border-radius: 8rpx; background: #1F2427; }
 	.usage-credit-note { display: flex; align-items: center; justify-content: space-between; gap: 10rpx; margin-top: 10rpx; padding: 8rpx 10rpx; border: 1rpx solid #dcefe8; border-radius: 8rpx; color: #2f806c; background: #f1fbf7; font-size: 16rpx; line-height: 1.35; }
-	.quality-summary { margin-top: 12rpx; padding: 12rpx; border-radius: 12rpx; background: #f4f6ff; }.quality-summary.quality-ready { background: #edf9f4; }.quality-summary.quality-needs_more { background: #fff5ed; }.quality-head { display: flex; align-items: center; justify-content: space-between; }.quality-label { color: #5968d8; font-size: 19rpx; font-weight: 750; }.quality-ready .quality-label { color: #2f9b82; }.quality-needs_more .quality-label { color: #b77952; }.quality-score { color: #9aa6b9; font-size: 17rpx; }.quality-next { display: block; margin-top: 6rpx; color: #7e8ba2; font-size: 17rpx; line-height: 1.45; }.quality-gaps { display: flex; flex-wrap: wrap; gap: 6rpx; margin-top: 8rpx; }.quality-gaps text { padding: 4rpx 7rpx; border-radius: 7rpx; color: #a86c51; background: rgba(255,255,255,.72); font-size: 15rpx; }
+	.quality-summary { margin-top: 12rpx; padding: 12rpx; border-radius: 6rpx; background: #f4f6ff; }.quality-summary.quality-ready { background: #edf9f4; }.quality-summary.quality-needs_more { background: #fff5ed; }.quality-head { display: flex; align-items: center; justify-content: space-between; }.quality-label { color: #5a2530; font-size: 19rpx; font-weight: 600; }.quality-ready .quality-label { color: #2f9b82; }.quality-needs_more .quality-label { color: #b77952; }.quality-score { color: #9aa6b9; font-size: 17rpx; }.quality-next { display: block; margin-top: 6rpx; color: #7e8ba2; font-size: 17rpx; line-height: 1.45; }.quality-gaps { display: flex; flex-wrap: wrap; gap: 6rpx; margin-top: 8rpx; }.quality-gaps text { padding: 4rpx 7rpx; border-radius: 7rpx; color: #a86c51; background: rgba(255,255,255,.72); font-size: 15rpx; }
 .result-summary { display: block; margin-top: 16rpx; color: #37445f; font-size: 25rpx; font-weight: 650; line-height: 1.5; }
-.conversation-state { display:flex; align-items:flex-start; gap:10rpx; margin-top:14rpx; padding:12rpx; border:1rpx solid #f0dfd3; border-radius:12rpx; background:#fff8f2; }.conversation-state.ready { border-color:#dcefe8; background:#f1fbf7; }.conversation-state-mark { display:flex; align-items:center; justify-content:center; width:30rpx; height:30rpx; flex:0 0 auto; border-radius:50%; color:#c7835e; background:#ffe3d1; font-size:20rpx; font-weight:800; }.conversation-state.ready .conversation-state-mark { color:#218c73; background:#ccefe2; }.conversation-state-copy { display:flex; flex-direction:column; min-width:0; }.conversation-state-title { color:#8b5d47; font-size:18rpx; font-weight:750; }.conversation-state.ready .conversation-state-title { color:#27866e; }.conversation-state-desc { margin-top:3rpx; color:#a18c80; font-size:17rpx; line-height:1.4; }
-	.result-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12rpx; margin-top: 16rpx; }.result-facts view { display: flex; flex-direction: column; padding: 12rpx; border-radius: 12rpx; background: #f2f4fb; }.result-facts view text:first-child { color: #9aa6b9; font-size: 18rpx; }.result-facts view text:last-child { margin-top: 4rpx; overflow: hidden; color: #45516c; font-size: 21rpx; text-overflow: ellipsis; white-space: nowrap; }
-	.result-tags { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 14rpx; }.result-tags text { padding: 5rpx 10rpx; border-radius: 8rpx; color: #6975cf; background: #eef0ff; font-size: 18rpx; }
-	.result-missing { display: flex; align-items: center; gap: 10rpx; margin-top: 14rpx; padding: 12rpx; border-radius: 12rpx; color: #a86c51; background: #fff4ed; font-size: 19rpx; }.missing-title { font-weight: 700; }.missing-copy { flex: 1; }
-	.result-questions { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 12rpx; }.questions-title { flex: 0 0 100%; color: #8f9bb0; font-size: 18rpx; }.question-chip { padding: 7rpx 10rpx; border-radius: 9rpx; color: #6070ca; background: #eef0ff; font-size: 18rpx; }
+.conversation-state { display:flex; align-items:flex-start; gap:10rpx; margin-top:14rpx; padding:12rpx; border:1rpx solid #f0dfd3; border-radius: 6rpx; background:#fff8f2; }.conversation-state.ready { border-color:#dcefe8; background:#f1fbf7; }.conversation-state-mark { display:flex; align-items:center; justify-content:center; width:30rpx; height:30rpx; flex:0 0 auto; border-radius:50%; color:#c7835e; background:#ffe3d1; font-size:20rpx; font-weight: 600; }.conversation-state.ready .conversation-state-mark { color:#218c73; background:#ccefe2; }.conversation-state-copy { display:flex; flex-direction:column; min-width:0; }.conversation-state-title { color:#8b5d47; font-size:18rpx; font-weight: 600; }.conversation-state.ready .conversation-state-title { color:#27866e; }.conversation-state-desc { margin-top:3rpx; color:#a18c80; font-size:17rpx; line-height:1.4; }
+	.result-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12rpx; margin-top: 16rpx; }.result-facts view { display: flex; flex-direction: column; padding: 12rpx; border-radius: 6rpx; background: #f2f4fb; }.result-facts view text:first-child { color: #9aa6b9; font-size: 18rpx; }.result-facts view text:last-child { margin-top: 4rpx; overflow: hidden; color: #45516c; font-size: 21rpx; text-overflow: ellipsis; white-space: nowrap; }
+	.result-tags { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 14rpx; }.result-tags text { padding: 5rpx 10rpx; border-radius: 8rpx; color: #6975cf; background: #f5f0e8; font-size: 18rpx; }
+	.result-missing { display: flex; align-items: center; gap: 10rpx; margin-top: 14rpx; padding: 12rpx; border-radius: 6rpx; color: #a86c51; background: #fff4ed; font-size: 19rpx; }.missing-title { font-weight: 700; }.missing-copy { flex: 1; }
+	.result-questions { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 12rpx; }.questions-title { flex: 0 0 100%; color: #999488; font-size: 18rpx; }.question-chip { padding: 7rpx 10rpx; border-radius: 9rpx; color: #6070ca; background: #f5f0e8; font-size: 18rpx; }
 	.phase-note { display: flex; gap: 12rpx; margin-top: 12rpx; padding: 12rpx 0; border-top: 1rpx solid #e5e8ee; border-bottom: 1rpx solid #e5e8ee; }.phase-label,.outreach-label { flex: 0 0 auto; color: #929caf; font: 700 16rpx/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }.phase-value,.phase-reason { display: block; }.phase-value { color: #45516b; font-size: 20rpx; font-weight: 700; }.phase-reason { margin-top: 4rpx; color: #7f8b9e; font-size: 18rpx; line-height: 1.45; }.outreach-note { margin-top: 15rpx; padding: 16rpx; border: 1rpx solid #e3e5e8; border-radius: 10rpx; background: #fbfaf7; }.outreach-title { display: block; margin-top: 6rpx; color: #35312b; font-size: 22rpx; font-weight: 700; }.outreach-opening,.outreach-context { display: block; margin-top: 10rpx; color: #5f5a52; font-size: 19rpx; line-height: 1.6; }.outreach-context { color: #888177; }.outreach-questions { display: flex; flex-direction: column; gap: 5rpx; margin-top: 11rpx; padding-top: 10rpx; border-top: 1rpx solid #e7e2d9; color: #665e53; font-size: 18rpx; line-height: 1.45; }
-	.result-editor { margin-top: 15rpx; padding: 15rpx; border: 1rpx solid #dfe4f2; border-radius: 15rpx; background: #fff; }.editor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12rpx; }.editor-title,.editor-desc { display: block; }.editor-title { color: #495673; font-size: 21rpx; font-weight: 750; }.editor-desc { margin-top: 4rpx; color: #99a5b7; font-size: 17rpx; line-height: 1.4; }.editor-close { flex: 0 0 auto; color: #7885a0; font-size: 18rpx; }.editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10rpx; margin-top: 13rpx; }.editor-field { display: flex; flex-direction: column; min-width: 0; gap: 6rpx; padding: 10rpx; border-radius: 11rpx; background: #f6f7fb; }.editor-field-full { grid-column: 1 / -1; }.editor-field text { color: #98a4b7; font-size: 17rpx; }.editor-field input,.editor-detail { width: 100%; color: #46526d; font-size: 20rpx; box-sizing: border-box; }.editor-detail { display: block; min-height: 78rpx; margin-top: 10rpx; padding: 11rpx; border: 1rpx solid #e7eaf2; border-radius: 11rpx; background: #fbfcff; line-height: 1.45; }.editor-placeholder { color: #afb7c6; }.editor-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 13rpx; }.editor-cancel { color: #919bad; font-size: 18rpx; }.editor-submit { padding: 10rpx 13rpx; border-radius: 10rpx; color: #fff; background: #6573dc; font-size: 18rpx; font-weight: 700; }
+	.result-editor { margin-top: 15rpx; padding: 15rpx; border: 1rpx solid #dfe4f2; border-radius: 6rpx; background: #fff; }.editor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12rpx; }.editor-title,.editor-desc { display: block; }.editor-title { color: #495673; font-size: 21rpx; font-weight: 600; }.editor-desc { margin-top: 4rpx; color: #99a5b7; font-size: 17rpx; line-height: 1.4; }.editor-close { flex: 0 0 auto; color: #7885a0; font-size: 18rpx; }.editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10rpx; margin-top: 13rpx; }.editor-field { display: flex; flex-direction: column; min-width: 0; gap: 6rpx; padding: 10rpx; border-radius: 11rpx; background: #f6f7fb; }.editor-field-full { grid-column: 1 / -1; }.editor-field text { color: #98a4b7; font-size: 17rpx; }.editor-field input,.editor-detail { width: 100%; color: #46526d; font-size: 20rpx; box-sizing: border-box; }.editor-detail { display: block; min-height: 78rpx; margin-top: 10rpx; padding: 11rpx; border: 1rpx solid #e7eaf2; border-radius: 11rpx; background: #fbf9f4; line-height: 1.45; }.editor-placeholder { color: #afb7c6; }.editor-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 13rpx; }.editor-cancel { color: #919bad; font-size: 18rpx; }.editor-submit { padding: 10rpx 13rpx; border-radius: 10rpx; color: #fff; background: #5a2530; font-size: 18rpx; font-weight: 700; }
 	.match-strategy { display: block; margin-top: 6rpx; color: #9aa6b9; font-size: 16rpx; line-height: 1.35; }
-  .match-section { margin-top: 16rpx; padding-top: 15rpx; border-top: 1rpx solid #e8ebf3; }.match-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 10rpx; }.match-section-kicker,.match-section-title { display: block; }.match-section-kicker { color: #7d89a5; font-size: 16rpx; }.match-section-title { margin-top: 4rpx; color: #46526d; font-size: 21rpx; font-weight: 750; }.match-section-count { color: #6573dc; font-size: 17rpx; }.team-match-card { display: flex; align-items: flex-start; gap: 10rpx; margin-top: 10rpx; padding: 11rpx; border: 1rpx solid #e8ebf2; border-radius: 13rpx; background: #fff; }.team-avatar { display: flex; align-items: center; justify-content: center; width: 46rpx; height: 46rpx; flex: 0 0 auto; margin-top: 2rpx; border-radius: 14rpx; color: #fff; background: linear-gradient(145deg,#6975dc,#8d79d9); font-size: 20rpx; font-weight: 800; }.team-main { min-width: 0; flex: 1; }.team-name-line { display: flex; align-items: center; justify-content: space-between; gap: 8rpx; }.team-name-wrap { display: flex; align-items: center; min-width: 0; gap: 6rpx; }.team-name { overflow: hidden; color: #43506b; font-size: 20rpx; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }.ai-team-badge { flex: 0 0 auto; padding: 2rpx 6rpx; border-radius: 5rpx; color: #2f9b82; background: #e8f7f2; font-size: 13rpx; }.team-score { flex: 0 0 auto; color: #2f9b82; font-size: 17rpx; font-weight: 700; }.team-meta { display: block; margin-top: 4rpx; overflow: hidden; color: #98a4b7; font-size: 16rpx; text-overflow: ellipsis; white-space: nowrap; }.ai-team-hint { display: block; margin-top: 4rpx; color: #2f9b82; font-size: 14rpx; }.match-reasons { display: flex; gap: 6rpx; margin-top: 6rpx; overflow: hidden; }.match-reasons text { overflow: hidden; padding: 3rpx 6rpx; border-radius: 6rpx; color: #5b69bf; background: #f0f2ff; font-size: 14rpx; text-overflow: ellipsis; white-space: nowrap; }.team-contact { display: flex; align-items: center; justify-content: center; min-width: 136rpx; min-height: 64rpx; flex: 0 0 auto; padding: 0 12rpx; border-radius: 10rpx; color: #fff; background: #6573dc; font-size: 16rpx; line-height: 1.2; text-align: center; white-space: nowrap; position: relative; z-index: 2; overflow: visible; }.team-contact.pending { opacity: .62; }.team-contact-label { display: block; min-width: 5em; color: #fff !important; font-size: 16rpx; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; visibility: visible; }.demand-match-section { margin-top: 14rpx; }.demand-match-card { display: flex; align-items: center; justify-content: space-between; gap: 10rpx; margin-top: 10rpx; padding: 12rpx; border-radius: 12rpx; background: #f5f7fc; }.demand-match-title,.demand-match-meta { display: block; }.demand-match-title { overflow: hidden; color: #4a5670; font-size: 20rpx; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }.demand-match-meta { margin-top: 5rpx; overflow: hidden; color: #97a3b5; font-size: 16rpx; text-overflow: ellipsis; white-space: nowrap; }.demand-match-arrow { flex: 0 0 auto; color: #7180d5; font-size: 24rpx; }
-	.match-feedback { position: relative; z-index: 2; display: flex; align-items: center; gap: 8rpx; margin-top: 7rpx; }.feedback-label { color: #a1aabb; font-size: 15rpx; }.feedback-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44rpx; padding: 3rpx 9rpx; border: 1rpx solid #e2e6f0; border-radius: 7rpx; color: #7b87a0; background: #fafbfe; font-size: 15rpx; line-height: 1.2; }.feedback-action.selected { border-color: #cdd3ff; color: #5d6bd0; background: #eef0ff; }.demand-match-copy { min-width: 0; flex: 1; }
-	.result-actions { margin-top: 18rpx; }.apply-button { padding: 12rpx 16rpx; border-radius: 12rpx; color: #fff; background: #6573dc; font-size: 21rpx; font-weight: 700; }.apply-button text { margin-left: 6rpx; }.continue-button { color: #6573dc; font-size: 21rpx; }
-.linked-demand-action { display:flex; align-items:center; gap:12rpx; margin-top:14rpx; padding:13rpx; border:1rpx solid #e4e8f8; border-radius:14rpx; background:#f5f6ff; }.linked-demand-copy { min-width:0; flex:1; }.linked-demand-label,.linked-demand-name,.linked-demand-hint { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }.linked-demand-label { color:#7d88a3; font-size:17rpx; }.linked-demand-name { margin-top:4rpx; color:#4e5cc2; font-size:20rpx; font-weight:750; }.linked-demand-hint { margin-top:4rpx; color:#9aa5ba; font-size:16rpx; }.invite-button { flex:0 0 auto; padding:10rpx 13rpx; border-radius:10rpx; color:#fff; background:#6573dc; font-size:18rpx; font-weight:700; }.invite-button.disabled { opacity:.6; }.invite-result { margin-top:9rpx; color:#5d9a82; font-size:17rpx; line-height:1.45; }
+  .match-section { margin-top: 16rpx; padding-top: 15rpx; border-top: 1rpx solid #e8ebf3; }.match-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 10rpx; }.match-section-kicker,.match-section-title { display: block; }.match-section-kicker { color: #7d89a5; font-size: 16rpx; }.match-section-title { margin-top: 4rpx; color: #46526d; font-size: 21rpx; font-weight: 600; }.match-section-count { color: #5a2530; font-size: 17rpx; }.team-match-card { display: flex; align-items: flex-start; gap: 10rpx; margin-top: 10rpx; padding: 11rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; background: #fff; }.team-avatar { display: flex; align-items: center; justify-content: center; width: 46rpx; height: 46rpx; flex: 0 0 auto; margin-top: 2rpx; border-radius: 6rpx; color: #fff; background: #1F2427; font-size: 20rpx; font-weight: 600; }.team-main { min-width: 0; flex: 1; }.team-name-line { display: flex; align-items: center; justify-content: space-between; gap: 8rpx; }.team-name-wrap { display: flex; align-items: center; min-width: 0; gap: 6rpx; }.team-name { overflow: hidden; color: #43506b; font-size: 20rpx; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }.ai-team-badge { flex: 0 0 auto; padding: 2rpx 6rpx; border-radius: 5rpx; color: #2f9b82; background: #eef2ec; font-size: 13rpx; }.team-score { flex: 0 0 auto; color: #2f9b82; font-size: 17rpx; font-weight: 700; }.team-meta { display: block; margin-top: 4rpx; overflow: hidden; color: #98a4b7; font-size: 16rpx; text-overflow: ellipsis; white-space: nowrap; }.ai-team-hint { display: block; margin-top: 4rpx; color: #2f9b82; font-size: 14rpx; }.match-reasons { display: flex; gap: 6rpx; margin-top: 6rpx; overflow: hidden; }.match-reasons text { overflow: hidden; padding: 3rpx 6rpx; border-radius: 6rpx; color: #5b69bf; background: #f0f2ff; font-size: 14rpx; text-overflow: ellipsis; white-space: nowrap; }.team-contact { display: flex; align-items: center; justify-content: center; min-width: 136rpx; min-height: 64rpx; flex: 0 0 auto; padding: 0 12rpx; border-radius: 10rpx; color: #fff; background: #5a2530; font-size: 16rpx; line-height: 1.2; text-align: center; white-space: nowrap; position: relative; z-index: 2; overflow: visible; }.team-contact.pending { opacity: .62; }.team-contact-label { display: block; min-width: 5em; color: #fff !important; font-size: 16rpx; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; visibility: visible; }.demand-match-section { margin-top: 14rpx; }.demand-match-card { display: flex; align-items: center; justify-content: space-between; gap: 10rpx; margin-top: 10rpx; padding: 12rpx; border-radius: 6rpx; background: #f5f7fc; }.demand-match-title,.demand-match-meta { display: block; }.demand-match-title { overflow: hidden; color: #4a5670; font-size: 20rpx; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }.demand-match-meta { margin-top: 5rpx; overflow: hidden; color: #97a3b5; font-size: 16rpx; text-overflow: ellipsis; white-space: nowrap; }.demand-match-arrow { flex: 0 0 auto; color: #7180d5; font-size: 24rpx; }
+	.match-feedback { position: relative; z-index: 2; display: flex; align-items: center; gap: 8rpx; margin-top: 7rpx; }.feedback-label { color: #a1aabb; font-size: 15rpx; }.feedback-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44rpx; padding: 3rpx 9rpx; border: 1rpx solid #e2e6f0; border-radius: 7rpx; color: #7b87a0; background: #faf8f3; font-size: 15rpx; line-height: 1.2; }.feedback-action.selected { border-color: #cdd3ff; color: #5d6bd0; background: #f5f0e8; }.demand-match-copy { min-width: 0; flex: 1; }
+	.result-actions { margin-top: 18rpx; }.apply-button { padding: 12rpx 16rpx; border-radius: 6rpx; color: #fff; background: #5a2530; font-size: 21rpx; font-weight: 700; }.apply-button text { margin-left: 6rpx; }.continue-button { color: #5a2530; font-size: 21rpx; }
+.linked-demand-action { display:flex; align-items:center; gap:12rpx; margin-top:14rpx; padding:13rpx; border:1rpx solid #e4e8f8; border-radius: 6rpx; background:#f5f6ff; }.linked-demand-copy { min-width:0; flex:1; }.linked-demand-label,.linked-demand-name,.linked-demand-hint { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }.linked-demand-label { color:#7d88a3; font-size:17rpx; }.linked-demand-name { margin-top:4rpx; color:#4e5cc2; font-size:20rpx; font-weight: 600; }.linked-demand-hint { margin-top:4rpx; color:#9aa5ba; font-size:16rpx; }.invite-button { flex:0 0 auto; padding:10rpx 13rpx; border-radius: 10rpx; color:#fff; background:#5a2530; font-size:18rpx; font-weight:700; }.invite-button.disabled { opacity:.6; }.invite-result { margin-top:9rpx; color:#5d9a82; font-size:17rpx; line-height:1.45; }
 .retry-line { margin-top: 10rpx; color: #c27864; font-size: 20rpx; text-align: right; }
-.quick-prompts { flex:0 0 auto; white-space:nowrap; padding:10rpx 20rpx 12rpx; background:#fff; border-top:1rpx solid #edf0f5; }.quick-prompt { display: inline-block; margin-right: 10rpx; padding: 11rpx 16rpx; border: 1rpx solid #e3e7f1; border-radius: 24rpx; color: #68748b; background: #fafbfe; font-size: 21rpx; }
-.composer { flex:0 0 auto; padding:12rpx 20rpx calc(12rpx + env(safe-area-inset-bottom)); background:#fff; border-top:1rpx solid #e7eaf0; }.composer-attachments { display:flex; flex-wrap:wrap; gap:8rpx; margin-bottom:10rpx; }.composer-attachment { display:flex; align-items:center; gap:6rpx; max-width:310rpx; padding:6rpx 8rpx; border:1rpx solid #e0e5f1; border-radius:10rpx; background:#f8f9fd; }.composer-attachment-preview { width:46rpx; height:46rpx; border-radius:7rpx; background:#eef1f7; }.composer-attachment-name { max-width:210rpx; overflow:hidden; color:#55617a; font-size:17rpx; text-overflow:ellipsis; white-space:nowrap; }.composer-attachment-remove { padding:0 4rpx; color:#a0aabd; font-size:25rpx; line-height:1; }.composer-tools { display:flex; align-items:center; gap:10rpx; margin-bottom:10rpx; }.attach-trigger { display:flex; align-items:center; gap:3rpx; padding:7rpx 10rpx; border:1rpx solid #e2e6f0; border-radius:10rpx; color:#6573dc; background:#fafbff; font-size:18rpx; }.attach-trigger.disabled { opacity:.5; }.attach-trigger-icon { font-size:22rpx; line-height:1; }.attachment-hint { color:#a6b0c1; font-size:16rpx; }.composer-input { width:100%; min-height:64rpx; max-height:180rpx; padding:14rpx 16rpx; box-sizing:border-box; border:1rpx solid #e5e8f0; border-radius:15rpx; color:#35415d; background:#f8f9fc; font-size:25rpx; line-height:1.45; }.composer-placeholder { color: #a6b0c1; }.composer-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 10rpx; }.composer-hint { color: #a6b0c1; font-size: 18rpx; }.send-button { display: flex; align-items: center; gap: 8rpx; padding: 11rpx 18rpx; border-radius: 13rpx; color: #a2aabd; background: #edf0f6; font-size: 21rpx; }.send-button.active { color: #fff; background: linear-gradient(135deg, #6573dc, #7b77d9); }.send-button.disabled { opacity: .7; }.send-arrow { font-size: 26rpx; font-weight: 800; }
+.quick-prompts { flex:0 0 auto; white-space:nowrap; padding:10rpx 20rpx 12rpx; background:#fff; border-top:1rpx solid #ece6da; }.quick-prompt { display: inline-block; margin-right: 10rpx; padding: 11rpx 16rpx; border: 1rpx solid #e3e7f1; border-radius: 8rpx; color: #68748b; background: #faf8f3; font-size: 21rpx; }
+.composer { flex:0 0 auto; padding:12rpx 20rpx calc(12rpx + env(safe-area-inset-bottom)); background:#fff; border-top:1rpx solid #e7eaf0; }.composer-attachments { display:flex; flex-wrap:wrap; gap:8rpx; margin-bottom:10rpx; }.composer-attachment { display:flex; align-items:center; gap:6rpx; max-width:310rpx; padding:6rpx 8rpx; border:1rpx solid #e0e5f1; border-radius: 10rpx; background:#f8f9fd; }.composer-attachment-preview { width:46rpx; height:46rpx; border-radius: 7rpx; background:#eef1f7; }.composer-attachment-name { max-width:210rpx; overflow:hidden; color:#55617a; font-size:17rpx; text-overflow:ellipsis; white-space:nowrap; }.composer-attachment-remove { padding:0 4rpx; color:#b3ab9c; font-size:25rpx; line-height:1; }.composer-tools { display:flex; align-items:center; gap:10rpx; margin-bottom:10rpx; }.attach-trigger { display:flex; align-items:center; gap:3rpx; padding:7rpx 10rpx; border:1rpx solid #e2e6f0; border-radius: 10rpx; color:#5a2530; background:#fafbff; font-size:18rpx; }.attach-trigger.disabled { opacity:.5; }.attach-trigger-icon { font-size:22rpx; line-height:1; }.attachment-hint { color:#a6b0c1; font-size:16rpx; }.composer-input { width:100%; min-height:64rpx; max-height:180rpx; padding:14rpx 16rpx; box-sizing:border-box; border:1rpx solid #e5e8f0; border-radius: 6rpx; color:#35415d; background:#f7f4ee; font-size:25rpx; line-height:1.45; }.composer-placeholder { color: #a6b0c1; }.composer-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 10rpx; }.composer-hint { color: #a6b0c1; font-size: 18rpx; }.send-button { display: flex; align-items: center; gap: 8rpx; padding: 11rpx 18rpx; border-radius: 6rpx; color: #a2aabd; background: #edf0f6; font-size: 21rpx; }.send-button.active { color: #fff; background: #1F2427; }.send-button.disabled { opacity: .7; }.send-arrow { font-size: 26rpx; font-weight: 600; }
 @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-5rpx); opacity: 1; } }
 
 /* Enterprise pass: 保留对话结构，收掉装饰性渐变，让“下一步”成为唯一视觉重点。 */
-.agent-page { color: #1F2329; background: #F5F6F8; }
+.agent-page { color: #1F2329; background: #f6f3ec; }
 .agent-header { border-bottom-color: #E5E6EB; box-shadow: none; }
-.agent-eyebrow { color: #1677FF; }
+.agent-eyebrow { color: #5a2530; }
 .agent-title { color: #1F2329; }
 .clear-button { border-color: #D9DDE3; color: #646A73; background: #FFF; border-radius: 8rpx; }
-.message-avatar { width: 54rpx; height: 54rpx; flex-basis: 54rpx; margin-right: 12rpx; border-radius: 10rpx; background: #1677FF; box-shadow: none; }
+.message-avatar { width: 54rpx; height: 54rpx; flex-basis: 54rpx; margin-right: 12rpx; border-radius: 10rpx; background: #5a2530; box-shadow: none; }
 .message-row.user .message-avatar { margin-right: 0; margin-left: 12rpx; background: #646A73; }
-.message-bubble { border-color: #E5E6EB; border-radius: 12rpx; color: #1F2329; box-shadow: 0 2rpx 8rpx rgba(31,35,41,.03); }
-.message-row.user .message-bubble { background: #1677FF; box-shadow: none; }
-.message-attachment-icon,.composer-attachment-icon { border-radius: 8rpx; color: #1677FF; background: #E8F3FF; }
-.result-card { border-color: #D9E7F7; border-top: 3rpx solid #1677FF; border-radius: 12rpx; background: #FFF; }
+.message-bubble { border-color: #E5E6EB; border-radius: 6rpx; color: #1F2329; box-shadow: none; }
+.message-row.user .message-bubble { background: #5a2530; box-shadow: none; }
+.message-attachment-icon,.composer-attachment-icon { border-radius: 8rpx; color: #5a2530; background: #f5f0e8; }
+.result-card { border-color: #e3dcd0; border-top: 3rpx solid #5a2530; border-radius: 6rpx; background: #FFF; }
 .result-label { color: #0958D9; }
-.result-meter-fill { background: #1677FF; }
-.quality-summary { border: 1rpx solid #E8F3FF; background: #F7FBFF; }
-.result-tags text, .question-chip { color: #0958D9; background: #E8F3FF; }
-.editor-submit, .apply-button, .invite-button { border-radius: 8rpx; background: #1677FF; }
-.team-avatar { border-radius: 10rpx; background: #1677FF; }
+.result-meter-fill { background: #5a2530; }
+.quality-summary { border: 1rpx solid #f5f0e8; background: #faf7f1; }
+.result-tags text, .question-chip { color: #0958D9; background: #f5f0e8; }
+.editor-submit, .apply-button, .invite-button { border-radius: 8rpx; background: #5a2530; }
+.team-avatar { border-radius: 10rpx; background: #5a2530; }
 .team-contact { border-radius: 8rpx; background: #4C8067; }
 .team-contact-label { display: block; min-width: 5em; color: #FFFFFF !important; font-size: 16rpx; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; visibility: visible; }
-.match-section-count, .continue-button { color: #1677FF; }
-.linked-demand-action { border-color: #D9E7F7; border-radius: 10rpx; background: #F7FBFF; }
+.match-section-count, .continue-button { color: #5a2530; }
+.linked-demand-action { border-color: #e3dcd0; border-radius: 10rpx; background: #faf7f1; }
 .linked-demand-name { color: #0958D9; }
 .quick-prompts { border-top-color: #E5E6EB; }
 .quick-prompt { border-radius: 8rpx; color: #646A73; background: #FFF; }
 .composer { border-top-color: #E5E6EB; }
-.attach-trigger { border-radius: 8rpx; color: #1677FF; background: #FFF; }
+.attach-trigger { border-radius: 8rpx; color: #5a2530; background: #FFF; }
 .composer-input { border-color: #D9DDE3; border-radius: 8rpx; background: #FFF; }
-.send-button.active { border-radius: 8rpx; background: #1677FF; }
+.send-button.active { border-radius: 8rpx; background: #5a2530; }
 
 /* Quiet Intelligence v2：AI 以研究笔记呈现，用户输入只做轻量区分。 */
 .agent-page { color: #191816; background: #f7f6f2; }
@@ -1065,6 +1139,46 @@ async function inviteMatchedTeams(message) {
   .quick-prompts { padding-right: 28rpx; padding-left: 28rpx; }
   .result-ready-action { align-items: flex-start; flex-direction: column; }.result-ready-actions { width: 100%; align-items: center; flex-direction: row; justify-content: space-between; }.result-ready-primary { padding-right: 16rpx; padding-left: 16rpx; }
 }
+
+/* Agent runtime controls：把模型和思考设置收成一条可扫描的工具栏。 */
+.agent-page.brief-page .agent-runtime-panel {
+  margin-bottom: 16rpx;
+  padding: 14rpx 16rpx 12rpx;
+  border: 1rpx solid rgba(105, 87, 74, .14);
+  border-radius: 8rpx;
+  background: #f6f2ea;
+}
+.agent-runtime-heading,
+.agent-runtime-title,
+.agent-runtime-options { display: flex; align-items: center; }
+.agent-runtime-heading { justify-content: space-between; gap: 12rpx; }
+.agent-runtime-title { gap: 7rpx; color: #5c2828; font-size: 18rpx; font-weight: 700; }
+.agent-runtime-title image { width: 24rpx; height: 24rpx; opacity: .82; }
+.agent-runtime-status { overflow: hidden; color: #8a847b; font-size: 16rpx; text-overflow: ellipsis; white-space: nowrap; }
+.agent-runtime-section { display: flex; align-items: center; gap: 10rpx; margin-top: 10rpx; }
+.agent-runtime-label { width: 48rpx; flex: 0 0 48rpx; color: #9b948a; font: 700 15rpx/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
+.agent-runtime-options { min-width: 0; flex-wrap: wrap; gap: 7rpx; }
+.agent-runtime-model-section { align-items: flex-start; }
+.agent-runtime-models { display: grid; min-width: 0; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8rpx; }
+.runtime-model-option { position: relative; display: flex; min-width: 0; min-height: 66rpx; align-items: center; gap: 8rpx; box-sizing: border-box; padding: 9rpx 10rpx; overflow: hidden; border: 1rpx solid rgba(105, 87, 74, .16); border-radius: 6rpx; color: #69574a; background: #fcfbf8; }
+.runtime-model-option.selected { border-color: #5c2828; background: #f2e7df; box-shadow: inset 0 0 0 1rpx rgba(92, 40, 40, .08); }
+.runtime-model-option.unavailable { color: #948d84; background: #f1ede5; }
+.runtime-model-icon { width: 26rpx; height: 26rpx; flex: 0 0 26rpx; opacity: .72; }
+.runtime-model-copy { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 3rpx; }
+.runtime-model-name { overflow: hidden; font-size: 16rpx; font-weight: 700; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.runtime-model-provider { overflow: hidden; color: #9b948a; font-size: 13rpx; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.runtime-model-status { position: absolute; top: 5rpx; right: 5rpx; padding: 2rpx 5rpx; border-radius: 3rpx; color: #8a7565; background: rgba(255, 255, 255, .8); font-size: 11rpx; line-height: 1.2; }
+.runtime-model-status.active { color: #fcfbf8; background: #5c2828; }
+.runtime-option { display: inline-flex; align-items: center; gap: 5rpx; min-height: 42rpx; box-sizing: border-box; padding: 0 10rpx; border: 1rpx solid rgba(105, 87, 74, .16); border-radius: 5rpx; color: #69574a; background: #fcfbf8; font-size: 17rpx; }
+.runtime-option.compact { min-width: 72rpx; justify-content: center; }
+.runtime-option.selected { border-color: #5c2828; color: #fcfbf8; background: #5c2828; }
+.runtime-option.unavailable { opacity: .48; }
+.runtime-option-note { color: #a59d91; font-size: 14rpx; }
+.runtime-option.selected .runtime-option-note { color: rgba(252, 251, 248, .74); }
+.agent-runtime-note { display: block; margin-top: 10rpx; color: #9b948a; font-size: 14rpx; line-height: 1.4; }
+.agent-page.brief-page .message-attachment-icon image,
+.agent-page.brief-page .composer-attachment-icon image { width: 24rpx; height: 24rpx; opacity: .72; }
+.agent-page.brief-page .attach-trigger-icon { width: 22rpx; height: 22rpx; }
 
 /* Agent refinement v4：让对话成为页面主舞台，所有可变内容在自己的边界内收缩。 */
 .agent-page.brief-page {
@@ -1228,7 +1342,7 @@ async function inviteMatchedTeams(message) {
   padding: 18rpx 32rpx calc(18rpx + env(safe-area-inset-bottom));
   border-top-color: rgba(30, 27, 22, .14);
   background: #fcfbf8;
-  box-shadow: 0 -8rpx 24rpx rgba(30, 27, 22, .035);
+  box-shadow: none;
 }
 .agent-page.brief-page .composer-attachments,
 .agent-page.brief-page .composer-tools { min-width: 0; }
@@ -1263,7 +1377,7 @@ async function inviteMatchedTeams(message) {
 .agent-page.brief-page .send-button.active {
   color: #fcfbf8;
   background: #5c2828;
-  box-shadow: 0 7rpx 16rpx rgba(92, 40, 40, .16);
+  box-shadow: none;
 }
 .agent-page.brief-page .send-button.disabled { box-shadow: none; }
 
@@ -1273,7 +1387,7 @@ async function inviteMatchedTeams(message) {
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid rgba(92, 40, 40, .42);
-  border-radius: 8px;
+  border-radius: 3px;
   background: #f0e5df;
   color: #5c2828;
 }
@@ -1307,5 +1421,7 @@ async function inviteMatchedTeams(message) {
   .agent-page.brief-page .quick-prompts { padding-right: 28rpx; padding-left: 28rpx; }
   .agent-page.brief-page .composer-attachment-name { max-width: 190rpx; }
   .agent-page.brief-page .send-button { min-width: 116rpx; }
+  .agent-runtime-models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .runtime-model-option:last-child { grid-column: 1 / -1; }
 }
 </style>

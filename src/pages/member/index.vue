@@ -5,7 +5,7 @@
     <view v-else-if="loadState === 'error'" class="page-state"><text>等级信息加载失败</text><button @tap="reload">重新加载</button></view>
     <template v-else>
       <view class="level-roadmap">
-        <view v-for="level in levels" :key="level.id" class="level-card" :class="{ current: currentLevel === level.id, locked: level.rank > currentRank }">
+        <view v-for="level in levels" :key="level.id" class="level-card" :class="['level-' + level.id, { current: currentLevel === level.id, locked: level.rank > currentRank }]">
           <view class="level-card-heading"><image :src="level.icon" mode="aspectFit" /><view><text class="level-number">{{ level.level }}</text><text>{{ level.name }}</text></view><text v-if="level.rank > currentRank" class="lock-label">可升级</text></view>
           <text class="level-tagline">{{ level.tagline }}</text>
           <text class="identity-price">¥{{ offerFor(level.id).price }}<text class="price-period"> / {{ offerFor(level.id).period }}</text></text>
@@ -13,14 +13,14 @@
           <view class="level-footer"><text>{{ currentLevel === level.id ? '当前等级' : level.rank < currentRank ? '已包含此级权益' : '升级后享有' }}</text><button v-if="level.rank > currentRank" class="upgrade-button" @tap="showUpgrade(level)">了解升级</button></view>
         </view>
       </view>
-      <view class="level-explanation"><image src="/static/icons/shield.svg" mode="aspectFit" /><text>身份会员甲乙方均适用，蓝标与金标按年提供服务；标识代表平台会员档位，不等同于资质核验。AI Agent 额度服务包独立于身份会员。</text></view>
+      <view class="level-explanation"><image src="/static/icons/shield.svg" mode="aspectFit" /><text>身份会员甲乙方均适用，蓝标与金标按年提供服务；标识代表平台会员档位，不等同于资质核验。额度服务包独立于身份会员。</text></view>
       <view class="account-benefits">
         <view><text class="benefits-title">我的现有权益</text><text class="benefits-desc">现有等级、有效期、邀请奖励与优惠券继续保留。</text></view>
         <view class="benefits-grid"><view><text class="benefits-value">{{ activeLevel.level }} · {{ activeLevel.name }}</text><text>{{ expiryText }}</text></view><view><text class="benefits-value">{{ userStore.userInfo?.usage_credits || 0 }} 次</text><text>邀请体验余额 · {{ activeLevel.included_matching ? '当前匹配不扣减' : '按原有规则使用' }}</text></view></view>
         <text class="benefits-desc">需求发布、Agent 对话、档案、数据看板与人脉浏览均保留。等级到期后恢复基础级，已有资料与合作记录不会删除。在线付费升级暂未开放，邀请获得的等级体验仍可使用。</text>
         <view class="benefits-actions"><button @tap="goProfile">完善我的档案</button><button @tap="goCoupons">查看优惠券</button></view>
       </view>
-      <view class="ai-packages"><text class="benefits-title">AI Agent 额度服务包</text><text class="benefits-desc">基础版 ¥0 · Lite ¥199 · Pro ¥599，区别在于 Agent 使用额度，不包含广告中的定制与分身配置服务。</text><button class="upgrade-button" @tap="goAgentPlans">查看额度服务包</button></view>
+      <view class="ai-packages"><text class="benefits-title">额度服务包</text><text class="benefits-desc">基础版 ¥0 · Lite ¥199 · Pro ¥599，区别在于使用额度，不包含广告中的定制与分身配置服务。</text><button class="upgrade-button" @tap="goAgentPlans">查看额度服务包</button></view>
     </template>
   </view>
 </template>
@@ -58,7 +58,7 @@ async function reload() {
 function goProfile() { uni.navigateTo({ url: '/pages/intake/index' }) }
 function goCoupons() { uni.navigateTo({ url: '/pages/coupon/index' }) }
 function showUpgrade(level) {
-  uni.showModal({ title: `了解${level.name}`, content: `${level.name} ¥${offerFor(level.id).price}/年。在线付费升级暂未开放，可通过在线客服了解开通与服务范围。AI 服务包独立选择。`, confirmText: '联系客服', success: ({ confirm }) => { if (confirm) uni.navigateTo({ url: '/pages/chat/index' }) } })
+  uni.showModal({ title: `了解${level.name}`, content: `${level.name} ¥${offerFor(level.id).price}/年。在线付费升级暂未开放，可通过在线客服了解开通与服务范围。额度服务包独立选择。`, confirmText: '联系客服', success: ({ confirm }) => { if (confirm) uni.navigateTo({ url: '/pages/chat/index' }) } })
 }
 function goAgentPlans() { uni.navigateTo({ url: '/pages/agent-plans/index' }) }
 onMounted(reload)
@@ -72,14 +72,14 @@ onMounted(reload)
 .page-title { display: block; color: #3E1922; font-size: 28px; font-weight: 700; line-height: 1.4; }
 .page-desc { display: block; margin-top: 8px; color: #626B6D; font-size: 15px; }
 .level-roadmap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
-.level-card { display: flex; flex-direction: column; min-width: 0; min-height: 292px; padding: 28px; border: 2px solid rgba(23, 35, 45, .13); border-radius: 24px; box-sizing: border-box; background: #FCFAF5; }
-.level-card.current { border-color: #5A2530; box-shadow: 0 8px 24px rgba(90, 37, 48, .08); }
+.level-card { display: flex; flex-direction: column; min-width: 0; min-height: 292px; padding: 28px; border: 2px solid rgba(23, 35, 45, .13); border-radius: 4px; box-sizing: border-box; background: #FCFAF5; }
+.level-card.current { border-color: #5A2530; box-shadow: none; }
 .level-card.locked { background: #FCFAF5; color: #626B6D; }
 .level-card-heading { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; }
 .level-card-heading image { width: 64px; height: 64px; flex-shrink: 0; }
 .level-number { display: block; font-size: 12px; letter-spacing: 1px; color: #968F83; margin-bottom: 4px; }
 .level-tagline { display: block; margin-top: 16px; color: #626B6D; font-size: 14px; line-height: 1.6; }
-.upgrade-button { margin: 0; padding: 6px 12px; border-radius: 6px; background: #F2EBDD; color: #5A2530; font-size: 13px; line-height: 1.5; }
+.upgrade-button { margin: 0; padding: 6px 12px; border-radius: 3px; background: #F2EBDD; color: #5A2530; font-size: 13px; line-height: 1.5; }
 .upgrade-button::after { border: 0; }
 .locked .level-card-heading image { opacity: 1; }
 .lock-label { margin-left: auto; color: #A47B42; font-size: 12px; font-weight: 400; white-space: nowrap; }
@@ -88,15 +88,23 @@ onMounted(reload)
 .level-note { font-size: 12px; font-weight: 400; }
 .level-explanation { display: flex; align-items: flex-start; gap: 10px; padding: 22px 0; color: #626B6D; font-size: 13px; line-height: 1.7; }
 .level-explanation image { width: 20px; height: 20px; flex-shrink: 0; }
-.account-benefits { padding: 24px; border: 1px solid rgba(23, 35, 45, .13); border-radius: 20px; background: #FCFAF5; }
+.account-benefits { padding: 24px; border: 1px solid rgba(23, 35, 45, .13); border-radius: 4px; background: #FCFAF5; }
 .benefits-title, .benefits-desc, .benefits-value { display: block; }
 .benefits-title { font-size: 19px; font-weight: 700; }
 .benefits-desc { margin-top: 8px; font-size: 14px; color: #626B6D; }
 .benefits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 24px 0; font-size: 13px; color: #626B6D; }
 .benefits-value { color: #3E1922; font-size: 20px; font-weight: 600; margin-bottom: 8px; }
 .benefits-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
-.benefits-actions button, .page-state button { margin: 0; padding: 10px 20px; background: #5A2530; color: #FCFAF5; border-radius: 8px; font-size: 14px; line-height: 1.5; }
+.benefits-actions button, .page-state button { margin: 0; padding: 10px 20px; background: #5A2530; color: #FCFAF5; border-radius: 3px; font-size: 14px; line-height: 1.5; }
 .benefits-actions button::after { border: 0; }
 .page-state { padding: 80px 0; display: flex; align-items: center; flex-direction: column; gap: 20px; color: #626B6D; }
+.level-pro { border-top-color: #6489a5; }
+.level-enterprise { border-top-color: #b49460; }
+.level-benefits > text { position: relative; padding-left: 18px; }
+.level-benefits > text::before { content: '·'; position: absolute; left: 0; color: #9d7942; font-size: 22px; line-height: 1; }
+.identity-price { font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.level-page .upgrade-button { min-height: 40px; display: flex; align-items: center; justify-content: center; padding: 8px 14px; }
+.ai-packages { box-sizing: border-box; padding: 24px; border: 1px solid rgba(23,35,45,.13); border-radius: 4px; background: #fcfaf5; }
+.ai-packages .upgrade-button { display: inline-flex; }
 @media (max-width: 760px) { .level-page { padding: 24px 16px 60px; }.page-title { font-size: 23px; }.level-roadmap { grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }.level-card { padding: 24px; min-height: 250px; }.level-benefits { padding: 24px 0; }.level-card-heading { font-size: 21px; } }
 </style>

@@ -7,7 +7,7 @@
       </view>
       <view class="search-row">
         <input class="search-input" v-model="keyword" placeholder="搜索需求、公司或地区" confirm-type="search" @confirm="doSearch" />
-        <text v-if="keyword" class="search-clear" @tap="clearSearch">✕</text>
+        <text v-if="keyword" class="search-clear mm-close" @tap="clearSearch"></text>
         <text class="search-submit" @tap="doSearch">搜索</text>
       </view>
     </view>
@@ -144,13 +144,13 @@ async function removeDemand(item) {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #F5F6FA; padding-bottom: 120rpx; }
+.page { min-height: 100vh; background: #f6f3ec; padding-bottom: 120rpx; }
 .header { padding: 24rpx 24rpx 16rpx; }
 .header-title { font-size: 36rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 16rpx; }
 .header-actions { display: flex; position: absolute; top: 24rpx; right: 24rpx; }
-.filter-btn { padding: 10rpx 20rpx; background: #FFFFFF; border-radius: 20rpx; font-size: 24rpx; color: rgba(0,0,0,0.6); box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }
+.filter-btn { padding: 10rpx 20rpx; background: #FFFFFF; border-radius: 8rpx; font-size: 24rpx; color: rgba(0,0,0,0.6); box-shadow: none; }
 .filter-btn.active { background: rgba(255,107,53,0.1); color: #FF6B35; }
-.search-row { display: flex; align-items: center; padding: 14rpx 18rpx; border-radius: 18rpx; background: #FFFFFF; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }
+.search-row { display: flex; align-items: center; padding: 14rpx 18rpx; border-radius: 6rpx; background: #FFFFFF; box-shadow: none; }
 .search-input { flex: 1; min-width: 0; color: rgba(0,0,0,0.8); font-size: 24rpx; }
 .search-clear { margin: 0 12rpx; color: rgba(0,0,0,0.35); font-size: 21rpx; }
 .search-submit { color: #FF6B35; font-size: 23rpx; }
@@ -158,7 +158,7 @@ async function removeDemand(item) {
 .list-scroll { height: calc(100vh - 220rpx); padding: 0 24rpx; }
 .demand-list { display: flex; flex-direction: column; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.demand-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 16rpx; padding: 20rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); opacity: 0; }
+.demand-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 
 .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
@@ -166,7 +166,7 @@ async function removeDemand(item) {
 .status-tag { font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 8rpx; }
 .status-published { background: rgba(16,185,129,0.1); color: #10B981; }
 .status-pending { background: rgba(245,158,11,0.1); color: #F59E0B; }
-.status-draft { background: #F5F6FA; color: rgba(0,0,0,0.5); }
+.status-draft { background: #f6f3ec; color: rgba(0,0,0,0.5); }
 .status-offline { background: rgba(239,68,68,0.1); color: #EF4444; }
 .item-meta { display: flex; justify-content: space-between; margin-bottom: 8rpx; }
 .item-company { font-size: 24rpx; color: rgba(0,0,0,0.6); }
@@ -174,13 +174,13 @@ async function removeDemand(item) {
 .item-flags { display: flex; gap: 8rpx; margin-bottom: 8rpx; }
 .flag { padding: 4rpx 9rpx; border-radius: 7rpx; font-size: 18rpx; }
 .flag-top { color: #d77c2d; background: #fff3df; }
-.flag-featured { color: #6372d8; background: #eef0ff; }
+.flag-featured { color: #5a2530; background: #f5f0e8; }
 .item-stats { display: flex; margin-bottom: 12rpx; }
 .stat-box text { font-size: 22rpx; color: rgba(0,0,0,0.5); }
 .item-time { margin-left: auto; font-size: 22rpx; color: rgba(0,0,0,0.4); }
-.item-actions { display: flex; flex-wrap: wrap; gap: 8rpx; padding-top: 12rpx; border-top: 1rpx solid #F5F6FA; }
-.action-btn { padding: 8rpx 16rpx; background: #F5F6FA; border-radius: 12rpx; font-size: 22rpx; color: rgba(0,0,0,0.6); }
-.flag-action.active { color: #6372d8; background: #eef0ff; }
+.item-actions { display: flex; flex-wrap: wrap; gap: 8rpx; padding-top: 12rpx; border-top: 1rpx solid #f6f3ec; }
+.action-btn { padding: 8rpx 16rpx; background: #f6f3ec; border-radius: 6rpx; font-size: 22rpx; color: rgba(0,0,0,0.6); }
+.flag-action.active { color: #5a2530; background: #f5f0e8; }
 .action-btn.success { background: rgba(16,185,129,0.1); color: #10B981; }
 .action-btn.warn { background: rgba(245,158,11,0.1); color: #F59E0B; }
 .action-btn.danger { background: rgba(239,68,68,0.1); color: #EF4444; }
@@ -188,10 +188,10 @@ async function removeDemand(item) {
 .loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: rgba(0,0,0,0.5); }
 
 .picker-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1200; display: flex; align-items: flex-end; }
-.picker-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; }
+.picker-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 8rpx 8rpx 0 0; }
 .picker-header { font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); margin-bottom: 24rpx; }
 .picker-grid { display: flex; flex-wrap: wrap; }
-.picker-opt { padding: 14rpx 28rpx; border-radius: 20rpx; font-size: 26rpx; background: #F5F6FA; color: rgba(0,0,0,0.6); }
+.picker-opt { padding: 14rpx 28rpx; border-radius: 8rpx; font-size: 26rpx; background: #f6f3ec; color: rgba(0,0,0,0.6); }
 .picker-opt.active { background: rgba(255,107,53,0.1); color: #FF6B35; font-weight: bold; }
 
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }

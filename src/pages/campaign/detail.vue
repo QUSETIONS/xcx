@@ -12,7 +12,7 @@
     <view v-else-if="campaign" class="detail-content">
       <view class="detail-header">
         <view class="detail-kicker-row">
-          <text class="eyebrow">MEDIA / MATCH · EVENT</text>
+          <text class="eyebrow">媒合智联 · 活动</text>
           <text class="status-badge">{{ statusText }}</text>
         </view>
         <text class="detail-title">{{ campaign.title || '活动详情' }}</text>

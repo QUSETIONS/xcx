@@ -14,8 +14,8 @@
       <text class="header-title">{{ t('user.dealsManage') }}</text>
       <text class="header-subtitle">把正在合作的项目排成一条工作队列，下一步一目了然。</text>
       <view v-if="agendaItems.length" class="agenda-strip">
-        <view class="agenda-strip-head"><view><text class="agenda-kicker">MY NEXT STEPS</text><text class="agenda-title">{{ agendaTitle }}</text></view><text class="agenda-count">{{ agendaSummary.total }} 项</text></view>
-        <view v-for="task in agendaItems.slice(0, 2)" :key="task._id" class="agenda-item" @tap="openWorkspace({ _id: task.deal_id })"><view class="agenda-dot" :class="`reminder-${task.reminder}`" /><view class="agenda-copy"><text>{{ task.title }}</text><text>{{ task.demand_title || '合作项目' }}<text v-if="task.due_at"> · {{ reminderLabel(task.reminder, task.due_at) }}</text></text></view><text class="agenda-arrow">→</text></view>
+        <view class="agenda-strip-head"><view><text class="agenda-kicker">待办事项</text><text class="agenda-title">{{ agendaTitle }}</text></view><text class="agenda-count">{{ agendaSummary.total }} 项</text></view>
+        <view v-for="task in agendaItems.slice(0, 2)" :key="task._id" class="agenda-item" @tap="openWorkspace({ _id: task.deal_id })"><view class="agenda-dot" :class="`reminder-${task.reminder}`" /><view class="agenda-copy"><text>{{ task.title }}</text><text>{{ task.demand_title || '合作项目' }}<text v-if="task.due_at"> · {{ reminderLabel(task.reminder, task.due_at) }}</text></text></view><text class="agenda-arrow mm-chevron"></text></view>
       </view>
       <view class="filter-row">
         <text class="filter-tab" :class="{ active: tab === 'all' }" @tap="tab = 'all'">{{ t('common.all') }}</text>
@@ -39,7 +39,7 @@
         <view class="deal-ledger-meta">
           <text>{{ item.provider_name || '合作团队' }}</text><text v-if="item.amount">¥{{ formatAmount(item.amount) }}</text><text>{{ formatDate(item.created_at) }}</text>
         </view>
-        <view class="deal-next" @tap="openWorkspace(item)"><view><text class="next-label">NEXT STEP</text><text class="next-title">{{ dealNextStep(item) }}</text><text class="next-meta">{{ dealNextMeta(item) }}</text></view><text class="next-arrow">→</text></view>
+        <view class="deal-next" @tap="openWorkspace(item)"><view><text class="next-label">下一步</text><text class="next-title">{{ dealNextStep(item) }}</text><text class="next-meta">{{ dealNextMeta(item) }}</text></view><text class="next-arrow mm-chevron"></text></view>
         <view class="deal-actions">
           <view class="action-btn primary-workspace" @tap="openWorkspace(item)">
             <text>进入协作室</text>
@@ -251,7 +251,7 @@ async function submitReview() {
 </script>
 
 <style scoped>
-.page { background: #F5F6FA; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
+.page { background: #f6f3ec; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
 .page-state { min-height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }
@@ -259,11 +259,11 @@ async function submitReview() {
 .header { margin-bottom: 16rpx; }
 .header-title { font-size: 36rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 16rpx; }
 .filter-row { display: flex; }
-.filter-tab { font-size: 26rpx; color: rgba(0,0,0,0.5); padding: 10rpx 24rpx; background: #FFFFFF; border-radius: 20rpx; margin-right: 12rpx; }
+.filter-tab { font-size: 26rpx; color: rgba(0,0,0,0.5); padding: 10rpx 24rpx; background: #FFFFFF; border-radius: 8rpx; margin-right: 12rpx; }
 .filter-tab.active { background: rgba(255,107,53,0.1); color: #FF6B35; font-weight: bold; }
 
 .deal-list { display: flex; flex-direction: column; }
-.deal-item { background: #FFFFFF; border-radius: 16rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.deal-item { background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
 .deal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16rpx; }
 .deal-title { font-size: 30rpx; font-weight: bold; color: rgba(0,0,0,0.85); flex: 1; }
 .deal-status { padding: 4rpx 16rpx; border-radius: 8rpx; }
@@ -272,13 +272,13 @@ async function submitReview() {
 .s-completed { background: rgba(16,185,129,0.1); }
 .s-completed text { font-size: 22rpx; color: #10B981; }
 
-.deal-info { background: #F8F9FC; border-radius: 12rpx; padding: 16rpx; margin-bottom: 16rpx; }
+.deal-info { background: #f7f4ee; border-radius: 6rpx; padding: 16rpx; margin-bottom: 16rpx; }
 .info-row { display: flex; justify-content: space-between; padding: 6rpx 0; }
 .info-label { font-size: 24rpx; color: rgba(0,0,0,0.4); }
 .info-value { font-size: 24rpx; color: rgba(0,0,0,0.7); }
 
 .deal-actions { display: flex; }
-.action-btn { padding: 12rpx 28rpx; background: #F5F6FA; border-radius: 12rpx; margin-right: 12rpx; }
+.action-btn { padding: 12rpx 28rpx; background: #f6f3ec; border-radius: 6rpx; margin-right: 12rpx; }
 .action-btn text { font-size: 24rpx; color: rgba(0,0,0,0.6); }
 .review-btn { background: rgba(255,107,53,0.1); }
 .review-btn text { color: #FF6B35; font-weight: bold; }
@@ -291,18 +291,18 @@ async function submitReview() {
 
 /* 评价弹窗 */
 .modal-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1200; display: flex; align-items: flex-end; }
-.modal-panel { width: 100%; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; padding: 32rpx; }
+.modal-panel { width: 100%; background: #FFFFFF; border-radius: 8rpx 8rpx 0 0; padding: 32rpx; }
 .modal-title { font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 24rpx; text-align: center; }
 .star-row { display: flex; justify-content: center; margin-bottom: 20rpx; }
 .star { font-size: 48rpx; margin: 0 8rpx; }
-.review-input { width: 100%; height: 160rpx; background: #F5F6FA; border-radius: 16rpx; padding: 16rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); margin-bottom: 20rpx; box-sizing: border-box; }
+.review-input { width: 100%; height: 160rpx; background: #f6f3ec; border-radius: 6rpx; padding: 16rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); margin-bottom: 20rpx; box-sizing: border-box; }
 .tag-row { display: flex; flex-wrap: wrap; margin-bottom: 24rpx; }
-.review-tag-opt { font-size: 24rpx; color: rgba(0,0,0,0.5); background: #F5F6FA; padding: 10rpx 20rpx; border-radius: 16rpx; margin-right: 12rpx; margin-bottom: 8rpx; }
+.review-tag-opt { font-size: 24rpx; color: rgba(0,0,0,0.5); background: #f6f3ec; padding: 10rpx 20rpx; border-radius: 6rpx; margin-right: 12rpx; margin-bottom: 8rpx; }
 .review-tag-opt.active { background: rgba(255,107,53,0.1); color: #FF6B35; font-weight: bold; }
 .modal-actions { display: flex; }
-.modal-cancel { flex: 1; text-align: center; padding: 20rpx; background: #F5F6FA; border-radius: 24rpx; margin-right: 12rpx; }
+.modal-cancel { flex: 1; text-align: center; padding: 20rpx; background: #f6f3ec; border-radius: 8rpx; margin-right: 12rpx; }
 .modal-cancel text { font-size: 28rpx; color: rgba(0,0,0,0.5); }
-.modal-submit { flex: 1; text-align: center; padding: 20rpx; background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 24rpx; }
+.modal-submit { flex: 1; text-align: center; padding: 20rpx; background: #5A2530; border-radius: 8rpx; }
 .modal-submit.disabled { opacity: 0.65; }
 .modal-submit text { font-size: 28rpx; color: #FFFFFF; font-weight: bold; }
 

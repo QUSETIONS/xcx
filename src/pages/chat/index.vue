@@ -1,7 +1,7 @@
 <template>
   <view class="chat-page">
     <view v-if="directMode" class="direct-header"><view class="direct-identity"><view class="direct-avatar"><image v-if="directAvatar" class="avatar-image" :src="directAvatar" mode="aspectFill" /><text v-else>{{ avatarLabel({ from: 'service', sender: directPeer }) }}</text></view><view class="direct-copy"><text class="direct-kicker">{{ directKicker }} / CONVERSATION</text><text class="direct-title">与 {{ directUserName || directPeer?.nickname || '好友' }} 的对话</text><text class="direct-subtitle">消息与附件会保留在这条合作线上</text></view></view><text class="direct-status">{{ directStatus }}</text></view>
-    <view v-else class="direct-header support-header"><view><text class="direct-kicker">MEDIAMATCH / SUPPORT</text><text class="direct-title">在线支持</text><text class="direct-subtitle">把遇到的问题直接说清楚，我们会给出下一步操作。</text></view><text class="direct-status">在线</text></view>
+    <view v-else class="direct-header support-header"><view><text class="direct-kicker">媒合智联 · 在线支持</text><text class="direct-title">在线支持</text><text class="direct-subtitle">把遇到的问题直接说清楚，我们会给出下一步操作。</text></view><text class="direct-status">在线</text></view>
     <!-- 消息列表 -->
     <view v-if="loadState === 'loading' || directLoading" class="chat-state">
       <text>{{ t('common.loading') }}</text>
@@ -42,7 +42,7 @@
           <text class="service-action-title">你可以直接去</text>
           <view class="service-action-list">
             <view v-for="action in serviceActions" :key="action.label" class="service-action" @tap="handleServiceAction(action)">
-              <text>{{ action.label }}</text><text class="service-action-arrow">→</text>
+              <text>{{ action.label }}</text><text class="service-action-arrow mm-chevron"></text>
             </view>
           </view>
         </view>
@@ -517,7 +517,7 @@ function handleServiceAction(action) {
 /* #ifdef H5 */
 .chat-page { height: calc(100vh - 44px); }
 /* #endif */
-.direct-header { display: flex; min-width: 0; align-items: center; justify-content: space-between; padding: 20rpx 24rpx 16rpx; border-bottom: 1rpx solid rgba(0,0,0,.05); background: #FFFFFF; }.direct-kicker { display: block; color: #9aa5b6; font-size: 18rpx; }.direct-title { display: block; margin-top: 5rpx; color: #3d4964; font-size: 27rpx; font-weight: 700; }.direct-status { padding: 7rpx 10rpx; border-radius: 9rpx; color: #2f9b82; background: #e8f7f2; font-size: 17rpx; }
+.direct-header { display: flex; min-width: 0; align-items: center; justify-content: space-between; padding: 20rpx 24rpx 16rpx; border-bottom: 1rpx solid rgba(0,0,0,.05); background: #FFFFFF; }.direct-kicker { display: block; color: #999488; font-size: 18rpx; }.direct-title { display: block; margin-top: 5rpx; color: #16191b; font-size: 27rpx; font-weight: 700; }.direct-status { padding: 7rpx 10rpx; border-radius: 9rpx; color: #2f9b82; background: #eef2ec; font-size: 17rpx; }
 .chat-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
 .chat-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }
@@ -526,7 +526,7 @@ function handleServiceAction(action) {
 .msg-scroll { min-height: 0; flex: 1; }
 .msg-list { padding: 24rpx; }
 .time-divider { text-align: center; margin-bottom: 24rpx; }
-.time-divider text { font-size: 22rpx; color: rgba(0,0,0,0.35); background: rgba(0,0,0,0.05); padding: 6rpx 20rpx; border-radius: 12rpx; }
+.time-divider text { font-size: 22rpx; color: rgba(0,0,0,0.35); background: rgba(0,0,0,0.05); padding: 6rpx 20rpx; border-radius: 6rpx; }
 
 .msg-item { display: flex; min-width: 0; margin-bottom: 24rpx; }
 .msg-item.service { justify-content: flex-start; }
@@ -534,7 +534,7 @@ function handleServiceAction(action) {
 .avatar { width: 64rpx; height: 64rpx; border-radius: 50%; background: #FF6B35; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .avatar text { font-size: 26rpx; color: #FFFFFF; }
 .user-avatar { background: #6366F1; }
-.bubble { max-width: 480rpx; padding: 18rpx 24rpx; border-radius: 20rpx; font-size: 28rpx; line-height: 1.5; }
+.bubble { max-width: 480rpx; padding: 18rpx 24rpx; border-radius: 8rpx; font-size: 28rpx; line-height: 1.5; }
 .bubble.service { background: #FFFFFF; color: rgba(0,0,0,0.85); margin-left: 16rpx; border-top-left-radius: 4rpx; }
 .bubble.user { background: #FF6B35; color: #FFFFFF; margin-right: 16rpx; border-top-right-radius: 4rpx; }
 .msg-item.user .bubble { order: 0; }
@@ -543,31 +543,31 @@ function handleServiceAction(action) {
 .typing-bubble { display: flex; align-items: center; margin-left: 16rpx; }
 .dot { width: 12rpx; height: 12rpx; background: rgba(0,0,0,0.3); border-radius: 50%; margin: 0 3rpx; }
 
-.quick-bar { white-space: nowrap; padding: 16rpx 24rpx; background: #FFFFFF; border-top: 1rpx solid #F0F1F5; }
-.quick-item { display: inline-block; background: #F5F6FA; border-radius: 24rpx; padding: 12rpx 24rpx; margin-right: 12rpx; }
+.quick-bar { white-space: nowrap; padding: 16rpx 24rpx; background: #FFFFFF; border-top: 1rpx solid #f0ebe1; }
+.quick-item { display: inline-block; background: #f6f3ec; border-radius: 8rpx; padding: 12rpx 24rpx; margin-right: 12rpx; }
 .quick-item text { font-size: 24rpx; color: rgba(0,0,0,0.7); }
 
 .input-bar { display: flex; flex-shrink: 0; align-items: center; padding: 16rpx 24rpx; padding-bottom: calc(16rpx + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 1rpx solid rgba(0,0,0,0.06); }
-.msg-input { flex: 1; height: 72rpx; background: #F5F6FA; border-radius: 36rpx; padding: 0 28rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); }
-.send-btn { background: #E5E7EB; border-radius: 36rpx; padding: 18rpx 32rpx; margin-left: 16rpx; }
-.send-btn.active { background: linear-gradient(135deg, #FF6B35, #FF9A5C); }
+.msg-input { flex: 1; height: 72rpx; background: #f6f3ec; border-radius: 4rpx; padding: 0 28rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); }
+.send-btn { background: #E5E7EB; border-radius: 8rpx; padding: 18rpx 32rpx; margin-left: 16rpx; }
+.send-btn.active { background: #5A2530; }
 .send-btn.disabled { opacity: 0.65; }
 .send-btn text { font-size: 28rpx; color: rgba(0,0,0,0.5); }
 .send-btn.active text { color: #FFFFFF; font-weight: bold; }
 
-.service-action-panel { margin: 4rpx 0 22rpx 80rpx; padding: 16rpx; border: 1rpx solid #E6E0D6; border-radius: 14rpx; background: #FFFCF7; }
+.service-action-panel { margin: 4rpx 0 22rpx 80rpx; padding: 16rpx; border: 1rpx solid #E6E0D6; border-radius: 6rpx; background: #FFFCF7; }
 .service-action-title { display: block; color: #806A4D; font-size: 21rpx; font-weight: 700; }
 .service-action-list { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 10rpx; }
 .service-action { display: flex; align-items: center; gap: 10rpx; padding: 10rpx 13rpx; border: 1rpx solid #E8D6B7; border-radius: 9rpx; color: #7C5D32; background: #FFF7E8; font-size: 19rpx; }
 .service-action-arrow { font-size: 22rpx; }
 
 /* Enterprise pass: 对话界面使用明确的发送、已发送和异常状态，不使用高饱和渐变。 */
-.chat-page { background: #F5F6F8; }
+.chat-page { background: #f6f3ec; }
 .direct-header, .quick-bar, .input-bar { border-color: #E5E6EB; }
 .direct-status { border-radius: 6rpx; color: #2F8067; background: #E8F5EF; }
 .avatar { border-radius: 10rpx; background: #C66D4C; }
 .user-avatar { background: #646A73; }
-.bubble { border-radius: 12rpx; box-shadow: 0 2rpx 8rpx rgba(31,35,41,.03); }
+.bubble { border-radius: 6rpx; box-shadow: none; }
 .bubble.user { background: #4A6B65; }
 .quick-item { border: 1rpx solid #E5E6EB; border-radius: 8rpx; background: #FFF; }
 .msg-input { border: 1rpx solid #D9DDE3; border-radius: 8rpx; background: #FFF; }
@@ -578,7 +578,7 @@ function handleServiceAction(action) {
 .input-row .msg-input { min-width: 0; }
 .composer-attachments { display: flex; flex-wrap: wrap; gap: 8rpx; width: 100%; }
 .composer-attachment { display: flex; align-items: center; gap: 6rpx; max-width: 330rpx; padding: 6rpx 8rpx; border: 1rpx solid #E1E5EA; border-radius: 9rpx; background: #FFF; }
-.composer-attachment-preview { width: 48rpx; height: 48rpx; border-radius: 7rpx; background: #EEF1F5; }
+.composer-attachment-preview { width: 48rpx; height: 48rpx; border-radius: 7rpx; background: #ece6da; }
 .composer-attachment-name { max-width: 230rpx; overflow: hidden; color: #55616D; font-size: 18rpx; text-overflow: ellipsis; white-space: nowrap; }
 .composer-attachment-remove { padding: 0 4rpx; color: #929AA5; font-size: 26rpx; line-height: 1; }
 .composer-tools { display: flex; align-items: center; gap: 10rpx; width: 100%; }
@@ -588,7 +588,7 @@ function handleServiceAction(action) {
 .message-attachments { display: flex; flex-wrap: wrap; gap: 8rpx; margin-bottom: 8rpx; }
 .message-attachment { display: flex; align-items: center; gap: 7rpx; max-width: 320rpx; padding: 7rpx 9rpx; border: 1rpx solid #E2E6EC; border-radius: 9rpx; background: #FFF; }
 .bubble.user .message-attachment { border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.14); }
-.message-attachment-image { width: 58rpx; height: 58rpx; border-radius: 7rpx; background: #EEF1F5; }
+.message-attachment-image { width: 58rpx; height: 58rpx; border-radius: 7rpx; background: #ece6da; }
 .message-attachment-icon { display: flex; align-items: center; justify-content: center; width: 44rpx; height: 44rpx; flex: 0 0 auto; border-radius: 8rpx; color: #4A6B65; background: #EAF2F0; font-size: 17rpx; font-weight: 700; }
 .message-attachment-copy { display: flex; min-width: 0; flex-direction: column; }
 .message-attachment-name { max-width: 220rpx; overflow: hidden; color: #55616D; font-size: 17rpx; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,5 +1,5 @@
 {
-  "name": "媒合智联 MediaMatch",
+  "name": "MediaMatch",
   "appid": "__UNI__QIYEKU",
   "description": "企业资源对接平台，连接甲方乙方，精准匹配需求与服务",
   "versionName": "1.0.0",
@@ -83,7 +83,7 @@
         }
       }
     },
-    "title": "媒合智联 MediaMatch",
+    "title": "MediaMatch",
     "template": "index.html",
     "optimization": {
       "prefetch": true,

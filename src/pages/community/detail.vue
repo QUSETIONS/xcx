@@ -183,12 +183,12 @@ function share() {
 }
 
 onShareAppMessage(() => ({
-  title: post.value?.content ? `${post.value.author?.nickname || '社群成员'}：${post.value.content}`.slice(0, 48) : '媒合智联：看看这条行业动态',
+  title: post.value?.content ? `${post.value.author?.nickname || '社群成员'}：${post.value.content}`.slice(0, 48) : 'MediaMatch：看看这条行业动态',
   path: `/pages/community/detail?id=${encodeURIComponent(postId.value)}`
 }))
 
 onShareTimeline(() => ({
-  title: post.value?.content ? String(post.value.content).slice(0, 48) : '媒合智联：看看这条行业动态',
+  title: post.value?.content ? String(post.value.content).slice(0, 48) : 'MediaMatch：看看这条行业动态',
   query: `id=${encodeURIComponent(postId.value)}`
 }))
 
@@ -239,57 +239,61 @@ function goProfile() {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #F5F6FA; padding: 24rpx; padding-bottom: 160rpx; }
+/* Maison：象牙纸底、墨色正文、发丝线分隔；酒红只用于关注、点赞与发送。 */
+.page { min-height: 100vh; background: #F7F4EE; padding: 24rpx; padding-bottom: calc(160rpx + env(safe-area-inset-bottom)); }
 
-.post-header { display: flex; align-items: center; margin-bottom: 16rpx; }
-.author-avatar { width: 80rpx; height: 80rpx; border-radius: 50%; background: linear-gradient(135deg, #6366F1, #8B5CF6); display: flex; align-items: center; justify-content: center; }
-.avatar-text { font-size: 28rpx; color: #333333; font-weight: bold; }
+.post-header { display: flex; align-items: center; gap: 18rpx; margin-bottom: 18rpx; }
+.author-avatar { width: 80rpx; height: 80rpx; border-radius: 50%; background: #5A2530; display: flex; align-items: center; justify-content: center; }
+.avatar-text { font-size: 28rpx; color: #FCFBF8; font-weight: 600; }
 .author-info { flex: 1; }
-.author-name { font-size: 30rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; }
-.author-meta { font-size: 22rpx; color: rgba(0,0,0,0.5); }
-.follow-btn { padding: 8rpx 24rpx; background: rgba(255,107,53,0.15); border: 1rpx solid rgba(255,107,53,0.25); border-radius: 24rpx; }
-.follow-btn.active { color: #2F9B82; background: rgba(47,155,130,.12); border-color: rgba(47,155,130,.25); }
+.author-name { font-size: 30rpx; font-weight: 600; color: #16191B; display: block; }
+.author-meta { font-size: 22rpx; color: #999488; }
+.follow-btn { padding: 8rpx 24rpx; background: #FCFBF8; border: 1rpx solid #5A2530; border-radius: 4rpx; }
+.follow-btn text { font-size: 24rpx; color: #5A2530; }
+.follow-btn.active { background: #F0EDE6; border-color: rgba(22,25,27,.12); }
+.follow-btn.active text { color: #8A847B; }
 .follow-btn.disabled, .action-btn.disabled { opacity: .5; pointer-events: none; }
-.follow-btn text { font-size: 24rpx; color: #FF6B35; }
 
-.post-topic { font-size: 24rpx; color: #FF9A5C; background: rgba(255,107,53,0.12); padding: 8rpx 16rpx; border-radius: 8rpx; display: inline-flex; margin-bottom: 16rpx; }
+.post-topic { font-size: 24rpx; color: #735D3C; background: transparent; border: 1rpx solid rgba(168,138,88,.45); padding: 6rpx 14rpx; border-radius: 2rpx; display: inline-flex; margin-bottom: 18rpx; }
 
-.post-content { font-size: 32rpx; color: rgba(0,0,0,0.85); line-height: 1.7; display: block; margin-bottom: 24rpx; }
+.post-content { font-size: 32rpx; color: #16191B; line-height: 1.75; display: block; margin-bottom: 24rpx; }
 
-.post-stats { display: flex; padding: 16rpx 0; border-bottom: 1rpx solid rgba(0,0,0,0.06); margin-bottom: 16rpx; }
-.stats-item { font-size: 24rpx; color: rgba(255,255,255,0.6); }
+.post-stats { display: flex; padding: 16rpx 0; border-bottom: 1rpx solid rgba(22,25,27,.12); margin-bottom: 18rpx; }
+.stats-item { font-size: 24rpx; color: #999488; }
 
 .post-actions { display: flex; margin-bottom: 32rpx; }
-.action-btn { display: flex; align-items: center; padding: 12rpx 24rpx; background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 24rpx; }
-.action-btn.liked { background: rgba(255,107,53,0.15); border-color: rgba(255,107,53,0.25); }
-.action-btn.active { background: rgba(255,190,70,.15); border-color: rgba(255,190,70,.3); }
+.action-btn { display: flex; align-items: center; gap: 8rpx; padding: 14rpx 24rpx; background: #FCFBF8; border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; }
+.action-btn.liked { background: #F4ECEA; border-color: rgba(90,37,48,.35); }
+.action-btn.liked .action-text { color: #5A2530; }
+.action-btn.active { background: #F6F0E4; border-color: rgba(168,138,88,.45); }
+.action-btn.active .action-text { color: #735D3C; }
 .action-icon { width: 26rpx; height: 26rpx; }
-.action-text { font-size: 24rpx; color: rgba(0,0,0,0.6); }
+.action-text { font-size: 24rpx; color: #5E6264; }
 
 .comments-section { margin-top: 32rpx; }
-.comments-title { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 16rpx; }
+.comments-title { font-size: 28rpx; font-weight: 600; color: #16191B; display: block; margin-bottom: 16rpx; }
 .comment-list { display: flex; flex-direction: column; }
-.comment-item { display: flex; }
-.comment-avatar { width: 48rpx; height: 48rpx; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; }
-.comment-avatar .avatar-text { font-size: 20rpx; color: rgba(0,0,0,0.6); }
+.comment-item { display: flex; gap: 16rpx; padding: 18rpx 0; border-bottom: 1rpx solid rgba(22,25,27,.08); }
+.comment-avatar { width: 48rpx; height: 48rpx; border-radius: 50%; background: #F0EDE6; display: flex; align-items: center; justify-content: center; }
+.comment-avatar .avatar-text { font-size: 20rpx; color: #5E6264; }
 .comment-body { flex: 1; }
-.comment-author { font-size: 24rpx; font-weight: bold; color: rgba(0,0,0,0.7); display: block; margin-bottom: 4rpx; }
-.comment-content { font-size: 26rpx; color: rgba(255,255,255,0.75); display: block; margin-bottom: 8rpx; line-height: 1.5; }
-.comment-meta { display: flex; }
-.comment-time { font-size: 20rpx; color: rgba(0,0,0,0.4); }
-.comment-likes { font-size: 20rpx; color: rgba(0,0,0,0.5); }
-.no-comments { text-align: center; padding: 32rpx; font-size: 24rpx; color: rgba(0,0,0,0.5); }
+.comment-author { font-size: 24rpx; font-weight: 600; color: #16191B; display: block; margin-bottom: 4rpx; }
+.comment-content { font-size: 26rpx; color: #3A3E40; display: block; margin-bottom: 8rpx; line-height: 1.55; }
+.comment-meta { display: flex; gap: 18rpx; }
+.comment-time { font-size: 20rpx; color: #999488; }
+.comment-likes { font-size: 20rpx; color: #999488; }
+.no-comments { text-align: center; padding: 32rpx; font-size: 24rpx; color: #999488; }
 
-.comment-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; align-items: center; padding: 16rpx 24rpx; background: #12121A; border-top: 1rpx solid rgba(0,0,0,0.06); }
-.comment-input { flex: 1; height: 64rpx; background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 32rpx; padding: 16rpx 20rpx; font-size: 26rpx; color: rgba(0,0,0,0.85); }
-.send-btn { padding: 16rpx 32rpx; background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 32rpx; }
-.send-btn text { font-size: 26rpx; color: #333333; font-weight: bold; }
+.comment-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; align-items: center; gap: 16rpx; padding: 16rpx 24rpx; padding-bottom: calc(16rpx + env(safe-area-inset-bottom)); background: #FCFBF8; border-top: 1rpx solid rgba(22,25,27,.12); }
+.comment-input { flex: 1; height: 68rpx; background: #F7F4EE; border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; padding: 0 20rpx; font-size: 26rpx; color: #16191B; }
+.send-btn { display: flex; align-items: center; justify-content: center; min-height: 68rpx; padding: 0 30rpx; background: #5A2530; border-radius: 4rpx; box-sizing: border-box; }
+.send-btn text { font-size: 26rpx; color: #FCFBF8; font-weight: 600; letter-spacing: .06em; }
 
 .empty { text-align: center; padding: 64rpx; }
-.empty-icon { width: 80rpx; height: 80rpx; display: block; margin: 0 auto 16rpx; }
-.detail-state { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20rpx; color: rgba(0,0,0,0.5); font-size: 28rpx; }
-.detail-state-icon { width: 72rpx; height: 72rpx; }
-.error-state { color: #FF6B35; }
+.empty-icon { width: 80rpx; height: 80rpx; display: block; margin: 0 auto 16rpx; opacity: .4; }
+.detail-state { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20rpx; color: #999488; font-size: 28rpx; }
+.detail-state-icon { width: 72rpx; height: 72rpx; opacity: .4; }
+.error-state { color: #9E3B3B; }
 
 /* 详情页容器和互动行不再被昵称、URL 或操作文案撑破。 */
 .page {

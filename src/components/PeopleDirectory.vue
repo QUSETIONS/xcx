@@ -2,9 +2,9 @@
   <scroll-view class="directory" scroll-y @scrolltolower="more">
     <view class="directory-search"><input v-model="keyword" placeholder="搜索企业、联系人或职位" confirm-type="search" @confirm="search" /><button @tap="search">搜索</button></view>
     <view class="directory-filters">
-      <picker :range="industries" range-key="name" :value="industryIndex" @change="setIndustry"><view>{{ industries[industryIndex].name }} ▾</view></picker>
-      <picker :range="cities" :value="cityIndex" @change="setCity"><view>{{ cities[cityIndex] }} ▾</view></picker>
-      <picker :range="identities" range-key="name" :value="identityIndex" @change="setIdentity"><view>{{ identities[identityIndex].name }} ▾</view></picker>
+      <picker :range="industries" range-key="name" :value="industryIndex" @change="setIndustry"><view>{{ industries[industryIndex].name }}<text class="mm-caret"></text></view></picker>
+      <picker :range="cities" :value="cityIndex" @change="setCity"><view>{{ cities[cityIndex] }}<text class="mm-caret"></text></view></picker>
+      <picker :range="identities" range-key="name" :value="identityIndex" @change="setIdentity"><view>{{ identities[identityIndex].name }}<text class="mm-caret"></text></view></picker>
     </view>
     <view class="directory-summary"><text>按行业、城市和身份查找企业与联系人，不等同于已发布需求。</text><text class="clear-filters" @tap="clear">清除筛选</text></view>
     <view v-if="!loggedIn" class="directory-state"><text>登录后查看企业与联系人</text><button @tap="login">去登录</button></view>
@@ -17,7 +17,7 @@
         <text class="person-company">{{ person.company || '机构待补充' }}</text>
         <text class="person-meta">{{ person.city || '城市待补充' }} · {{ person.identity_label || '身份待补充' }}</text>
         <text class="person-meta">{{ person.title || '职位待补充' }}</text>
-        <text class="profile-link">查看档案 →</text>
+        <text class="profile-link">查看档案</text>
       </view>
       <view v-if="error" class="directory-state"><text>名单加载失败，请重试</text><button @tap="search">重试</button></view>
       <view v-else-if="!loading && !list.length" class="directory-state">没有匹配的联系人，可更换行业或清除筛选。</view>
@@ -58,10 +58,10 @@ onMounted(search)
 
 <style scoped>
 .directory { flex: 1; min-height: 0; height: 0; box-sizing: border-box; padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
-.directory-search { display: flex; gap: 10px; margin: 16px 0; }.directory-search input { min-width: 0; flex: 1; height: 44px; padding: 0 12px; background: #fcfaf5; border: 1px solid #ddd5ca; border-radius: 8px; }
-button { margin: 0; font-size: 14px; line-height: 24px; padding: 10px 16px; background: #5c2828; color: #fffaf4; border-radius: 8px; }button::after { border: 0; }
-.directory-filters { display: flex; flex-wrap: wrap; gap: 8px; }.directory-filters picker { flex: 1; min-width: 95px; padding: 12px 8px; background: #eee9e0; color: #5c2828; font-size: 14px; border-radius: 8px; }
+.directory-search { display: flex; gap: 10px; margin: 16px 0; }.directory-search input { min-width: 0; flex: 1; height: 44px; padding: 0 12px; background: #fcfaf5; border: 1px solid #ddd5ca; border-radius: 3px; }
+button { margin: 0; font-size: 14px; line-height: 24px; padding: 10px 16px; background: #5c2828; color: #fffaf4; border-radius: 3px; }button::after { border: 0; }
+.directory-filters { display: flex; flex-wrap: wrap; gap: 8px; }.directory-filters picker { flex: 1; min-width: 95px; padding: 12px 8px; background: #eee9e0; color: #5c2828; font-size: 14px; border-radius: 3px; }
 .directory-summary { display: flex; gap: 12px; margin: 14px 0; font-size: 13px; line-height: 1.6; color: #70695e; }.clear-filters { white-space: nowrap; color: #5c2828; }
 .sample-notice { display: block; padding: 12px; background: #eee9e0; color: #65553e; font-size: 13px; line-height: 1.6; }.result-total { display: block; margin: 14px 0; color: #70695e; font-size: 13px; }
-.directory-card { padding: 20px; margin-bottom: 12px; border: 1px solid #e3dcd1; background: #fcfaf5; border-radius: 12px; }.person-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }.sample-tag { color: #806441; background: #eee9e0; font-size: 12px; padding: 3px 7px; border-radius: 4px; }.person-company,.person-meta,.profile-link { display: block; margin-top: 10px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }.person-meta { color: #70695e; }.profile-link { color: #5c2828; }.directory-state { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 36px 12px; color: #70695e; }.load-more { margin: 16px auto; }
+.directory-card { padding: 20px; margin-bottom: 12px; border: 1px solid #e3dcd1; background: #fcfaf5; border-radius: 4px; }.person-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; }.sample-tag { color: #806441; background: #eee9e0; font-size: 12px; padding: 3px 7px; border-radius: 4px; }.person-company,.person-meta,.profile-link { display: block; margin-top: 10px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }.person-meta { color: #70695e; }.profile-link { color: #5c2828; }.directory-state { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 36px 12px; color: #70695e; }.load-more { margin: 16px auto; }
 </style>

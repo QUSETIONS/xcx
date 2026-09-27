@@ -14,7 +14,7 @@
     <view class="network-entry card-press" @tap="goNetwork">
       <view class="network-entry-icon"><image src="/static/icons/users.svg" mode="aspectFit" /></view>
       <view class="network-entry-copy"><text class="network-entry-title">人脉圈</text><text class="network-entry-desc">先认识一个人，再看看适合你的社群</text></view>
-      <text class="network-entry-arrow">→</text>
+      <text class="network-entry-arrow mm-chevron"></text>
     </view>
 
     <!-- 话题横向滚动 -->
@@ -92,7 +92,7 @@
         </view>
       </view>
       <view v-if="listError && !postList.length && !loading" class="list-error" @tap="retryList">
-        <text class="error-icon">↻</text>
+        <text class="error-icon mm-mark"></text>
         <text class="error-title">社区动态没加载出来</text>
         <text class="error-action">点一下重试</text>
       </view>
@@ -131,11 +131,11 @@ const { list: postList, loading, refreshing, noMore, error: listError, retry: re
 )
 
 const avatarColors = [
-  'linear-gradient(135deg, #FF6B35, #FF9A5C)',
-  'linear-gradient(135deg, #6366F1, #8B5CF6)',
-  'linear-gradient(135deg, #10B981, #34D399)',
-  'linear-gradient(135deg, #EC4899, #F472B6)',
-  'linear-gradient(135deg, #3B82F6, #60A5FA)'
+  '#5A2530',
+  '#1F2427',
+  '#5E6B4E',
+  '#5A2530',
+  '#1F2427'
 ]
 
 function getAvatarColor(id) {
@@ -193,18 +193,18 @@ bridge.community.topics().then(list => { topics.value = list || [] }).catch(() =
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding: 18rpx 24rpx 130rpx; color: #303B57; background: #F5F7FB; }
+.page { min-height: 100vh; padding: 18rpx 24rpx 130rpx; color: #303B57; background: #f6f3ec; }
 
 .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18rpx; }
-.header-eyebrow { display: block; color: #A0AABD; font-family: monospace; font-size: 17rpx; font-weight: 700; letter-spacing: .1em; }
-.header-title { display: block; margin-top: 7rpx; color: #303B57; font-size: 42rpx; font-weight: 760; letter-spacing: -.04em; }
+.header-eyebrow { display: block; color: #b3ab9c; font-family: monospace; font-size: 17rpx; font-weight: 700; letter-spacing: .1em; }
+.header-title { display: block; margin-top: 7rpx; color: #303B57; font-size: 42rpx; font-weight: 600; letter-spacing: -.04em; }
 .header-right { display: flex; }
-.notify-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; border: 1rpx solid #E6EAF2; border-radius: 18rpx; background: #FFF; }
+.notify-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; background: #FFF; }
 .notify-btn image { display: block; width: 33rpx; height: 33rpx; object-fit: contain; opacity: .76; }
 .notify-dot { position: absolute; top: 12rpx; right: 12rpx; width: 12rpx; height: 12rpx; background: #EF4444; border-radius: 50%; }
 
-.network-entry { display: flex; align-items: center; margin-bottom: 18rpx; padding: 17rpx 18rpx; border: 1rpx solid #DDE2FA; border-radius: 21rpx; background: linear-gradient(135deg, #F0F2FF, #FFF); }
-.network-entry-icon { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; margin-right: 13rpx; border-radius: 18rpx; background: #E1E5FF; }
+.network-entry { display: flex; align-items: center; margin-bottom: 18rpx; padding: 17rpx 18rpx; border: 1rpx solid #DDE2FA; border-radius: 8rpx; background: #F0F2FF; }
+.network-entry-icon { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; margin-right: 13rpx; border-radius: 6rpx; background: #E1E5FF; }
 .network-entry-icon image { display: block; width: 33rpx; height: 33rpx; object-fit: contain; opacity: .8; }
 .network-entry-copy { flex: 1; min-width: 0; }
 .network-entry-title { display: block; color: #4E5CCB; font-size: 24rpx; font-weight: 700; }
@@ -213,18 +213,18 @@ bridge.community.topics().then(list => { topics.value = list || [] }).catch(() =
 
 .topic-scroll { padding: 0 24rpx 12rpx; }
 .topic-list { display: flex; }
-.topic-item { display: flex; align-items: center; padding: 10rpx 24rpx; background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 24rpx; font-size: 24rpx; color: rgba(0,0,0,0.6); white-space: nowrap; }
-.topic-item.active { border-color: #D7DBF7; color: #5D6BD2; background: #EEF0FF; }
+.topic-item { display: flex; align-items: center; padding: 10rpx 24rpx; background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 8rpx; font-size: 24rpx; color: rgba(0,0,0,0.6); white-space: nowrap; }
+.topic-item.active { border-color: #e3dcd0; color: #5D6BD2; background: #f5f0e8; }
 .topic-count { font-size: 16rpx; color: #EF4444; background: rgba(239,68,68,0.15); padding: 2rpx 8rpx; border-radius: 8rpx; }
 
 .hot-section { margin: 0 24rpx 12rpx; }
 .hot-title { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 12rpx; }
 .hot-scroll { white-space: nowrap; }
 .hot-list { display: inline-flex; }
-.hot-card { display: inline-block; width: 320rpx; padding: 16rpx; border: 1rpx solid #E1E5FB; border-radius: 18rpx; background: #F4F5FF; }
+.hot-card { display: inline-block; width: 320rpx; padding: 16rpx; border: 1rpx solid #E1E5FB; border-radius: 6rpx; background: #f5f0e8; }
 .hot-header { display: flex; align-items: center; margin-bottom: 8rpx; }
-.hot-avatar { width: 36rpx; height: 36rpx; border-radius: 50%; background: linear-gradient(135deg, #FF6B35, #FF9A5C); display: flex; align-items: center; justify-content: center; }
-.hot-avatar text { font-size: 18rpx; color: #333333; font-weight: bold; }
+.hot-avatar { width: 36rpx; height: 36rpx; border-radius: 50%; background: #5A2530; display: flex; align-items: center; justify-content: center; }
+.hot-avatar text { font-size: 18rpx; color: #FCFBF8; font-weight: 600; }
 .hot-author { font-size: 22rpx; color: rgba(0,0,0,0.6); }
 .hot-content { font-size: 24rpx; color: rgba(0,0,0,0.7); display: block; margin-bottom: 8rpx; white-space: normal; line-height: 1.4; }
 .hot-stats { display: flex; }
@@ -232,47 +232,48 @@ bridge.community.topics().then(list => { topics.value = list || [] }).catch(() =
 
 .tab-bar { display: flex; gap: 24rpx; padding: 12rpx 0; }
 .tab-item { padding-bottom: 8rpx; color: #98A4B7; font-size: 25rpx; }
-.tab-item.active { border-bottom: 4rpx solid #6573DC; color: #6573DC; font-weight: 700; }
+.tab-item.active { border-bottom: 4rpx solid #5a2530; color: #5a2530; font-weight: 700; }
 
 .post-list { display: flex; flex-direction: column; }
-.post-item { margin-bottom: 14rpx; padding: 20rpx; border: 1rpx solid #E7EBF2; border-radius: 21rpx; background: #FFF; box-shadow: 0 8rpx 22rpx rgba(70,87,123,.035); }
+.post-item { margin-bottom: 14rpx; padding: 20rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; background: #FFF; box-shadow: none; }
 
 .post-author { display: flex; align-items: center; margin-bottom: 16rpx; }
 .author-avatar { width: 64rpx; height: 64rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.avatar-text { font-size: 24rpx; color: #333333; font-weight: bold; }
+/* 头像底色均为深色（酒红 / 墨 / 橄榄），首字母必须用纸白才可读。 */
+.avatar-text { font-size: 24rpx; color: #FCFBF8; font-weight: 600; }
 .author-info { flex: 1; }
-.author-name { display: block; color: #52607A; font-size: 25rpx; font-weight: 700; }
-.author-meta { color: #A0AABD; font-size: 18rpx; }
-.post-topic { padding: 5rpx 9rpx; border-radius: 7rpx; color: #6573D6; background: #EEF0FF; font-size: 17rpx; }
+.author-name { display: block; color: #3a3531; font-size: 25rpx; font-weight: 700; }
+.author-meta { color: #b3ab9c; font-size: 18rpx; }
+.post-topic { padding: 5rpx 9rpx; border-radius: 7rpx; color: #6573D6; background: #f5f0e8; font-size: 17rpx; }
 
 .post-content { display: block; margin-bottom: 16rpx; color: #59667D; font-size: 25rpx; line-height: 1.65; }
 
 .post-actions { display: flex; }
 .action-btn { display: flex; align-items: center; gap: 6rpx; }
-.action-btn.liked .action-num { color: #6573DC; }
+.action-btn.liked .action-num { color: #5a2530; }
 .action-icon { display: inline-flex; align-items: center; justify-content: center; width: 32rpx; height: 32rpx; font-size: 26rpx; line-height: 1; }
 .action-num { font-size: 24rpx; color: rgba(0,0,0,0.5); }
 
 .loading, .end { text-align: center; padding: 32rpx; font-size: 24rpx; color: rgba(0,0,0,0.5); }
-.list-error { display: flex; flex-direction: column; align-items: center; padding: 90rpx 24rpx; color: #8D99AC; }
-.error-icon { display: flex; align-items: center; justify-content: center; width: 68rpx; height: 68rpx; margin-bottom: 14rpx; border-radius: 22rpx; color: #6573DC; background: #EEF0FF; font-size: 36rpx; }
-.error-title { color: #52607A; font-size: 25rpx; font-weight: 650; }
-.error-action { margin-top: 8rpx; color: #6573DC; font-size: 20rpx; }
-.inline-error { margin: 8rpx 0; padding: 12rpx 16rpx; border-radius: 12rpx; color: #B35E4F; background: #FFF1ED; font-size: 19rpx; text-align: center; }
+.list-error { display: flex; flex-direction: column; align-items: center; padding: 90rpx 24rpx; color: #999488; }
+.error-icon { display: flex; align-items: center; justify-content: center; width: 68rpx; height: 68rpx; margin-bottom: 14rpx; border-radius: 8rpx; color: #5a2530; background: #f5f0e8; font-size: 36rpx; }
+.error-title { color: #3a3531; font-size: 25rpx; font-weight: 650; }
+.error-action { margin-top: 8rpx; color: #5a2530; font-size: 20rpx; }
+.inline-error { margin: 8rpx 0; padding: 12rpx 16rpx; border-radius: 6rpx; color: #B35E4F; background: #FFF1ED; font-size: 19rpx; text-align: center; }
 
-.fab-btn { position: fixed; right: 28rpx; bottom: 148rpx; z-index: 100; display: flex; align-items: center; justify-content: center; width: 88rpx; height: 88rpx; border-radius: 28rpx; background: #6573DC; box-shadow: 0 12rpx 26rpx rgba(101,115,220,.28); }
+.fab-btn { position: fixed; right: 28rpx; bottom: 148rpx; z-index: 100; display: flex; align-items: center; justify-content: center; width: 88rpx; height: 88rpx; border-radius: 8rpx; background: #5a2530; box-shadow: none; }
 .fab-icon { display: inline-flex; align-items: center; justify-content: center; width: 36rpx; height: 36rpx; font-size: 33rpx; line-height: 1; }
 
 /* Enterprise pass: 社区强调内容流和参与入口，颜色只承担状态表达。 */
-.page { color: #1F2329; background: #F5F6F8; }
+.page { color: #1F2329; background: #f6f3ec; }
 .header-title { color: #1F2329; }
-.network-entry, .hot-card, .post-item { border-color: #E5E6EB; border-radius: 12rpx; box-shadow: 0 2rpx 8rpx rgba(31,35,41,.03); }
+.network-entry, .hot-card, .post-item { border-color: #E5E6EB; border-radius: 6rpx; box-shadow: none; }
 .network-entry { background: #FFF; }
-.tab-item.active { border-bottom-color: #1677FF; color: #1677FF; }
-.post-topic { color: #0958D9; background: #E8F3FF; }
-.action-btn.liked .action-num, .error-action { color: #1677FF; }
-.error-icon { border-color: #D9E7F7; color: #1677FF; background: #E8F3FF; }
-.fab-btn { width: 80rpx; height: 80rpx; border-radius: 10rpx; background: #1677FF; box-shadow: 0 6rpx 16rpx rgba(22,119,255,.2); }
+.tab-item.active { border-bottom-color: #5a2530; color: #5a2530; }
+.post-topic { color: #0958D9; background: #f5f0e8; }
+.action-btn.liked .action-num, .error-action { color: #5a2530; }
+.error-icon { border-color: #e3dcd0; color: #5a2530; background: #f5f0e8; }
+.fab-btn { width: 80rpx; height: 80rpx; border-radius: 10rpx; background: #5a2530; box-shadow: none; }
 
 /* Overflow guard: the feed height follows the real header instead of a guessed
  * viewport subtraction, and every text-bearing row gets a shrinking column. */

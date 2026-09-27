@@ -20,7 +20,7 @@
             <text class="order-amount">¥{{ (item.total_amount / 100).toFixed(2) }}</text>
             <text class="order-time">{{ formatDate(item.created_at) }}</text>
           </view>
-          <view class="order-action-hint"><text @tap.stop="editRemark(item)">{{ item.remark ? '编辑备注' : '添加备注' }}</text><text>点击推进状态 ›</text></view>
+          <view class="order-action-hint"><text @tap.stop="editRemark(item)">{{ item.remark ? '编辑备注' : '添加备注' }}</text><text>点击推进状态</text></view>
         </view>
       </view>
       <view v-if="loading && filteredList.length" class="loading"><text>{{ t('common.loading') }}</text></view>
@@ -112,41 +112,41 @@ onMounted(() => loadList(true))
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #F5F6FA; padding-bottom: 120rpx; }
+.page { min-height: 100vh; background: #f6f3ec; padding-bottom: 120rpx; }
 .header { padding: 24rpx; display: flex; justify-content: space-between; align-items: center; }
 .header-title { font-size: 36rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
-.filter-btn { padding: 10rpx 20rpx; background: #FFFFFF; border-radius: 20rpx; font-size: 24rpx; color: rgba(0,0,0,0.6); box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }
+.filter-btn { padding: 10rpx 20rpx; background: #FFFFFF; border-radius: 8rpx; font-size: 24rpx; color: rgba(0,0,0,0.6); box-shadow: none; }
 .filter-btn.active { background: rgba(255,107,53,0.1); color: #FF6B35; }
 
 .list-scroll { height: calc(100vh - 100rpx); padding: 0 24rpx; }
 .order-list { display: flex; flex-direction: column; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.order-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 16rpx; padding: 20rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); opacity: 0; }
+.order-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 
 .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
 .order-id { font-size: 24rpx; color: rgba(0,0,0,0.5); }
 .status-tag { font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 8rpx; }
-.status-created { background: rgba(59,130,246,0.1); color: #3B82F6; }
+.status-created { background: rgba(59,130,246,0.1); color: #5a2530; }
 .status-paid { background: rgba(99,102,241,0.1); color: #6366F1; }
 .status-confirmed { background: rgba(245,158,11,0.1); color: #F59E0B; }
 .status-serving { background: rgba(16,185,129,0.1); color: #10B981; }
 .status-completed { background: rgba(16,185,129,0.15); color: #10B981; }
-.status-cancelled { background: #F5F6FA; color: rgba(0,0,0,0.45); }
+.status-cancelled { background: #f6f3ec; color: rgba(0,0,0,0.45); }
 .order-product { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 12rpx; }
 .order-remark { margin-bottom: 12rpx; padding: 10rpx 12rpx; border-radius: 10rpx; color: #8f6d2f; background: #fff8e9; font-size: 22rpx; line-height: 1.45; }
 .order-bottom { display: flex; justify-content: space-between; align-items: center; }
 .order-amount { font-size: 30rpx; font-weight: bold; color: #FF6B35; }
 .order-time { font-size: 22rpx; color: rgba(0,0,0,0.4); }
-.order-action-hint { display: flex; justify-content: space-between; margin-top: 14rpx; padding-top: 12rpx; border-top: 1rpx solid #F5F6FA; color: #98A2B3; font-size: 21rpx; }
+.order-action-hint { display: flex; justify-content: space-between; margin-top: 14rpx; padding-top: 12rpx; border-top: 1rpx solid #f6f3ec; color: #98A2B3; font-size: 21rpx; }
 .empty { text-align: center; padding: 64rpx; font-size: 28rpx; color: rgba(0,0,0,0.5); }
 .loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: rgba(0,0,0,0.5); }
 
 .picker-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1200; display: flex; align-items: flex-end; }
-.picker-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; }
+.picker-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 8rpx 8rpx 0 0; }
 .picker-header { font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); margin-bottom: 24rpx; }
 .picker-grid { display: flex; flex-wrap: wrap; }
-.picker-opt { padding: 14rpx 28rpx; border-radius: 20rpx; font-size: 26rpx; background: #F5F6FA; color: rgba(0,0,0,0.6); }
+.picker-opt { padding: 14rpx 28rpx; border-radius: 8rpx; font-size: 26rpx; background: #f6f3ec; color: rgba(0,0,0,0.6); }
 .picker-opt.active { background: rgba(255,107,53,0.1); color: #FF6B35; font-weight: bold; }
 
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }

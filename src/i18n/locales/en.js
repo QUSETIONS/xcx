@@ -726,14 +726,14 @@ export default {
     kpiAOV: 'AOV'
   },
   category: {
-    cat_01: 'Brand & PR',
-    cat_02: 'Livestream Sales',
+    cat_01: 'Enterprise Strategy',
+    cat_02: 'Business Growth',
     cat_03: 'Enterprise Services',
-    cat_04: 'Online Media',
-    cat_05: 'Offline Media',
+    cat_04: 'Digital Channels',
+    cat_05: 'Offline Channels',
     cat_06: 'Operations',
-    cat_07: 'Creator Seeding',
-    cat_08: 'Video Production',
+    cat_07: 'People & Organizations',
+    cat_08: 'Product & R&D',
     cat_09: 'Event Planning',
     cat_10: 'Channel Resources',
     cat_11: 'Investment & Capital',
@@ -748,7 +748,7 @@ export default {
     demand: { draft: 'Draft', pending: 'Pending', published: 'Published', offline: 'Offline' },
     order: { created: 'Unconfirmed', paid: 'Paid', confirmed: 'Confirmed', serving: 'In Service', completed: 'Completed', cancelled: 'Cancelled' },
     lead: { new: 'New', contacted: 'Contacted', deal: 'Deal', invalid: 'Invalid' },
-    quote: { self: 'Self-quote', negotiate: 'Negotiable', byDaren: 'By Creator' },
+    quote: { self: 'Self-quote', negotiate: 'Negotiable', byDaren: 'By Proposal' },
     service: { member: 'Membership', linker: 'Linker', survey: 'Survey', resourcePack: 'Resource Pack', certification: 'Certification' }
   },
   settings: {

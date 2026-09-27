@@ -17,14 +17,14 @@
       <view class="search-box" :class="{ focused: searchFocused }">
         <image class="search-icon" src="/static/icons/search.svg" mode="aspectFit"/>
         <input class="search-input" v-model="keyword" :placeholder="t('demand.searchPlaceholder')" @confirm="doSearch" @focus="searchFocused = true" @blur="searchFocused = false" />
-        <text class="search-clear" v-if="keyword" @tap="clearSearch">✕</text>
+        <text class="search-clear mm-close" v-if="keyword" @tap="clearSearch"></text>
       </view>
       <text class="search-btn" @tap="doSearch">{{ t('common.search') }}</text>
     </view>
 
     <view class="list-intro">
       <view><text class="intro-kicker">OPEN BRIEFS</text><text class="intro-title">找到项目下一步需要的资源</text><text class="intro-desc">资金、客户、渠道、供应链和专业服务，都从明确需求开始</text></view>
-      <view class="intro-live"><text class="live-dot" />{{ demandList.length ? `已读取 ${demandList.length} 条` : '实时更新' }}</view>
+      <view class="intro-live"><text class="live-dot" />{{ demandList.length ? `本页 ${demandList.length} 条` : '按条件查找' }}</view>
     </view>
 
     <scroll-view class="intent-scroll" scroll-x show-scrollbar="false">
@@ -37,15 +37,15 @@
     <view class="filter-bar">
       <view class="filter-item" :class="{ active: currentCat }" @tap="showCatPicker = true">
         <text>{{ currentCatName || t('demand.category') }}</text>
-        <text class="filter-arrow">▾</text>
+        <text class="filter-arrow mm-caret"></text>
       </view>
       <view class="filter-item" :class="{ active: currentRegion }" @tap="showRegionPicker = true">
         <text>{{ regionName(currentRegion) || t('demand.region') }}</text>
-        <text class="filter-arrow">▾</text>
+        <text class="filter-arrow mm-caret"></text>
       </view>
       <view class="filter-item" :class="{ active: currentQuoteType }" @tap="showQuotePicker = true">
         <text>{{ quoteFilterLabel }}</text>
-        <text class="filter-arrow">▾</text>
+        <text class="filter-arrow mm-caret"></text>
       </view>
       <view class="filter-item" :class="{ active: currentSort !== 'latest' }" @tap="showSortPicker = true">
         <text>{{ sortLabel }}</text>
@@ -99,14 +99,14 @@
       </view>
 
       <view v-else-if="listError && !demandList.length" class="list-error" @tap="retryList">
-        <text class="error-icon">↻</text>
+        <text class="error-icon mm-mark"></text>
         <text class="error-title">暂时没加载出来</text>
         <text class="error-action">点一下重试</text>
       </view>
 
       <!-- 列表 -->
       <view class="demand-list" v-else :class="{ 'animate-in': animated }">
-        <text v-if="demandList.some(isShowcaseDemand)" class="showcase-demand-notice">标注“示例需求”的项目可体验筛选与 AI 对接，非真实委托，不接受实际投标或付款。</text>
+        <view v-if="demandList.some(isShowcaseDemand)" class="showcase-demand-notice"><text class="showcase-notice-title">体验样例说明</text><text>标注“示例需求”的机构和项目为构建体验而设置，并非真实委托。可试用筛选和对话，不能据此联系甲方、投标或付款。</text></view>
         <view class="demand-item card-press" v-for="(item, idx) in demandList" :key="item._id" @tap="goDetail(item._id)"
           :class="{ 'fade-in': animated }" :style="{ animationDelay: (idx * 0.08) + 's' }">
           <view class="item-top">
@@ -114,7 +114,7 @@
               <view class="company-mark" :class="'brand-' + (idx % 4)">{{ getCompanyInitial(item) }}</view>
               <view class="origin-copy"><text class="item-company">{{ companyName(item.company_name) }}</text><text class="item-region">{{ regionName(item.region) }} · {{ formatTime(item.publish_time) }}</text></view>
             </view>
-            <view class="match-badge"><text>{{ Number(item.lead_count || 0) }}</text><text>次响应</text></view>
+            <view v-if="!isShowcaseDemand(item)" class="match-badge"><text>{{ Number(item.lead_count || 0) }}</text><text>次响应</text></view>
           </view>
           <text class="item-title">{{ item.title }}</text>
           <view class="item-tag-row">
@@ -123,7 +123,8 @@
             <view class="item-quote-tag">{{ formatQuote(item.quote_type) }}</view>
             <text class="item-time">更新于 {{ formatTime(item.publish_time) }}</text>
           </view>
-          <view class="item-bottom">
+          <view v-if="isShowcaseDemand(item)" class="showcase-item-action"><text>查看样例并体验对话</text><text class="mm-chevron"></text></view>
+          <view v-else class="item-bottom">
             <view class="item-stats">
               <view class="stat-box card-press"><text class="stat-val">{{ formatCount(item.view_count) }}</text><text class="stat-label">{{ t('demandDetail.views') }}</text></view>
               <view class="stat-box card-press"><text class="stat-val">{{ item.lead_count }}</text><text class="stat-label">{{ t('demandDetail.leads') }}</text></view>
@@ -152,7 +153,7 @@
     <!-- 分类选择 -->
     <view v-if="showCatPicker" class="picker-mask" @tap="showCatPicker = false">
       <view class="picker-panel" @tap.stop>
-        <view class="picker-header"><text>{{ t('listPage.selectCategory') }}</text><text class="picker-close" @tap="showCatPicker = false">✕</text></view>
+        <view class="picker-header"><text>{{ t('listPage.selectCategory') }}</text><text class="picker-close mm-close" @tap="showCatPicker = false"></text></view>
         <text class="picker-group-label">产业、资本与技术</text>
         <view class="picker-grid">
           <view class="picker-opt" :class="{ active: !currentCat }" @tap="selectCat(null)"><text>{{ t('common.all') }}</text></view>
@@ -172,7 +173,7 @@
     <!-- 地区选择 -->
     <view v-if="showRegionPicker" class="picker-mask" @tap="showRegionPicker = false">
       <view class="picker-panel" @tap.stop>
-        <view class="picker-header"><text>{{ t('listPage.selectRegion') }}</text><text class="picker-close" @tap="showRegionPicker = false">✕</text></view>
+        <view class="picker-header"><text>{{ t('listPage.selectRegion') }}</text><text class="picker-close mm-close" @tap="showRegionPicker = false"></text></view>
         <view class="picker-grid">
           <view class="picker-opt" :class="{ active: !currentRegion }" @tap="selectRegion(null)"><text>{{ t('common.all') }}</text></view>
           <view class="picker-opt" :class="{ active: currentRegion === r }" v-for="r in regions" :key="r" @tap="selectRegion(r)"><text>{{ r }}</text></view>
@@ -183,7 +184,7 @@
     <!-- 报价方式选择 -->
     <view v-if="showQuotePicker" class="picker-mask" @tap="showQuotePicker = false">
       <view class="picker-panel" @tap.stop>
-        <view class="picker-header"><text>{{ t('demand.quote') }}</text><text class="picker-close" @tap="showQuotePicker = false">✕</text></view>
+        <view class="picker-header"><text>{{ t('demand.quote') }}</text><text class="picker-close mm-close" @tap="showQuotePicker = false"></text></view>
         <view class="picker-grid">
           <view class="picker-opt" :class="{ active: !currentQuoteType }" @tap="selectQuoteType(null)"><text>{{ t('common.all') }}</text></view>
           <view class="picker-opt" :class="{ active: currentQuoteType === q.value }" v-for="q in quoteTypes" :key="q.value" @tap="selectQuoteType(q.value)">
@@ -196,7 +197,7 @@
     <!-- 排序选择 -->
     <view v-if="showSortPicker" class="picker-mask" @tap="showSortPicker = false">
       <view class="picker-panel" @tap.stop>
-        <view class="picker-header"><text>{{ t('listPage.sortBy') }}</text><text class="picker-close" @tap="showSortPicker = false">✕</text></view>
+        <view class="picker-header"><text>{{ t('listPage.sortBy') }}</text><text class="picker-close mm-close" @tap="showSortPicker = false"></text></view>
         <view class="picker-list">
           <view class="picker-opt" :class="{ active: currentSort === s.value }" v-for="s in sortOptions" :key="s.value" @tap="selectSort(s.value)">
             <text>{{ s.label }}</text>
@@ -446,30 +447,32 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 </script>
 
 <style lang="scss" scoped>
-.showcase-demand-notice { display: block; padding: 12px; margin-bottom: 12px; background: #eee9e0; color: #65553e; font-size: 13px; line-height: 1.6; }
-.directory-tabs { display: flex; flex-shrink: 0; gap: 10px; margin-bottom: 14px; }.directory-tabs button,.directory-empty-action { margin: 0; padding: 10px 16px; border-radius: 8px; background: #eee9e0; color: #5c2828; font-size: 15px; line-height: 1.5; }.directory-tabs button { flex: 1; }.directory-tabs .selected { background: #5c2828; color: #fffaf4; }.directory-tabs button::after { border: 0; }.directory-empty-action { margin-top: 18px; }
-.page { display: flex; flex-direction: column; min-height: 100vh; height: 100vh; overflow: hidden; box-sizing: border-box; background: #F5F7FB; padding: 18rpx 24rpx 0; color: #303B57; }
+.showcase-demand-notice { display: flex; flex-direction: column; gap: 5px; padding: 13px 14px; margin-bottom: 14px; border-left: 3px solid #9a7c57; border-radius: 5px; background: #eee9e0; color: #65553e; font-size: 12px; line-height: 1.55; }
+.showcase-notice-title { color: #5c2828; font-size: 13px; font-weight: 700; }
+.showcase-item-action { display: flex; align-items: center; justify-content: space-between; padding-top: 12rpx; border-top: 1rpx solid rgba(30,27,22,.08); color: #5c2828; font-size: 20rpx; font-weight: 600; }
+.directory-tabs { display: flex; flex-shrink: 0; gap: 10px; margin-bottom: 14px; }.directory-tabs button,.directory-empty-action { margin: 0; padding: 10px 16px; border-radius: 3px; background: #eee9e0; color: #5c2828; font-size: 15px; line-height: 1.5; }.directory-tabs button { flex: 1; }.directory-tabs .selected { background: #5c2828; color: #fffaf4; }.directory-tabs button::after { border: 0; }.directory-empty-action { margin-top: 18px; }
+.page { display: flex; flex-direction: column; min-height: 100vh; height: 100vh; overflow: hidden; box-sizing: border-box; background: #f6f3ec; padding: 18rpx 24rpx 0; color: #303B57; }
 /* #ifdef H5 */
 .page { height: calc(100vh - 44px); }
 /* #endif */
 
 .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18rpx; }
-.header-eyebrow { display: block; color: #A0AABD; font-family: monospace; font-size: 17rpx; font-weight: 700; letter-spacing: .1em; }
-.header-title { display: block; margin-top: 7rpx; color: #303B57; font-size: 42rpx; font-weight: 760; letter-spacing: -.04em; }
+.header-eyebrow { display: block; color: #b3ab9c; font-family: monospace; font-size: 17rpx; font-weight: 700; letter-spacing: .1em; }
+.header-title { display: block; margin-top: 7rpx; color: #303B57; font-size: 42rpx; font-weight: 600; letter-spacing: -.04em; }
 .header-actions { display: flex; }
-.header-action { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; border: 1rpx solid #E6EAF2; border-radius: 18rpx; background: #FFF; }
+.header-action { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; background: #FFF; }
 .header-action image { display: block; width: 29rpx; height: 29rpx; object-fit: contain; opacity: .64; }
 .icon-sm { width: 29rpx; height: 29rpx; }
 
 .search-row { display: flex; align-items: center; margin-bottom: 18rpx; }
-.search-box { flex: 1; display: flex; align-items: center; height: 74rpx; border: 1rpx solid #E7EBF2; border-radius: 21rpx; padding: 0 20rpx; background: #FFF; box-shadow: 0 8rpx 24rpx rgba(70,87,123,.035); }
+.search-box { flex: 1; display: flex; align-items: center; height: 74rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; padding: 0 20rpx; background: #FFF; box-shadow: none; }
 .search-box.focused { border-color: #AEB7ED; box-shadow: 0 0 0 5rpx rgba(101,115,220,.08); }
 .search-icon { display: block; width: 34rpx; height: 34rpx; flex: 0 0 34rpx; object-fit: contain; opacity: .76; }
 .search-input { flex: 1; font-size: 25rpx; color: #303B57; margin: 0 12rpx; }
-.search-clear { font-size: 24rpx; color: #A0AABD; padding: 4rpx; }
-.search-btn { margin-left: 18rpx; color: #6573DC; font-size: 24rpx; font-weight: 650; }
+.search-clear { font-size: 24rpx; color: #b3ab9c; padding: 4rpx; }
+.search-btn { margin-left: 18rpx; color: #5a2530; font-size: 24rpx; font-weight: 650; }
 
-.list-intro { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18rpx; padding: 20rpx 20rpx 19rpx; border: 1rpx solid #E6EAF3; border-radius: 21rpx; background: linear-gradient(135deg, #F2F4FF, #FFF); }
+.list-intro { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18rpx; padding: 20rpx 20rpx 19rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; background: #f5f0e8; }
 .intro-title { display: block; color: #4B5872; font-size: 26rpx; font-weight: 700; }
 .intro-desc { display: block; margin-top: 6rpx; color: #98A4B7; font-size: 19rpx; }
 .intro-live { display: flex; align-items: center; gap: 7rpx; color: #4CA77D; font-size: 18rpx; white-space: nowrap; }
@@ -478,78 +481,78 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 .filter-bar { display: flex; gap: 8rpx; margin-bottom: 16rpx; }
 .filter-item { display: flex; align-items: center; justify-content: center; min-width: 0; flex: 1; gap: 6rpx; padding: 10rpx 9rpx; border: 1rpx solid #E4E8F0; border-radius: 11rpx; background: #FFF; color: #7A879B; font-size: 20rpx; }
 .filter-item > text:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.filter-item.active { border-color: #D7DBF7; color: #5D6BD2; background: #EEF0FF; }
-.filter-arrow { color: #A0AABD; font-size: 16rpx; }
+.filter-item.active { border-color: #e3dcd0; color: #5D6BD2; background: #f5f0e8; }
+.filter-arrow { color: #b3ab9c; font-size: 16rpx; }
 
 .recommend-tags { margin: 0 0 16rpx; }
-.recommend-title { display: block; margin-bottom: 8rpx; color: #A0AABD; font-size: 18rpx; font-weight: 700; letter-spacing: .05em; }
+.recommend-title { display: block; margin-bottom: 8rpx; color: #b3ab9c; font-size: 18rpx; font-weight: 700; letter-spacing: .05em; }
 .tags-wrap { display: flex; flex-wrap: wrap; }
 .hot-tag { margin-right: 8rpx; padding: 7rpx 13rpx; border: 1rpx solid #E4E8F0; border-radius: 9rpx; color: #7C899D; background: #FFF; font-size: 19rpx; }
 
-.saved-toolbar { display: flex; align-items: center; gap: 9rpx; margin: 0 0 14rpx; padding: 13rpx 14rpx; border: 1rpx solid #E3E7F6; border-radius: 16rpx; background: #F7F8FF; }
+.saved-toolbar { display: flex; align-items: center; gap: 9rpx; margin: 0 0 14rpx; padding: 13rpx 14rpx; border: 1rpx solid #e3dcd0; border-radius: 6rpx; background: #F7F8FF; }
 .saved-toolbar-copy { min-width: 0; flex: 1; }
 .saved-toolbar-title, .saved-toolbar-desc { display: block; }
 .saved-toolbar-title { color: #5664C7; font-size: 20rpx; font-weight: 700; }
 .saved-toolbar-desc { margin-top: 4rpx; color: #9AA5C1; font-size: 16rpx; }
-.saved-toolbar-action { padding: 8rpx 10rpx; border-radius: 10rpx; color: #5968D8; background: #E9ECFF; font-size: 17rpx; white-space: nowrap; }
+.saved-toolbar-action { padding: 8rpx 10rpx; border-radius: 10rpx; color: #5a2530; background: #E9ECFF; font-size: 17rpx; white-space: nowrap; }
 .saved-toolbar-action.muted { color: #7C879A; background: #FFF; }
-.saved-panel { margin-bottom: 14rpx; padding: 15rpx; border: 1rpx solid #E6EAF2; border-radius: 17rpx; background: #FFF; }
+.saved-panel { margin-bottom: 14rpx; padding: 15rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; background: #FFF; }
 .saved-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10rpx; }
 .saved-panel-title, .saved-panel-desc { display: block; }
 .saved-panel-title { color: #4C5973; font-size: 22rpx; font-weight: 700; }
-.saved-panel-desc { margin-top: 5rpx; color: #9CA7B7; font-size: 16rpx; line-height: 1.4; }
-.saved-panel-close { color: #6573DC; font-size: 17rpx; white-space: nowrap; }
-.saved-panel-empty { padding: 18rpx 0 5rpx; color: #A0AABD; font-size: 17rpx; text-align: center; }
+.saved-panel-desc { margin-top: 5rpx; color: #999488; font-size: 16rpx; line-height: 1.4; }
+.saved-panel-close { color: #5a2530; font-size: 17rpx; white-space: nowrap; }
+.saved-panel-empty { padding: 18rpx 0 5rpx; color: #b3ab9c; font-size: 17rpx; text-align: center; }
 .saved-list { margin-top: 12rpx; }
-.saved-item { display: flex; align-items: center; gap: 10rpx; padding: 12rpx 0; border-top: 1rpx solid #F0F2F6; }
+.saved-item { display: flex; align-items: center; gap: 10rpx; padding: 12rpx 0; border-top: 1rpx solid #efe9df; }
 .saved-item-copy { min-width: 0; flex: 1; }
 .saved-item-name, .saved-item-meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .saved-item-name { color: #53607A; font-size: 19rpx; font-weight: 700; }
-.saved-item-meta { margin-top: 5rpx; color: #9AA5B6; font-size: 16rpx; }
+.saved-item-meta { margin-top: 5rpx; color: #999488; font-size: 16rpx; }
 .saved-item-actions { display: flex; align-items: center; gap: 9rpx; flex: 0 0 auto; }
-.saved-check { padding: 7rpx 9rpx; border-radius: 9rpx; color: #5968D8; background: #EEF0FF; font-size: 16rpx; white-space: nowrap; }
+.saved-check { padding: 7rpx 9rpx; border-radius: 9rpx; color: #5a2530; background: #f5f0e8; font-size: 16rpx; white-space: nowrap; }
 .saved-delete { color: #C98578; font-size: 16rpx; white-space: nowrap; }
 
 .search-history { padding: 16rpx 24rpx; }
 .history-title { font-size: 24rpx; color: rgba(0,0,0,0.5); margin-bottom: 12rpx; display: block; }
 .history-tags { display: flex; flex-wrap: wrap; }
-.history-tag { font-size: 24rpx; color: rgba(0,0,0,0.6); background: #FFFFFF; padding: 10rpx 20rpx; border-radius: 20rpx; }
+.history-tag { font-size: 24rpx; color: rgba(0,0,0,0.6); background: #FFFFFF; padding: 10rpx 20rpx; border-radius: 8rpx; }
 
 .skeleton-list { display: flex; flex-direction: column; padding: 0 24rpx; }
-.skeleton-item { background: #FFFFFF; border-radius: 20rpx; padding: 20rpx; }
-.skeleton-tags { width: 120rpx; height: 24rpx; background: #F0F1F5; border-radius: 8rpx; margin-bottom: 12rpx; animation: pulse 1.5s infinite; }
-.skeleton-title { width: 80%; height: 30rpx; background: #F0F1F5; border-radius: 8rpx; margin-bottom: 12rpx; animation: pulse 1.5s infinite; }
-.skeleton-meta { width: 60%; height: 24rpx; background: #F0F1F5; border-radius: 8rpx; animation: pulse 1.5s infinite; }
+.skeleton-item { background: #FFFFFF; border-radius: 8rpx; padding: 20rpx; }
+.skeleton-tags { width: 120rpx; height: 24rpx; background: #f0ebe1; border-radius: 8rpx; margin-bottom: 12rpx; animation: pulse 1.5s infinite; }
+.skeleton-title { width: 80%; height: 30rpx; background: #f0ebe1; border-radius: 8rpx; margin-bottom: 12rpx; animation: pulse 1.5s infinite; }
+.skeleton-meta { width: 60%; height: 24rpx; background: #f0ebe1; border-radius: 8rpx; animation: pulse 1.5s infinite; }
 
 .list-scroll { flex: 1; min-height: 0; height: auto; padding-bottom: calc(130rpx + env(safe-area-inset-bottom)); }
 
 .demand-list { display: flex; flex-direction: column; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.demand-item { margin-bottom: 14rpx; padding: 19rpx 18rpx 16rpx; border: 1rpx solid #E6EAF2; border-radius: 21rpx; background: #FFF; box-shadow: 0 8rpx 22rpx rgba(70,87,123,.035); opacity: 0; }
+.demand-item { margin-bottom: 14rpx; padding: 19rpx 18rpx 16rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; background: #FFF; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 
 .item-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17rpx; }
 .item-origin { display: flex; align-items: center; min-width: 0; }
-.company-mark { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; margin-right: 12rpx; border-radius: 17rpx; color: #FFF; font-size: 23rpx; font-weight: 750; }
+.company-mark { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; margin-right: 12rpx; border-radius: 6rpx; color: #FFF; font-size: 23rpx; font-weight: 600; }
 .brand-0 { background: #FF776F; }.brand-1 { background: #6673DF; }.brand-2 { background: #38B981; }.brand-3 { background: #E9A33A; }
 .origin-copy { min-width: 0; }
-.item-company { display: block; overflow: hidden; color: #52607A; font-size: 22rpx; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.item-region { display: block; margin-top: 5rpx; color: #A0AABD; font-size: 17rpx; }
+.item-company { display: block; overflow: hidden; color: #3a3531; font-size: 22rpx; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.item-region { display: block; margin-top: 5rpx; color: #b3ab9c; font-size: 17rpx; }
 .match-badge { display: flex; flex-direction: column; align-items: flex-end; flex: 0 0 auto; color: #5E6CDA; }
-.match-badge text:first-child { font-size: 29rpx; font-weight: 750; line-height: 1; }
+.match-badge text:first-child { font-size: 29rpx; font-weight: 600; line-height: 1; }
 .match-badge text:last-child { margin-top: 5rpx; color: #A1ACBD; font-size: 14rpx; }
-.item-title { display: block; margin-bottom: 14rpx; color: #3D4963; font-size: 27rpx; font-weight: 700; line-height: 1.4; }
+.item-title { display: block; margin-bottom: 14rpx; color: #16191b; font-size: 27rpx; font-weight: 700; line-height: 1.4; }
 .item-tag-row { display: flex; align-items: center; margin-bottom: 16rpx; }
 .item-cat-tag, .item-quote-tag { padding: 5rpx 9rpx; border-radius: 7rpx; font-size: 17rpx; }
-.item-cat-tag { color: #6473D6; background: #EEF0FF; }
+.item-cat-tag { color: #6473D6; background: #f5f0e8; }
 .item-quote-tag { margin-left: 7rpx; color: #D49339; background: #FFF5DF; }
 .item-time { overflow: hidden; margin-left: auto; color: #A1ACBD; font-size: 16rpx; text-overflow: ellipsis; white-space: nowrap; }
 .item-bottom { display: flex; justify-content: space-between; align-items: center; }
 .item-stats { display: flex; gap: 18rpx; }
 .stat-box { display: flex; flex-direction: column; align-items: flex-start; }
-.stat-val { color: #52607A; font-size: 23rpx; font-weight: 700; }
-.stat-label { margin-top: 2rpx; color: #A0AABD; font-size: 16rpx; }
-.heat-indicator { padding: 6rpx 14rpx; border-radius: 12rpx; }
+.stat-val { color: #3a3531; font-size: 23rpx; font-weight: 700; }
+.stat-label { margin-top: 2rpx; color: #b3ab9c; font-size: 16rpx; }
+.heat-indicator { padding: 6rpx 14rpx; border-radius: 6rpx; }
 .heat-hot { background: rgba(239,68,68,0.1); }
 .heat-hot text { font-size: 20rpx; color: #EF4444; font-weight: bold; }
 .heat-medium { background: rgba(245,158,11,0.1); }
@@ -558,27 +561,27 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 .heat-normal text { font-size: 20rpx; color: #10B981; font-weight: bold; }
 
 .loading, .end { text-align: center; padding: 32rpx; font-size: 24rpx; color: rgba(0,0,0,0.5); }
-.list-error { display: flex; flex-direction: column; align-items: center; padding: 90rpx 24rpx; color: #8D99AC; }
-.error-icon { display: flex; align-items: center; justify-content: center; width: 68rpx; height: 68rpx; margin-bottom: 14rpx; border-radius: 22rpx; color: #6573DC; background: #EEF0FF; font-size: 36rpx; }
-.error-title { color: #52607A; font-size: 25rpx; font-weight: 650; }
-.error-action { margin-top: 8rpx; color: #6573DC; font-size: 20rpx; }
-.inline-error { margin: 8rpx 24rpx; padding: 12rpx 16rpx; border-radius: 12rpx; color: #B35E4F; background: #FFF1ED; font-size: 19rpx; text-align: center; }
+.list-error { display: flex; flex-direction: column; align-items: center; padding: 90rpx 24rpx; color: #999488; }
+.error-icon { display: flex; align-items: center; justify-content: center; width: 68rpx; height: 68rpx; margin-bottom: 14rpx; border-radius: 8rpx; color: #5a2530; background: #f5f0e8; font-size: 36rpx; }
+.error-title { color: #3a3531; font-size: 25rpx; font-weight: 650; }
+.error-action { margin-top: 8rpx; color: #5a2530; font-size: 20rpx; }
+.inline-error { margin: 8rpx 24rpx; padding: 12rpx 16rpx; border-radius: 6rpx; color: #B35E4F; background: #FFF1ED; font-size: 19rpx; text-align: center; }
 .empty { text-align: center; padding: 64rpx; }
 .empty-icon { font-size: 80rpx; display: block; margin-bottom: 16rpx; }
 .empty-text { font-size: 28rpx; color: rgba(0,0,0,0.6); display: block; margin-bottom: 16rpx; }
-.empty-hint { font-size: 24rpx; color: #6573DC; }
+.empty-hint { font-size: 24rpx; color: #5a2530; }
 
-.publish-fab { position: fixed; right: 28rpx; bottom: 148rpx; z-index: 120; display: flex; align-items: center; gap: 7rpx; padding: 13rpx 17rpx; border-radius: 15rpx; color: #FFF; background: #6573DC; box-shadow: 0 12rpx 26rpx rgba(101,115,220,.28); }
+.publish-fab { position: fixed; right: 28rpx; bottom: 148rpx; z-index: 120; display: flex; align-items: center; gap: 7rpx; padding: 13rpx 17rpx; border-radius: 6rpx; color: #FFF; background: #5a2530; box-shadow: none; }
 .publish-fab image { display: block; width: 25rpx; height: 25rpx; object-fit: contain; filter: brightness(0) invert(1); }
 .publish-fab text { font-size: 21rpx; font-weight: 650; }
 
 .picker-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1200; display: flex; align-items: flex-end; }
-.picker-panel { width: 100%; max-height: 80vh; overflow-y: auto; box-sizing: border-box; padding: 32rpx; padding-bottom: calc(32rpx + env(safe-area-inset-bottom)); background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; }
+.picker-panel { width: 100%; max-height: 80vh; overflow-y: auto; box-sizing: border-box; padding: 32rpx; padding-bottom: calc(32rpx + env(safe-area-inset-bottom)); background: #FFFFFF; border-radius: 8rpx 8rpx 0 0; }
 .picker-header { display: flex; justify-content: space-between; margin-bottom: 24rpx; font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
 .picker-close { color: rgba(0,0,0,0.4); padding: 4rpx; }
 .picker-grid { display: flex; flex-wrap: wrap; gap: 12rpx; }
 .picker-list { display: flex; flex-direction: column; }
-.picker-opt { padding: 14rpx 28rpx; border-radius: 20rpx; font-size: 26rpx; background: #F5F6FA; color: rgba(0,0,0,0.6); }
+.picker-opt { padding: 14rpx 28rpx; border-radius: 8rpx; font-size: 26rpx; background: #f6f3ec; color: rgba(0,0,0,0.6); }
 .picker-opt.active { background: rgba(255,107,53,0.1); color: #FF6B35; font-weight: bold; }
 
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }
@@ -606,7 +609,7 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 .intent-scroll { margin: 0 -28rpx 18rpx; padding: 0 28rpx; white-space: nowrap; }
 .intent-row { display: inline-flex; align-items: center; gap: 9rpx; }
 .intent-label { margin-right: 5rpx; color: #9a958d; font-family: monospace; font-size: 15rpx; letter-spacing: .08em; }
-.intent-chip { padding: 10rpx 15rpx; border: 1rpx solid rgba(30,27,22,.1); border-radius: 4rpx; color: #6f6b63; background: #fcfbf8; font-size: 19rpx; }
+.intent-chip { flex: 0 0 auto; white-space: nowrap; padding: 10rpx 15rpx; border: 1rpx solid rgba(30,27,22,.1); border-radius: 4rpx; color: #6f6b63; background: #fcfbf8; font-size: 19rpx; }
 .intent-chip.active { border-color: #5c2828; color: #fcfbf8; background: #5c2828; }
 .filter-bar { gap: 0; border-bottom: 1rpx solid rgba(30,27,22,.1); }
 .filter-item { justify-content: flex-start; padding: 12rpx 10rpx 14rpx; border: 0; border-radius: 0; color: #777169; background: transparent; }
@@ -633,7 +636,7 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 .stat-label { color: #99938A; }
 .heat-indicator, .heat-hot, .heat-medium, .heat-normal { border-radius: 4rpx; background: #F0EEE8; }
 .heat-hot text, .heat-medium text, .heat-normal text { color: #69574A; font-size: 18rpx; font-weight: 500; }
-.publish-fab { right: 30rpx; border-radius: 7rpx; background: #302D29; box-shadow: 0 9rpx 24rpx rgba(40,35,30,.18); }
+.publish-fab { right: 30rpx; border-radius: 7rpx; background: #302D29; box-shadow: none; }
 .picker-mask { background: rgba(25,24,22,.36); }
 .picker-panel { border-radius: 14rpx 14rpx 0 0; background: #F7F6F2; }
 .picker-header { color: #25231F; font-weight: 600; }
@@ -650,14 +653,13 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
   border-top: 1rpx solid rgba(30,27,22,.10);
 }
 .demand-item {
-  margin: 0;
-  padding: 28rpx 4rpx 26rpx;
-  border: 0;
-  border-bottom: 1rpx solid rgba(30,27,22,.09);
-  border-radius: 0;
-  background: transparent;
+  margin: 0 0 16rpx;
+  padding: 28rpx;
+  border: 1rpx solid rgba(30,27,22,.09);
+  border-radius: 8rpx;
+  background: #fcfaf5;
 }
-.demand-item:active { padding-right: 12rpx; border-color: rgba(92,40,40,.30); background: #f0eee8; box-shadow: none; }
+.demand-item:active { border-color: rgba(92,40,40,.30); background: #f0eee8; box-shadow: none; }
 .item-top { margin-bottom: 18rpx; }
 .company-mark,
 .brand-0,
@@ -674,7 +676,7 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 .item-tag-row { margin-bottom: 17rpx; }
 .item-bottom { padding-top: 2rpx; }
 .heat-indicator { padding: 5rpx 9rpx; border: 1rpx solid rgba(30,27,22,.08); }
-.publish-fab { right: 32rpx; bottom: 150rpx; min-width: 126rpx; min-height: 68rpx; justify-content: center; padding: 0 19rpx; border: 1rpx solid #302d29; border-radius: 5rpx; color: #fff; box-shadow: 0 10rpx 22rpx rgba(40,35,30,.14); }
+.publish-fab { right: 32rpx; bottom: 150rpx; min-width: 126rpx; min-height: 68rpx; justify-content: center; padding: 0 19rpx; border: 1rpx solid #302d29; border-radius: 5rpx; color: #fff; box-shadow: none; }
 
 /* 需求卡片在窄屏上优先保护内容列，筛选和统计不会把外层横向撑开。 */
 .header > view:first-child,
@@ -713,4 +715,26 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 .item-stats { flex: 1; overflow: hidden; }
 .stat-box { min-width: 0; }
 .stat-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 交互控件保持完整的触控面积，宽屏不再使用缩成半号的手机字级。 */
+.demand-page .search-btn { display: flex; align-items: center; justify-content: center; min-width: 76rpx; min-height: 76rpx; padding: 0 18rpx; }
+.demand-page .search-box, .demand-page .search-btn { border-radius: 6rpx; }
+.demand-page .demand-item { border-radius: 8rpx; }
+.demand-page .filter-bar { gap: 8rpx; padding-bottom: 12rpx; border-bottom: 0; }
+.demand-page .filter-item { justify-content: space-between; min-height: 64rpx; border: 1rpx solid rgba(30,27,22,.12); border-radius: 6rpx; background: #fcfaf5; font-size: 24rpx; }
+.demand-page .filter-item.active .filter-arrow { color: inherit; }
+@media (min-width: 561px) {
+  .demand-page { padding: 18px 28px 0; }
+  .header-title { font-size: 28px; }
+  .search-input, .item-company, .search-btn { font-size: 14px; }
+  .filter-item, .hot-tag, .intent-chip { font-size: 12px; }
+  .item-title { font-size: 20px; }
+  .item-region, .item-time, .stat-label, .item-cat-tag, .item-quote-tag { font-size: 12px; }
+  .stat-val { font-size: 15px; }
+  .intro-title { font-size: 17px; }
+  .intro-desc { font-size: 12px; }
+  .demand-page .demand-item { padding: 20px; }
+  .demand-page .search-btn, .demand-page .search-box { min-height: 42px; }
+  .demand-page .filter-item { min-height: 36px; }
+}
 </style>

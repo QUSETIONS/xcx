@@ -2,25 +2,27 @@
   <scroll-view class="page-scroll" scroll-y :scroll-into-view="scrollIntoView">
     <view v-if="loading" class="page-state"><view class="state-spinner" /><text>正在读取资料…</text></view>
     <view v-else class="page">
+      <view id="wizard-top" />
       <view class="hero">
-        <text class="eyebrow">MEDIA MATCH / USER INTAKE</text>
-        <text class="title">把身份与合作边界<br />说清楚</text>
-        <text class="desc">这是媒合智联 App 内置的甲乙方资料入口。先选资金方或项目企业，再填写对应档案；草稿可随时保存并继续编辑，资料不会因提交而自动公开。</text>
-        <view class="hero-note"><text class="hero-note-label">提交门槛</text><text class="hero-note-copy">带 * 的 3 项身份信息 + 基础背调授权即可提交</text></view>
+        <text class="eyebrow">媒合智联 · 合作资料</text>
+        <text class="title">先认识你，<br />再谈合作</text>
+        <text class="desc">只用几步说明身份和方向。金额、材料和联系方式由你决定是否补充，资料不会自动公开。</text>
+        <view v-if="wizardStep !== 'summary'" class="wizard-progress"><text>{{ wizardProgress }}</text><view class="wizard-progress-track"><view :style="{ width: wizardProgressWidth }" /></view><text class="wizard-later" @tap="enterPlatform">稍后填写，进入平台</text></view>
+        <view v-if="isSkippableStep" class="wizard-top-skip" @tap="skipWizardStep">跳过这页</view>
       </view>
 
-      <view v-if="profile?.status" class="status-banner" :class="`status-${profile.status}`">
+      <view v-if="profile?.status && wizardStep === 'summary'" class="status-banner" :class="`status-${profile.status}`">
         <view class="status-main"><view><text class="status-kicker">资料状态</text><text class="status-title">{{ statusLabel(profile.status) }}</text></view><text class="status-next">下一步</text></view>
         <text class="status-copy">{{ statusCopy(profile.status) }}</text>
         <text v-if="profile.review_note" class="status-note">审核说明：{{ profile.review_note }}</text>
         <view class="status-actions">
-          <view class="status-action status-action-primary" @tap="enterPlatform">{{ platformEntryLabel }} <text>→</text></view>
-          <view class="status-action status-action-secondary" @tap="continueEditing">继续补充资料 <text>↓</text></view>
+          <view class="status-action status-action-primary" @tap="enterPlatform">{{ platformEntryLabel }} <text class="mm-chevron"></text></view>
+          <view class="status-action status-action-secondary" @tap="continueEditing">继续补充资料 <text class="mm-chevron"></text></view>
         </view>
       </view>
 
-      <view class="section-block">
-          <view class="section-heading"><text class="section-index">01</text><view><text class="section-title">先选择你的融资身份</text><text class="section-desc">甲方是资金方；乙方是有融资或合作需求的项目企业</text></view></view>
+      <view v-if="wizardStep === 'role'" class="section-block wizard-screen">
+          <view class="section-heading"><text class="section-index">01</text><view><text class="section-title">你希望以哪种身份交流？</text><text class="section-desc">只决定你的入口，不代表你必须披露融资信息。</text></view></view>
         <view class="role-grid">
           <view v-for="item in roleOptions" :key="item.value" class="role-card" :class="{ active: form.role === item.value }" @tap="selectRole(item.value)">
             <view class="role-mark"><image class="role-icon" :src="item.value === 'project' ? '/static/icons/handshake.svg' : '/static/icons/package.svg'" mode="aspectFit" /></view>
@@ -32,90 +34,116 @@
       </view>
 
       <template v-if="form.role">
-        <view class="section-block">
-          <view class="section-heading"><text class="section-index">02</text><view><text class="section-title">联系人信息</text><text class="section-desc">用于联系和去重；带 * 的项目可以先提交，资料不会自动公开</text></view></view>
+        <view v-if="wizardStep === 'contact'" class="section-block wizard-screen">
+          <view class="section-heading"><text class="section-index">02</text><view><text class="section-title">怎么称呼你和你的机构？</text><text class="section-desc">这三项用于对接与基本核对，不会自动对外展示。</text></view></view>
           <view class="form-card">
             <view class="field"><text class="field-label">对接企业 / 机构 <text class="required">*</text></text><input v-model="form.company_name" class="field-input" maxlength="120" placeholder="请输入企业或机构名称" /></view>
             <view class="field-row">
               <view class="field field-half"><text class="field-label">联系人姓名 <text class="required">*</text></text><input v-model="form.contact_name" class="field-input" maxlength="60" placeholder="怎么称呼" /></view>
               <view class="field field-half"><text class="field-label">职位 / 身份 <text class="required">*</text></text><input v-model="form.contact_title" class="field-input" maxlength="80" placeholder="例如：创始人、投资总监" /></view>
             </view>
-            <view class="field-row">
-              <view class="field field-half"><view class="field-label-row"><text class="field-label">联系电话</text><text class="field-hint">可选</text></view><input v-model="form.contact_phone" class="field-input" type="number" maxlength="20" placeholder="手机号或座机" /></view>
-              <view class="field field-half"><view class="field-label-row"><text class="field-label">联系微信</text><text class="field-hint">可选</text></view><input v-model="form.contact_wechat" class="field-input" maxlength="80" placeholder="微信号" /></view>
-            </view>
+          </view>
+        </view>
+
+        <view v-if="wizardStep === 'matching'" class="section-block wizard-screen">
+          <view class="section-heading"><text class="section-index">03</text><view><text class="section-title">你更关注什么合作？</text><text class="section-desc">这一页可跳过；填写后可帮助平台按行业和城市匹配。</text></view></view>
+          <view class="form-card">
             <view class="field"><view class="field-label-row"><text class="field-label">所在城市</text><text class="field-hint">可选</text></view><input v-model="form.city" class="field-input" maxlength="40" placeholder="例如：上海" /></view>
-            <view class="field"><view class="field-label-row"><text class="field-label">注册地 / 经营地</text><text class="field-hint">可选，用于基础核验</text></view><input v-model="form.registered_location" class="field-input" maxlength="160" placeholder="例如：上海市静安区" /></view>
-            <view class="field"><view class="field-label-row"><text class="field-label">统一社会信用代码 / 核验信息</text><text class="field-hint">可选，仅后台可见</text></view><input v-model="form.credential_no" class="field-input" maxlength="80" placeholder="企业填信用代码；个人项目可填核验说明" /></view>
             <view class="field"><view class="field-label-row"><text class="field-label">所属行业</text><text class="field-hint">可选，之后可修改</text></view><view class="chip-wrap"><view v-for="item in industryOptions" :key="item.value" class="choice-chip" :class="{ active: form.primary_industry === item.value }" @tap="form.primary_industry = item.value">{{ item.label }}</view></view></view>
-            <view class="field"><view class="field-label-row"><text class="field-label">业务范围</text><text class="field-hint">可选</text></view><input v-model="form.business_scope" class="field-input" maxlength="500" placeholder="用一句话说明你做什么" /></view>
-            <view class="field"><view class="field-label-row"><text class="field-label">业务 / 项目介绍</text><text class="field-hint">可选，填得越多越好匹配</text></view><textarea v-model="form.business_intro" class="field-textarea" maxlength="3000" placeholder="想展示什么、需要什么资源，有想法再写，之后也能补充。" /></view>
+            <view class="field"><view class="field-label-row"><text class="field-label">一句话说明合作方向</text><text class="field-hint">可选</text></view><input v-model="form.business_scope" class="field-input" maxlength="500" placeholder="例如：希望寻找产业渠道或合作项目" /></view>
             <view class="field"><view class="field-label-row"><text class="field-label">期待交流的城市</text><text class="field-hint">可选，可填写多个</text></view><view class="inline-add-row"><input v-model="targetCityDraft" class="field-input inline-input" maxlength="40" placeholder="输入城市后加入" @confirm="addTargetCity" /><view class="inline-add" @tap="addTargetCity">加入</view></view><view v-if="form.target_cities.length" class="tag-wrap"><view v-for="city in form.target_cities" :key="city" class="soft-tag" @tap="removeTargetCity(city)">{{ city }} ×</view></view></view>
+            <view class="matching-preview"><text class="matching-preview-title">合作线索预览</text><text class="matching-preview-copy">{{ matchingPreview }}</text><text class="matching-preview-note">这些线索可供后续匹配参考；是否使用及展示由下一页授权决定。</text></view>
           </view>
         </view>
 
-        <view class="section-block supplement-entry">
-          <view class="supplement-toggle" @tap="toggleSupplement"><view><text class="section-title">补充匹配信息</text><text class="section-desc">可选，不影响提交；填得越多，平台越容易找到合适的合作方</text></view><text class="supplement-action">{{ supplementExpanded ? '收起' : '展开填写' }} <text>{{ supplementExpanded ? '↑' : '↓' }}</text></text></view>
-        </view>
-
-        <template v-if="supplementExpanded">
-          <view v-if="form.role === 'project'" class="section-block">
-            <view class="section-heading"><text class="section-index">03</text><view><text class="section-title">企业 / 项目资料</text><text class="section-desc">固定区间用于基础门槛和分池；不想填写时可以留空</text></view></view>
+        <template v-if="isDetailStep">
+          <view v-if="form.role === 'project' && wizardStep !== 'details-circle'" class="section-block wizard-screen">
+            <view class="section-heading"><text class="section-index">{{ wizardStep === 'details-private' ? '06' : '05' }}</text><view><text class="section-title">{{ wizardStep === 'details-private' ? '融资与财务资料' : '企业与项目画像' }}</text><text class="section-desc">{{ wizardStep === 'details-private' ? '只有主动选择披露才会展开；所有字段都可留空。' : '企业性质与上市状态是两项不同标签，可分别选择。' }}</text></view></view>
             <view class="form-card">
-              <view class="field"><view class="field-label-row"><text class="field-label">本轮融资金额</text><text class="field-hint">可选，可后补</text></view><view class="choice-list"><view v-for="item in financingOptions" :key="item.value" class="choice-row" :class="{ active: form.financing_amount_range === item.value }" @tap="form.financing_amount_range = item.value"><text>{{ item.label }}</text><text class="choice-mark">{{ form.financing_amount_range === item.value ? '✓' : '' }}</text></view></view></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">年流水范围</text><text class="field-hint">可选，可暂不披露</text></view><view class="choice-list"><view v-for="item in revenueOptions" :key="item.value" class="choice-row" :class="{ active: form.annual_revenue_range === item.value }" @tap="form.annual_revenue_range = item.value"><text>{{ item.label }}</text><text class="choice-mark">{{ form.annual_revenue_range === item.value ? '✓' : '' }}</text></view></view></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">项目 / 企业阶段</text><text class="field-hint">可选</text></view><view class="chip-wrap"><view v-for="item in stageOptions" :key="item.value" class="choice-chip" :class="{ active: form.project_stage === item.value }" @tap="form.project_stage = item.value">{{ item.label }}</view></view></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">融资用途</text><text class="field-hint">可选</text></view><textarea v-model="form.financing_purpose" class="field-textarea" maxlength="1000" placeholder="例如：研发投入、市场拓展、产能建设或并购整合" /></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">可接受成本 / 股权条件</text><text class="field-hint">可选</text></view><input v-model="form.acceptable_terms" class="field-input" maxlength="500" placeholder="例如：可接受的利率、期限或股权稀释范围" /></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">期望到款时间</text><text class="field-hint">可选</text></view><input v-model="form.expected_funding_time" class="field-input" maxlength="120" placeholder="例如：3 个月内 / 2026 年第四季度" /></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">财务材料</text><text class="field-hint">可填材料名称或受控链接</text></view><textarea v-model="form.financial_materials" class="field-textarea compact-textarea" maxlength="1000" placeholder="请勿填写密码；材料默认仅后台审核可见" /></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">商业计划书</text><text class="field-hint">可填材料名称或受控链接</text></view><textarea v-model="form.business_plan_materials" class="field-textarea compact-textarea" maxlength="1000" placeholder="填写已准备的版本或受控访问地址" /></view>
-              <view class="field target-field"><view class="field-label-row"><text class="field-label">想交流的企业</text><text class="field-hint">可填写多家，并分别备注</text></view><view v-for="(target, index) in form.target_companies" :key="target.id || index" class="target-card"><view class="target-top"><text class="target-index">企业 {{ index + 1 }}</text><text class="remove-link" @tap="removeTarget(index)">移除</text></view><input v-model="target.company_name" class="field-input" maxlength="120" placeholder="企业名称" /><view class="field-row target-row"><input v-model="target.industry" class="field-input field-half" maxlength="40" placeholder="行业" /><input v-model="target.intent" class="field-input field-half" maxlength="120" placeholder="想交流什么" /></view><textarea v-model="target.note" class="target-note" maxlength="300" placeholder="给这家企业的备注（可选）" /></view><view v-if="form.target_companies.length < 20" class="add-target" @tap="addTarget">＋ 添加一家企业</view></view>
+              <template v-if="wizardStep === 'details-business'">
+                <view class="field"><view class="field-label-row"><text class="field-label">企业性质</text><text class="field-hint">可选</text></view><view class="chip-wrap"><view v-for="item in enterpriseNatureOptions" :key="item.value" class="choice-chip" :class="{ active: form.enterprise_nature === item.value }" @tap="form.enterprise_nature = item.value">{{ item.label }}</view></view></view>
+                <view class="field"><view class="field-label-row"><text class="field-label">上市状态</text><text class="field-hint">可选</text></view><view class="chip-wrap"><view v-for="item in listingStatusOptions" :key="item.value" class="choice-chip" :class="{ active: form.listing_status === item.value }" @tap="form.listing_status = item.value">{{ item.label }}</view></view></view>
+                <view class="field"><view class="field-label-row"><text class="field-label">企业 / 项目阶段</text><text class="field-hint">可选</text></view><view class="chip-wrap"><view v-for="item in stageOptions" :key="item.value" class="choice-chip" :class="{ active: form.project_stage === item.value }" @tap="form.project_stage = item.value">{{ item.label }}</view></view></view>
+                <view class="field"><view class="field-label-row"><text class="field-label">业务 / 项目介绍</text><text class="field-hint">可选</text></view><textarea v-model="form.business_intro" class="field-textarea" maxlength="3000" placeholder="介绍业务、合作目标和需要的资源；以后也能修改。" /></view>
+                <view class="field target-field"><view class="field-label-row"><text class="field-label">想交流的企业</text><text class="field-hint">可填写多家并逐条备注</text></view><view v-for="(target, index) in form.target_companies" :key="target.id || index" class="target-card"><view class="target-top"><text class="target-index">企业 {{ index + 1 }}</text><text class="remove-link" @tap="removeTarget(index)">移除</text></view><input v-model="target.company_name" class="field-input" maxlength="120" placeholder="企业名称" /><view class="field-row target-row"><input v-model="target.industry" class="field-input field-half" maxlength="40" placeholder="行业" /><input v-model="target.intent" class="field-input field-half" maxlength="120" placeholder="想交流什么" /></view><textarea v-model="target.note" class="target-note" maxlength="300" placeholder="给这家企业的备注（可选）" /></view><view v-if="form.target_companies.length < 20" class="add-target" @tap="addTarget">＋ 添加一家企业</view></view>
+              </template>
+              <template v-else>
+                <view class="private-choice" @tap="financialExpanded = !financialExpanded"><text>{{ financialExpanded ? '收起融资资料' : '我愿意补充融资 / 财务资料' }}</text><text>{{ financialExpanded ? '−' : '＋' }}</text></view>
+                <text v-if="!financialExpanded" class="private-note">暂不融资或不愿披露，可以直接跳过。已填写内容会保留。</text>
+                <template v-if="financialExpanded">
+                  <view class="field"><view class="field-label-row"><text class="field-label">本轮融资金额</text><text class="field-hint">可选，仅后台使用</text></view><view class="chip-wrap"><view v-for="item in financingOptions" :key="item.value" class="choice-chip" :class="{ active: form.financing_amount_range === item.value }" @tap="form.financing_amount_range = item.value">{{ item.label }}</view></view></view>
+                  <view class="field"><view class="field-label-row"><text class="field-label">年流水范围</text><text class="field-hint">可暂不披露</text></view><view class="chip-wrap"><view v-for="item in revenueOptions" :key="item.value" class="choice-chip" :class="{ active: form.annual_revenue_range === item.value }" @tap="form.annual_revenue_range = item.value">{{ item.label }}</view></view></view>
+                  <view class="field"><text class="field-label">融资用途</text><textarea v-model="form.financing_purpose" class="field-textarea" maxlength="1000" placeholder="例如：研发、市场拓展或产能建设" /></view>
+                  <view class="field"><text class="field-label">可接受条件</text><input v-model="form.acceptable_terms" class="field-input" maxlength="500" placeholder="利率、期限或股权条件（选填）" /></view>
+                  <view class="field"><text class="field-label">期望到款时间</text><input v-model="form.expected_funding_time" class="field-input" maxlength="120" placeholder="例如：3 个月内（选填）" /></view>
+                  <view class="field"><text class="field-label">财务材料</text><textarea v-model="form.financial_materials" class="field-textarea compact-textarea" maxlength="1000" placeholder="受控链接或材料名称；请勿填写密码" /></view>
+                  <view class="field"><text class="field-label">商业计划书</text><textarea v-model="form.business_plan_materials" class="field-textarea compact-textarea" maxlength="1000" placeholder="以后准备好再填写，非入驻门槛" /></view>
+                </template>
+              </template>
             </view>
           </view>
 
-          <view v-else class="section-block">
-            <view class="section-heading"><text class="section-index">03</text><view><text class="section-title">资金方资料</text><text class="section-desc">体量均为可选项；只在你愿意时提供，用于更精准匹配</text></view></view>
+          <view v-if="form.role === 'capital' && wizardStep !== 'details-circle'" class="section-block wizard-screen">
+            <view class="section-heading"><text class="section-index">{{ wizardStep === 'details-private' ? '06' : '05' }}</text><view><text class="section-title">{{ wizardStep === 'details-private' ? '资金计划与材料' : '投资与合作方向' }}</text><text class="section-desc">{{ wizardStep === 'details-private' ? '金额不作为入驻门槛，只有主动展开才填写。' : '先说方向，不必先报机构管理规模。' }}</text></view></view>
             <view class="form-card">
+              <template v-if="wizardStep === 'details-business'">
               <view class="field"><view class="field-label-row"><text class="field-label">机构类型</text><text class="field-hint">可选</text></view><view class="chip-wrap"><view v-for="item in institutionTypeOptions" :key="item.value" class="choice-chip" :class="{ active: form.institution_type === item.value }" @tap="form.institution_type = item.value">{{ item.label }}</view></view></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">机构资金规模</text><text class="field-hint">可选，不公开</text></view><view class="choice-list"><view v-for="item in capitalOptions" :key="item.value" class="choice-row" :class="{ active: form.capital_size_range === item.value }" @tap="form.capital_size_range = item.value"><text>{{ item.label }}</text><text class="choice-mark">{{ form.capital_size_range === item.value ? '✓' : '' }}</text></view></view></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">单笔投资区间</text><text class="field-hint">可选</text></view><view class="chip-wrap"><view v-for="item in ticketOptions" :key="item.value" class="choice-chip" :class="{ active: form.investment_ticket_range === item.value }" @tap="form.investment_ticket_range = item.value">{{ item.label }}</view></view></view>
               <view class="field"><view class="field-label-row"><text class="field-label">偏好投资阶段</text><text class="field-hint">可多选</text></view><view class="chip-wrap"><view v-for="item in investmentStageOptions" :key="item.value" class="choice-chip" :class="{ active: form.investment_stages.includes(item.value) }" @tap="toggleArray('investment_stages', item.value)">{{ item.label }}</view></view></view>
               <view class="field"><view class="field-label-row"><text class="field-label">投资方向</text><text class="field-hint">可多选，可后补</text></view><view class="chip-wrap"><view v-for="item in directionOptions" :key="item.value" class="choice-chip" :class="{ active: form.investment_directions.includes(item.value) }" @tap="toggleArray('investment_directions', item.value)">{{ item.label }}</view></view></view>
+              <view class="field"><text class="field-label">希望寻找的项目 / 标的</text><textarea v-model="form.cooperation_intent" class="field-textarea" maxlength="500" placeholder="例如：关注产业孵化、科技项目或并购整合" /></view>
+              <view class="field"><text class="field-label">机构介绍</text><textarea v-model="form.business_intro" class="field-textarea" maxlength="3000" placeholder="可写投资理念、合作资源和擅长领域" /></view>
+              </template>
+              <template v-else>
+              <view class="private-choice" @tap="financialExpanded = !financialExpanded"><text>{{ financialExpanded ? '收起资金资料' : '我愿意补充资金计划 / 机构规模' }}</text><text>{{ financialExpanded ? '−' : '＋' }}</text></view>
+              <text v-if="!financialExpanded" class="private-note">不填写不影响使用平台。金额仅用于你授权的匹配范围。</text>
+              <template v-if="financialExpanded">
+              <view class="field"><text class="field-label">机构资金规模</text><view class="chip-wrap"><view v-for="item in capitalOptions" :key="item.value" class="choice-chip" :class="{ active: form.capital_size_range === item.value }" @tap="form.capital_size_range = item.value">{{ item.label }}</view></view></view>
+              <view class="field"><text class="field-label">单笔投资区间</text><view class="chip-wrap"><view v-for="item in ticketOptions" :key="item.value" class="choice-chip" :class="{ active: form.investment_ticket_range === item.value }" @tap="form.investment_ticket_range = item.value">{{ item.label }}</view></view></view>
               <view class="field"><view class="field-label-row"><text class="field-label">计划投入统计口径</text><text class="field-hint">可选</text></view><view class="chip-wrap"><view v-for="item in planPeriodOptions" :key="item.value" class="choice-chip" :class="{ active: form.investment_plan_period === item.value }" @tap="form.investment_plan_period = item.value">{{ item.label }}</view></view></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">计划投入资金范围</text><text class="field-hint">可选，可暂不披露</text></view><view class="choice-list"><view v-for="item in planRangeOptions" :key="item.value" class="choice-row" :class="{ active: form.investment_plan_range === item.value }" @tap="selectPlanRange(item.value)"><text>{{ item.label }}</text><text class="choice-mark">{{ form.investment_plan_range === item.value ? '✓' : '' }}</text></view></view></view>
+              <view class="field"><text class="field-label">计划投入资金范围</text><view class="chip-wrap"><view v-for="item in planRangeOptions" :key="item.value" class="choice-chip" :class="{ active: form.investment_plan_range === item.value }" @tap="selectPlanRange(item.value)">{{ item.label }}</view></view></view>
               <view class="field"><view class="field-label-row"><text class="field-label">成本 / 利率偏好</text><text class="field-hint">可选</text></view><input v-model="form.cost_preference" class="field-input" maxlength="500" placeholder="例如：股权投资、可转债或目标收益要求" /></view>
               <view class="field"><view class="field-label-row"><text class="field-label">牌照与资质材料</text><text class="field-hint">可填材料名称或受控链接</text></view><textarea v-model="form.qualification_materials" class="field-textarea compact-textarea" maxlength="1000" placeholder="例如：基金备案、牌照或机构资质说明" /></view>
               <view class="field"><view class="field-label-row"><text class="field-label">机构介绍与历史案例</text><text class="field-hint">可选</text></view><textarea v-model="form.case_materials" class="field-textarea compact-textarea" maxlength="1000" placeholder="填写代表案例、已投项目或受控材料地址" /></view>
-              <view class="field"><view class="field-label-row"><text class="field-label">希望寻找的项目 / 标的备注</text><text class="field-hint">可选</text></view><textarea v-model="form.cooperation_intent" class="field-textarea" maxlength="500" placeholder="例如：关注产业孵化、早中期科技项目或并购整合机会。" /></view>
+              </template>
+              </template>
             </view>
           </view>
 
-          <view class="section-block">
-            <view class="section-heading"><text class="section-index">04</text><view><text class="section-title">圈层与合作偏好</text><text class="section-desc">选中后补充城市或资源规模，减少后续反复沟通</text></view></view>
+          <view v-if="wizardStep === 'details-circle'" class="section-block wizard-screen">
+            <view class="section-heading"><text class="section-index">07</text><view><text class="section-title">圈层与核验补充</text><text class="section-desc">仅在你需要时补充，手机号与核验资料不会公开。</text></view></view>
             <view class="form-card">
               <view class="field"><text class="field-label">希望进入或交流的圈层</text><view class="chip-wrap"><view v-for="item in circleOptions" :key="item.value" class="choice-chip" :class="{ active: form.circle_ids.includes(item.value) }" @tap="toggleCircle(item.value)">{{ item.label }}</view></view></view>
               <template v-for="item in circleOptions" :key="`detail-${item.value}`"><view v-if="form.circle_ids.includes(item.value)" class="circle-detail"><view class="circle-detail-title"><text>{{ item.label }}</text><text class="field-hint">补充一项即可</text></view><view class="field-row"><input v-model="form.circle_details[item.value].city" class="field-input field-half" maxlength="40" placeholder="相关城市" /><input v-model="form.circle_details[item.value].count" class="field-input field-half" maxlength="40" placeholder="资源 / 成员数量" /></view><input v-model="form.circle_details[item.value].note" class="field-input" maxlength="300" placeholder="合作备注（可选）" /></view></template>
+              <view class="field"><text class="field-label">联系电话</text><input v-model="form.contact_phone" class="field-input" type="number" maxlength="20" placeholder="选填；仅后台可见" /></view>
+              <view class="field"><text class="field-label">联系微信</text><input v-model="form.contact_wechat" class="field-input" maxlength="80" placeholder="选填；仅后台可见" /></view>
+              <view class="field"><text class="field-label">注册地 / 经营地</text><input v-model="form.registered_location" class="field-input" maxlength="160" placeholder="选填；用于基础核验" /></view>
+              <view class="field"><text class="field-label">统一社会信用代码 / 核验说明</text><input v-model="form.credential_no" class="field-input" maxlength="80" placeholder="选填；仅后台可见" /></view>
             </view>
           </view>
         </template>
 
-        <view class="section-block">
-          <view class="section-heading"><text class="section-index">05</text><view><text class="section-title">授权与基础门槛</text><text class="section-desc">基础背调是提交必选；展示和匹配意愿由你分别决定</text></view></view>
+        <view v-if="wizardStep === 'consent'" class="section-block wizard-screen">
+          <view class="section-heading"><text class="section-index">04</text><view><text class="section-title">由你决定如何使用资料</text><text class="section-desc">核验、智能匹配和对外展示分开授权；默认不公开。</text></view></view>
           <view class="form-card">
-            <view class="consent-row" @tap="form.background_consent = !form.background_consent"><view class="check-box" :class="{ checked: form.background_consent }">{{ form.background_consent ? '✓' : '' }}</view><view class="consent-copy"><text class="consent-title">我同意平台对本资料做基础背调 <text class="required">*</text></text><text class="consent-desc">仅核对基本身份、企业公开信息及提交内容的一致性，不等同于投资、融资或合作承诺。</text></view></view>
-            <view class="consent-row" @tap="form.matching_opt_in = !form.matching_opt_in"><view class="check-box" :class="{ checked: form.matching_opt_in }">{{ form.matching_opt_in ? '✓' : '' }}</view><view class="consent-copy"><text class="consent-title">希望平台按已填写资料帮我匹配项目 / 合作方</text><text class="consent-desc">勾选后，运营会根据你提供的方向和城市联系你；不勾选也可以先提交并进入平台。</text></view></view>
-            <view class="consent-row" @tap="toggleDisplayConsent"><view class="check-box" :class="{ checked: form.display_consent }">{{ form.display_consent ? '✓' : '' }}</view><view class="consent-copy"><text class="consent-title">我授权平台按下方范围展示我的资料摘要</text><text class="consent-desc">不勾选时，仅用于平台内部运营筛选，不对外展示。</text></view></view>
-            <view v-if="form.display_consent" class="scope-list"><view v-for="item in scopeOptions" :key="item.value" class="scope-row" :class="{ active: form.display_scope === item.value }" @tap="form.display_scope = item.value"><text class="scope-radio">{{ form.display_scope === item.value ? '●' : '○' }}</text><view><text class="scope-title">{{ item.label }}</text><text class="scope-desc">{{ item.desc }}</text></view></view></view>
+            <view class="consent-row" @tap="form.background_consent = !form.background_consent"><view class="check-box" :class="{ checked: form.background_consent }"><text v-if="form.background_consent" class="mm-check"></text></view><view class="consent-copy"><text class="consent-title">我同意平台对本资料做基础背调 <text class="required">*</text></text><text class="consent-desc">仅核对基本身份、企业公开信息及提交内容的一致性，不等同于投资、融资或合作承诺。</text></view></view>
+            <view class="consent-row" @tap="form.matching_opt_in = !form.matching_opt_in"><view class="check-box" :class="{ checked: form.matching_opt_in }"><text v-if="form.matching_opt_in" class="mm-check"></text></view><view class="consent-copy"><text class="consent-title">希望平台按已填写资料帮我匹配项目 / 合作方</text><text class="consent-desc">勾选后，运营会根据你提供的方向和城市联系你；不勾选也可以先提交并进入平台。</text></view></view>
+            <view class="consent-row" @tap="toggleDisplayConsent"><view class="check-box" :class="{ checked: form.display_consent }"><text v-if="form.display_consent" class="mm-check"></text></view><view class="consent-copy"><text class="consent-title">我授权平台按下方范围展示我的资料摘要</text><text class="consent-desc">不勾选时，仅用于平台内部运营筛选，不对外展示。</text></view></view>
+            <view v-if="form.display_consent" class="scope-list"><view v-for="item in scopeOptions" :key="item.value" class="scope-row" :class="{ active: form.display_scope === item.value }" @tap="form.display_scope = item.value"><text class="scope-radio mm-ring" :class="{ 'is-on': form.display_scope === item.value }"></text><view><text class="scope-title">{{ item.label }}</text><text class="scope-desc">{{ item.desc }}</text></view></view></view>
           </view>
         </view>
 
-        <text v-if="validationMessage" class="validation-message">{{ validationMessage }}</text>
-        <text v-if="autoSaveState" class="autosave-state" :class="`autosave-${autoSaveState}`">{{ autoSaveCopy }}</text>
-        <view id="intake-actions" class="intake-action-bar"><view class="save-button" :class="{ disabled: saving || autoSaving }" @tap="saveDraft">{{ saving || autoSaving ? '保存中…' : '保存草稿' }}</view><view class="submit-button" :class="{ disabled: saving || autoSaving }" @tap="submit">{{ saving ? '提交中…' : (profile?.status === 'approved' ? '重新提交审核' : '提交资料') }}<text> →</text></view></view>
-        <text class="bottom-hint">提交后可在这里继续补充资料和查看审核状态；审核说明会保留在本页。</text>
+        <text v-if="validationMessage && wizardStep !== 'summary'" class="validation-message">{{ validationMessage }}</text>
+        <text v-if="autoSaveState && wizardStep !== 'summary'" class="autosave-state" :class="`autosave-${autoSaveState}`">{{ autoSaveCopy }}</text>
+        <view v-if="wizardStep !== 'summary'" id="intake-actions" class="wizard-actions">
+          <view class="wizard-back" @tap="previousWizardStep">{{ wizardStep === 'role' ? '返回平台' : '上一步' }}</view>
+          <view v-if="wizardStep !== 'consent' && wizardStep !== 'details-circle'" class="wizard-next" @tap="nextWizardStep">下一页</view>
+          <view v-if="wizardStep === 'consent'" class="wizard-next" :class="{ disabled: saving || autoSaving }" @tap="submit">{{ saving ? '提交中…' : '提交资料' }}</view>
+          <view v-if="wizardStep === 'details-circle'" class="wizard-next" :class="{ disabled: saving || autoSaving }" @tap="finishDetails">确认授权</view>
+        </view>
+        <view v-if="isDetailStep" class="wizard-secondary" @tap="saveDraft">{{ saving || autoSaving ? '保存中…' : '保存当前资料，稍后继续' }}</view>
+        <text v-if="wizardStep === 'consent'" class="bottom-hint">提交只需三项身份信息和基础核验授权；更多资料可在「我的」中补充。</text>
 
-        <view v-if="invite" class="invite-card">
+        <view v-if="invite && wizardStep === 'summary'" class="invite-card">
           <view class="invite-head"><view><text class="invite-kicker">LINKER / INVITE</text><text class="invite-title">邀请朋友一起进入内测</text></view><text class="invite-code">{{ invite.code }}</text></view>
           <text class="invite-desc">把这个入口发给项目方、企业或资金机构。对方可自行选择身份并填写自己的资料。</text>
           <view v-if="invite.reward_options?.length" class="invite-reward-copy">先指定你自己要获得的权益；对方注册时再任选自己的权益，双方可以不同。注册成功即分别到账，不以资料审核通过为前提。</view>
@@ -123,7 +151,7 @@
             <view class="invite-owner-reward-title"><text>我收到的权益</text><text class="field-hint">仅影响之后的新注册</text></view>
             <view class="invite-owner-reward-options">
               <view v-for="item in invite.reward_options" :key="item.value" class="invite-owner-reward-option" :class="{ active: inviterRewardType === item.value, disabled: inviteRewardSaving }" @tap="setInviteReward(item.value)">
-                <text>{{ item.display || item.label }}</text><text>{{ inviterRewardType === item.value ? '✓' : '○' }}</text>
+                <text>{{ item.display || item.label }}</text><text :class="inviterRewardType === item.value ? 'mm-check' : 'mm-ring'"></text>
               </view>
             </view>
             <text v-if="inviteRewardSaving" class="invite-reward-saving">保存中…</text>
@@ -153,14 +181,16 @@ const userStore = useUserStore()
 const roleOptions = ROLE_OPTIONS
 const industryOptions = INTAKE_OPTIONS.industries
 const institutionTypeOptions = INTAKE_OPTIONS.institutionTypes
+const enterpriseNatureOptions = INTAKE_OPTIONS.enterpriseNatures
+const listingStatusOptions = INTAKE_OPTIONS.listingStatuses
 const revenueOptions = INTAKE_OPTIONS.revenueRanges
 const stageOptions = INTAKE_OPTIONS.projectStages
 const financingOptions = INTAKE_OPTIONS.financingAmountRanges
 const investmentStageOptions = INTAKE_OPTIONS.investmentStages
-const capitalOptions = INTAKE_OPTIONS.capitalRanges
-const ticketOptions = INTAKE_OPTIONS.ticketRanges
+const capitalOptions = INTAKE_OPTIONS.capitalRanges.filter((item) => !item.legacy)
+const ticketOptions = INTAKE_OPTIONS.ticketRanges.filter((item) => !item.legacy)
 const planPeriodOptions = INTAKE_OPTIONS.investmentPlanPeriods
-const planRangeOptions = INTAKE_OPTIONS.investmentPlanRanges
+const planRangeOptions = INTAKE_OPTIONS.investmentPlanRanges.filter((item) => !item.legacy)
 const directionOptions = INTAKE_OPTIONS.investmentDirections
 const circleOptions = INTAKE_OPTIONS.circles
 const scopeOptions = INTAKE_OPTIONS.displayScopes
@@ -175,19 +205,40 @@ const inviteRewardSaving = ref(false)
 const validationMessage = ref('')
 const targetCityDraft = ref('')
 const referralCode = ref('')
-const supplementExpanded = ref(false)
+const wizardStep = ref('role')
+const financialExpanded = ref(false)
+const consentFromDetails = ref(false)
 const scrollIntoView = ref('')
 const hydrating = ref(true)
 let autoSaveTimer = null
 let lastSavedFingerprint = ''
 const inviterRewardType = computed(() => invite.value?.inviter_reward_type || REFERRAL_REWARD_OPTIONS[0].value)
 const platformEntryLabel = computed(() => usingPrivateSession() ? '进入平台首页' : '注册 / 登录后进入平台')
+const quickSteps = ['role', 'contact', 'matching', 'consent']
+const detailSteps = ['details-business', 'details-private', 'details-circle']
+const isDetailStep = computed(() => detailSteps.includes(wizardStep.value))
+const isSkippableStep = computed(() => wizardStep.value === 'matching' || isDetailStep.value)
+const wizardProgress = computed(() => {
+  const quickIndex = quickSteps.indexOf(wizardStep.value)
+  if (quickIndex >= 0) return `基础档案 ${quickIndex + 1} / ${quickSteps.length}`
+  return `自愿补充 ${detailSteps.indexOf(wizardStep.value) + 1} / ${detailSteps.length}`
+})
+const wizardProgressWidth = computed(() => {
+  const steps = isDetailStep.value ? detailSteps : quickSteps
+  return `${Math.round((steps.indexOf(wizardStep.value) + 1) / steps.length * 100)}%`
+})
 const autoSaveCopy = computed(() => ({
   pending: profile.value && profile.value.status !== 'draft' ? '内容有修改，保存后会重新进入草稿状态' : '内容有修改，等待自动保存',
   saving: '正在自动保存…',
   saved: '草稿已自动保存',
   failed: '自动保存失败，请点击“保存草稿”重试'
 }[autoSaveState.value] || ''))
+const matchingPreview = computed(() => {
+  const industry = industryOptions.find((item) => item.value === form.value.primary_industry)?.label
+  const cities = form.value.target_cities?.length ? form.value.target_cities.join('、') : form.value.city
+  const parts = [industry && `行业：${industry}`, cities && `城市：${cities}`, form.value.business_scope && `方向：${String(form.value.business_scope).trim()}`].filter(Boolean)
+  return parts.length ? parts.join(' · ') : '还没有填写线索；可以直接跳过，之后在「我的资料」补充。'
+})
 
 const statusLabel = (value) => STATUS_LABELS[value] || value || ''
 const statusCopy = (value) => ({
@@ -205,18 +256,6 @@ function ensureCircleDetails() {
   })
 }
 
-function hasSupplementalContent(value) {
-  return Boolean(value && (
-    value.business_scope || value.business_intro || value.annual_revenue_range || value.project_stage ||
-    value.financing_amount_range || value.financing_purpose || value.acceptable_terms || value.expected_funding_time ||
-    value.financial_materials || value.business_plan_materials || value.institution_type || value.investment_stages?.length ||
-    value.cost_preference || value.qualification_materials || value.case_materials ||
-    value.capital_size_range || value.investment_ticket_range || value.investment_plan_period ||
-    value.investment_plan_range || value.investment_directions?.length || value.cooperation_intent ||
-    value.target_companies?.length || value.circle_ids?.length
-  ))
-}
-
 function applyProfile(nextProfile, nextInvite) {
   hydrating.value = true
   profile.value = cloneIntake(nextProfile)
@@ -231,16 +270,16 @@ function applyProfile(nextProfile, nextInvite) {
       contact_phone: info.phone || '',
       company_name: info.company || '',
       city: info.city || '',
-      role: info.organization_type === 'capital' ? 'capital' : info.organization_type === 'project' ? 'project' : ''
+      role: info.workflow_role === 'demand_owner' ? 'capital' : info.workflow_role === 'service_provider' ? 'project' : info.organization_type === 'capital' ? 'capital' : info.organization_type === 'project' ? 'project' : ''
     }
     ensureCircleDetails()
-    supplementExpanded.value = false
+    if (loading.value) wizardStep.value = form.value.role ? 'contact' : 'role'
     finishHydration()
     return
   }
   form.value = { ...emptyIntakeForm(nextProfile.role || ''), ...cloneIntake(nextProfile) }
   ensureCircleDetails()
-  supplementExpanded.value = hasSupplementalContent(nextProfile)
+  if (loading.value) wizardStep.value = nextProfile.status === 'draft' ? 'contact' : 'summary'
   finishHydration()
 }
 
@@ -277,7 +316,7 @@ function syncAccountSnapshot(nextProfile) {
     company: nextProfile.company_name || '',
     title: nextProfile.contact_title || '',
     city: nextProfile.city || '',
-    organization_type: nextProfile.role
+    workflow_role: nextProfile.role === 'capital' ? 'demand_owner' : 'service_provider'
   })
 }
 
@@ -341,7 +380,7 @@ async function load() {
 onLoad((query) => { referralCode.value = String(query?.inviteCode || query?.invite_code || '').trim().toUpperCase() })
 onMounted(load)
 onUnmounted(clearAutoSaveTimer)
-onShareAppMessage(() => ({ title: '注册媒合智联，领取内测权益', path: invite.value?.register_path || invite.value?.path || '/pages/user/login' }))
+onShareAppMessage(() => ({ title: '注册 MediaMatch，领取内测权益', path: invite.value?.register_path || invite.value?.path || '/pages/user/login' }))
 
 watch(form, () => {
   if (hydrating.value || loading.value || saving.value || autoSaving.value) return
@@ -378,7 +417,43 @@ function toggleDisplayConsent() {
   if (!form.value.display_consent) form.value.display_scope = 'operations'
 }
 
-function toggleSupplement() { supplementExpanded.value = !supplementExpanded.value }
+function showWizardStep(value) {
+  validationMessage.value = ''
+  wizardStep.value = value
+  scrollIntoView.value = ''
+  nextTick(() => { scrollIntoView.value = 'wizard-top' })
+}
+
+function nextWizardStep() {
+  if (wizardStep.value === 'role' && !form.value.role) { validationMessage.value = '请先选择甲方或乙方'; return }
+  if (wizardStep.value === 'contact' && (!String(form.value.company_name || '').trim() || !String(form.value.contact_name || '').trim() || !String(form.value.contact_title || '').trim())) {
+    validationMessage.value = '请填写企业 / 机构、姓名和职位'; return
+  }
+  const steps = isDetailStep.value ? detailSteps : quickSteps
+  const next = steps[steps.indexOf(wizardStep.value) + 1]
+  if (next === 'consent') consentFromDetails.value = false
+  if (next) showWizardStep(next)
+}
+
+function previousWizardStep() {
+  if (wizardStep.value === 'role') { enterPlatform(); return }
+  if (wizardStep.value === 'consent' && consentFromDetails.value) { showWizardStep('details-circle'); return }
+  const steps = isDetailStep.value ? detailSteps : quickSteps
+  const previous = steps[steps.indexOf(wizardStep.value) - 1]
+  showWizardStep(previous || 'summary')
+}
+
+async function skipWizardStep() {
+  if (wizardStep.value === 'matching') { showWizardStep('consent'); return }
+  if (wizardStep.value === 'details-circle') { await finishDetails(); return }
+  nextWizardStep()
+}
+
+async function finishDetails() {
+  if (formFingerprint() !== lastSavedFingerprint && !(await saveDraft())) return
+  consentFromDetails.value = true
+  showWizardStep('consent')
+}
 
 function enterPlatform() {
   if (usingPrivateSession()) {
@@ -389,8 +464,8 @@ function enterPlatform() {
 }
 
 function continueEditing() {
-  scrollIntoView.value = ''
-  nextTick(() => { scrollIntoView.value = 'intake-actions' })
+  consentFromDetails.value = false
+  showWizardStep('details-business')
 }
 
 function selectPlanRange(value) {
@@ -438,8 +513,8 @@ async function setInviteReward(value) {
 }
 
 async function saveDraft() {
-  if (saving.value || autoSaving.value) return
-  if (!form.value.role) { validationMessage.value = '请选择你的身份后再保存'; return }
+  if (saving.value || autoSaving.value) return false
+  if (!form.value.role) { validationMessage.value = '请选择你的身份后再保存'; return false }
   clearAutoSaveTimer()
   saving.value = true
   const sentFingerprint = formFingerprint()
@@ -451,8 +526,10 @@ async function saveDraft() {
     else applyResponse(result)
     autoSaveState.value = 'saved'
     uni.showToast({ title: '草稿已保存', icon: 'success' })
+    return true
   } catch (error) {
     validationMessage.value = error?.message || '草稿保存失败，请重试'
+    return false
   } finally {
     saving.value = false
     if (formFingerprint() !== sentFingerprint) queueFollowupSave(sentFingerprint)
@@ -474,6 +551,8 @@ async function submit() {
     else applyResponse(result)
     autoSaveState.value = hasNewerLocalEdit ? 'pending' : ''
     uni.showToast({ title: '资料已提交，等待审核', icon: 'success' })
+    consentFromDetails.value = false
+    showWizardStep('summary')
   } catch (error) {
     validationMessage.value = error?.message || '资料提交失败，请重试'
   } finally {
@@ -545,9 +624,37 @@ function previewInviteQr() {
 .intake-action-bar { gap: 14rpx; margin-top: 14rpx; }
 .save-button, .submit-button { min-height: 76rpx; padding-top: 19rpx; padding-bottom: 19rpx; border-radius: 5rpx; line-height: 36rpx; }
 .bottom-hint { color: #8f877d; }
+.wizard-progress { display: flex; align-items: center; gap: 16rpx; margin-top: 26rpx; color: #5c2828; font-size: 25rpx; }
+.wizard-progress-track { flex: 1; height: 7rpx; border-radius: 8rpx; background: #e5d9cf; overflow: hidden; }
+.wizard-progress-track > view { height: 100%; border-radius: 8rpx; background: #5c2828; transition: width .25s ease; }
+.wizard-later { color: #756f67; font-size: 24rpx; text-decoration: underline; white-space: nowrap; }
+.wizard-screen { min-height: 350rpx; }
+.wizard-actions { display: flex; align-items: center; gap: 12rpx; margin-top: 30rpx; }
+.wizard-back, .wizard-next { display: flex; align-items: center; justify-content: center; min-height: 84rpx; padding: 12rpx 18rpx; border-radius: 8rpx; box-sizing: border-box; font-size: 26rpx; white-space: nowrap; }
+.wizard-back { color: #665f57; background: #eeeae3; }
+.wizard-top-skip { margin-top: 16rpx; padding: 10rpx 0; color: #5c2828; font-size: 24rpx; text-align: right; text-decoration: underline; }
+.wizard-next { flex: 1; color: #fffaf7; background: #5c2828; font-weight: 600; }
+.wizard-next.disabled { opacity: .55; }
+.wizard-secondary { margin-top: 20rpx; padding: 15rpx; color: #5c2828; font-size: 24rpx; text-align: center; text-decoration: underline; }
+.private-choice { display: flex; justify-content: space-between; align-items: center; min-height: 88rpx; padding: 14rpx 18rpx; border: 1rpx solid #b9978e; border-radius: 8rpx; color: #5c2828; background: #f7eee8; font-size: 27rpx; font-weight: 600; }
+.private-note { display: block; margin-top: 15rpx; color: #74695e; font-size: 25rpx; line-height: 1.6; }
+.matching-preview { padding: 20rpx; border-radius: 8rpx; background: #eef3f1; }
+.matching-preview-title { display: block; color: #285c4d; font-size: 27rpx; font-weight: 600; }
+.matching-preview-copy { display: block; margin-top: 10rpx; color: #273d37; font-size: 25rpx; line-height: 1.55; overflow-wrap: anywhere; }
+.matching-preview-note { display: block; margin-top: 9rpx; color: #60736b; font-size: 22rpx; line-height: 1.5; }
+.section-title { font-size: 36rpx; font-weight: 600; }
+.section-desc, .field-hint, .consent-desc { font-size: 24rpx; }
+.field-label, .consent-title, .choice-chip { font-size: 27rpx; }
+.role-desc, .status-copy { font-size: 25rpx; }
+.choice-chip { min-height: 58rpx; padding: 13rpx 17rpx; box-sizing: border-box; }
+.field-input, .field-textarea, .target-note { font-size: 28rpx; }
+.hero { padding-bottom: 28rpx; }
+.desc { font-size: 26rpx; }
+.invite-card { margin-top: 30rpx; }
+@media (max-width: 420px) { .wizard-progress { flex-wrap: wrap; }.wizard-progress-track { flex-basis: 42%; }.wizard-later { margin-left: auto; }.wizard-actions { flex-wrap: wrap; }.wizard-next { min-width: 38%; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 420px) { .page { padding-right: 24rpx; padding-left: 24rpx; }.title { font-size: 42rpx; }.role-card { padding: 15rpx; }.role-title { font-size: 22rpx; }.role-desc { font-size: 17rpx; }.field-row { gap: 10rpx; } }
-@media (min-width: 760px) { .page-scroll { background: #eceae5; }.page { width: 100%; max-width: 760px; margin: 0 auto; padding-right: 52px; padding-left: 52px; box-shadow: 0 0 70rpx rgba(42, 36, 29, .08); }.hero, .section-block, .validation-message, .intake-action-bar, .invite-card { max-width: none; margin-right: auto; margin-left: auto; }.role-card { min-height: 180rpx; } }
+@media (min-width: 760px) { .page-scroll { background: #eceae5; }.page { width: 100%; max-width: 760px; margin: 0 auto; padding-right: 52px; padding-left: 52px; box-shadow: none; }.hero, .section-block, .validation-message, .intake-action-bar, .invite-card { max-width: none; margin-right: auto; margin-left: auto; }.role-card { min-height: 180rpx; } }
 @media (orientation: landscape) and (min-width: 760px) { .page { max-width: 880px; }.hero { padding-top: 24rpx; padding-bottom: 28rpx; }.section-block { padding-top: 30rpx; } }
 @media (max-width: 520px) { .field-row { flex-direction: column; gap: 14rpx; } }
 @media (min-width: 760px) { .page { max-width: 960px; padding-right: 64px; padding-left: 64px; } }

@@ -12,6 +12,19 @@ export const INTAKE_OPTIONS = Object.freeze({
     { value: 'industrial_capital', label: '产业资本' },
     { value: 'other', label: '其他机构' }
   ],
+  enterpriseNatures: [
+    { value: 'central_state', label: '中央企业' },
+    { value: 'local_state', label: '地方国企' },
+    { value: 'private', label: '民营企业' },
+    { value: 'mixed', label: '混合所有制' },
+    { value: 'foreign', label: '外资 / 合资' },
+    { value: 'other', label: '其他 / 暂不说明' }
+  ],
+  listingStatuses: [
+    { value: 'listed', label: '已上市' },
+    { value: 'unlisted', label: '未上市' },
+    { value: 'preparing', label: '上市筹备中' }
+  ],
   industries: [
     { value: 'ai', label: '人工智能' },
     { value: 'semiconductor', label: '半导体与芯片' },
@@ -22,6 +35,8 @@ export const INTAKE_OPTIONS = Object.freeze({
     { value: 'energy', label: '新能源与低碳' },
     { value: 'automotive', label: '汽车与出行' },
     { value: 'culture_sports', label: '文体与生活方式' },
+    { value: 'finance', label: '金融与专业服务' },
+    { value: 'real_estate', label: '不动产与城市服务' },
     { value: 'other', label: '其他行业' }
   ],
   revenueRanges: [
@@ -57,17 +72,23 @@ export const INTAKE_OPTIONS = Object.freeze({
     { value: 'ma', label: '并购整合' }
   ],
   capitalRanges: [
-    { value: 'lt_10m', label: '1000 万以下' },
-    { value: '10m_50m', label: '1000 万—5000 万' },
+    { value: 'undisclosed', label: '暂不披露' },
+    { value: 'lt_10m', label: '1000 万以下', legacy: true },
+    { value: '10m_50m', label: '1000 万—5000 万', legacy: true },
     { value: '50m_200m', label: '5000 万—2 亿' },
     { value: '200m_1b', label: '2 亿—10 亿' },
-    { value: 'gte_1b', label: '10 亿以上' }
+    { value: '1b_5b', label: '10 亿—50 亿' },
+    { value: 'gte_5b', label: '50 亿以上' },
+    { value: 'gte_1b', label: '10 亿以上', legacy: true }
   ],
   ticketRanges: [
-    { value: 'lt_1m', label: '100 万以下' },
-    { value: '1m_10m', label: '100 万—1000 万' },
-    { value: '10m_50m', label: '1000 万—5000 万' },
-    { value: 'gte_50m', label: '5000 万以上' }
+    { value: 'lt_1m', label: '100 万以下', legacy: true },
+    { value: '1m_10m', label: '100 万—1000 万', legacy: true },
+    { value: '5m_20m', label: '500 万—2000 万' },
+    { value: '20m_100m', label: '2000 万—1 亿' },
+    { value: 'gte_100m', label: '1 亿以上' },
+    { value: '10m_50m', label: '1000 万—5000 万', legacy: true },
+    { value: 'gte_50m', label: '5000 万以上', legacy: true }
   ],
   investmentPlanPeriods: [
     { value: 'quarter', label: '本季度' },
@@ -75,11 +96,13 @@ export const INTAKE_OPTIONS = Object.freeze({
   ],
   investmentPlanRanges: [
     { value: 'undisclosed', label: '暂不披露' },
-    { value: 'lt_10m', label: '1000 万以下' },
-    { value: '10m_50m', label: '1000 万—5000 万' },
+    { value: 'lt_10m', label: '1000 万以下', legacy: true },
+    { value: '10m_50m', label: '1000 万—5000 万', legacy: true },
     { value: '50m_200m', label: '5000 万—2 亿' },
     { value: '200m_1b', label: '2 亿—10 亿' },
-    { value: 'gte_1b', label: '10 亿以上' }
+    { value: '1b_5b', label: '10 亿—50 亿' },
+    { value: 'gte_5b', label: '50 亿以上' },
+    { value: 'gte_1b', label: '10 亿以上', legacy: true }
   ],
   investmentDirections: [
     { value: 'industry_incubation', label: '产业孵化' },
@@ -153,6 +176,8 @@ export function emptyIntakeForm(role = '') {
     registered_location: '',
     credential_no: '',
     institution_type: '',
+    enterprise_nature: '',
+    listing_status: '',
     target_cities: [],
     primary_industry: '',
     industry_tags: [],
@@ -205,6 +230,8 @@ export function pruneRoleSpecificFields(input = {}) {
     result.qualification_materials = ''
     result.case_materials = ''
   } else if (result.role === 'capital') {
+    result.enterprise_nature = ''
+    result.listing_status = ''
     result.annual_revenue_range = ''
     result.project_stage = ''
     result.financing_amount_range = ''
@@ -263,6 +290,8 @@ export function derivePoolTags(form) {
   const tags = [
     form.role,
     form.primary_industry && `industry:${form.primary_industry}`,
+    form.role === 'project' && form.enterprise_nature && `enterprise:${form.enterprise_nature}`,
+    form.role === 'project' && form.listing_status && `listing:${form.listing_status}`,
     form.city && `city:${form.city}`,
     ...(form.target_cities || []).map((city) => `target_city:${city}`),
     form.role === 'project' && form.annual_revenue_range && `revenue:${form.annual_revenue_range}`,
@@ -293,6 +322,8 @@ export function poolLabel(value) {
     stage: '阶段',
     financing: '融资金额',
     institution: '机构类型',
+    enterprise: '企业性质',
+    listing: '上市状态',
     capital_size: '资金规模',
     ticket: '单笔投资',
     plan_period: '统计口径',
@@ -308,6 +339,8 @@ export function poolLabel(value) {
       : prefix === 'stage' ? 'projectStages'
           : prefix === 'financing' ? 'financingAmountRanges'
             : prefix === 'institution' ? 'institutionTypes'
+              : prefix === 'enterprise' ? 'enterpriseNatures'
+                : prefix === 'listing' ? 'listingStatuses'
               : prefix === 'capital_size' ? 'capitalRanges'
           : prefix === 'ticket' ? 'ticketRanges'
             : prefix === 'plan_period' ? 'investmentPlanPeriods'

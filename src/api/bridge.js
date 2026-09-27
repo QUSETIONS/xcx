@@ -19,6 +19,7 @@ import * as mock from '@/mock/service'
 import { proposalService as proposalMock } from '@/mock/proposal'
 import { normalizeAgentResult, normalizeProviderMatches } from '@/api/contracts'
 import { normalizeProposal, normalizeProposalAction, normalizeProposalPool } from '@/api/contracts'
+import { FALLBACK_AGENT_CAPABILITIES } from '@/data/agent-capabilities'
 import * as smartEngine from '@/utils/smart-engine'
 import { getStoredPublicIntakeSession, getStoredSession, hasStoredAccessToken, persistPublicIntakeSession, persistSession } from '@/utils/session'
 const useMock = () => ENV.USE_MOCK
@@ -663,6 +664,10 @@ export const bridge = {
 
   // Agent 需求整理
   agent: {
+    capabilities: adapt(
+      () => FALLBACK_AGENT_CAPABILITIES,
+      () => http.get('/agent/capabilities')
+    ),
     providerProfile: adapt(() => ({ profile_text: '', preferences_text: '', auto_remember: false, version: 0 }), () => http.get('/agent/provider-profile')),
     saveProviderProfile: adapt(() => { throw new Error('能力记忆需连接真实服务使用') }, (payload) => http.put('/agent/provider-profile', payload)),
     organize: (payload) => runAgentRequest({

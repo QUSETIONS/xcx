@@ -13,19 +13,19 @@
       <view class="search-action" @tap="reload">搜索</view>
     </view>
 
-    <view class="hint-card"><view class="hint-mark">◎</view><view><text class="hint-title">让认识有个由头</text><text class="hint-copy">在申请里写清楚来意，对方更容易决定是否通过。</text></view></view>
+    <view class="hint-card"><view class="hint-mark mm-mark"></view><view><text class="hint-title">让认识有个由头</text><text class="hint-copy">在申请里写清楚来意，对方更容易决定是否通过。</text></view></view>
 
     <view v-if="loading" class="state"><view class="loading-dot" /><text>正在加载成员…</text></view>
-    <view v-else-if="!people.length" class="empty"><image src="/static/icons/users.svg" mode="aspectFit" /><text class="empty-title">没有找到相关成员</text><text class="empty-desc">换个关键词，或先看看全部成员。</text><view class="empty-action" @tap="clearSearch">看全部成员 →</view></view>
+    <view v-else-if="!people.length" class="empty"><image src="/static/icons/users.svg" mode="aspectFit" /><text class="empty-title">没有找到相关成员</text><text class="empty-desc">换个关键词，或先看看全部成员。</text><view class="empty-action" @tap="clearSearch">看全部成员</view></view>
     <view v-else class="people-list">
       <view v-for="(person, index) in people" :key="person.id" class="person-card" @tap="openProfile(person)">
         <view class="avatar" :style="{ background: avatarColors[index % avatarColors.length] }"><text>{{ initial(person.nickname) }}</text></view>
-        <view class="person-copy"><view class="name-row"><text class="name">{{ person.nickname }}</text><text v-if="person.kind === 'provider'" class="verified">已认证</text></view><text class="meta">{{ person.company || '媒合智联成员' }}<text v-if="person.city"> · {{ person.city }}</text></text><text class="bio">{{ person.bio || person.title || '正在寻找长期合作伙伴' }}</text><view class="tags"><text v-if="person.title">{{ person.title }}</text><text>{{ person.followers || 0 }} 位关注</text></view></view>
+        <view class="person-copy"><view class="name-row"><text class="name">{{ person.nickname }}</text><text v-if="person.kind === 'provider'" class="verified">已认证</text></view><text class="meta">{{ person.company || '平台成员' }}<text v-if="person.city"> · {{ person.city }}</text></text><text class="bio">{{ person.bio || person.title || '正在寻找长期合作伙伴' }}</text><view class="tags"><text v-if="person.title">{{ person.title }}</text><text>{{ person.followers || 0 }} 位关注</text></view></view>
         <view class="person-action" :class="{ pending: person.friend_status === 'pending_outgoing', friends: person.friend_status === 'friends' }" @tap.stop="handleAction(person)"><text>{{ actionLabel(person) }}</text></view>
       </view>
     </view>
     <view v-if="hasMore" class="people-load-more" :class="{ disabled: loadingMore }" @tap="loadMore">
-      <text>{{ loadingMore ? '正在加载…' : '加载更多成员' }}</text><text class="load-more-arrow">→</text>
+      <text>{{ loadingMore ? '正在加载…' : '加载更多成员' }}</text><text class="load-more-arrow mm-chevron"></text>
     </view>
     <text v-else-if="people.length" class="people-list-end">已经看到全部成员</text>
   </view>
@@ -47,7 +47,7 @@ const loadingMore = ref(false)
 const page = ref(1)
 const hasMore = ref(false)
 const reloadSequence = ref(0)
-const avatarColors = ['linear-gradient(135deg,#5968D8,#8794F5)', 'linear-gradient(135deg,#E17662,#F5AA89)', 'linear-gradient(135deg,#2F9B82,#72C7A8)', 'linear-gradient(135deg,#C78934,#E5BA6D)', 'linear-gradient(135deg,#7A69C7,#AC99E5)']
+const avatarColors = ['#1F2427', '#8A3A36', '#5E6B4E', '#A88A58', '#1F2427']
 const userStore = useUserStore()
 
 onLoad((query) => { keyword.value = String(query?.keyword || '').trim(); reload() })
@@ -116,13 +116,13 @@ function handleAction(person) {
 </script>
 
 <style scoped lang="scss">
-.page { min-height: 100vh; padding: 28rpx 24rpx 100rpx; color: #27334f; background: #f5f7fb; box-sizing: border-box; }
-.header { margin-bottom: 22rpx; }.eyebrow { display: block; color: #a0aabd; font: 700 17rpx/1.2 monospace; letter-spacing: .08em; }.title { display: block; margin-top: 8rpx; color: #303b57; font-size: 42rpx; font-weight: 760; letter-spacing: -.05em; }.subtitle { display: block; margin-top: 8rpx; color: #8f9bb0; font-size: 21rpx; line-height: 1.5; }
-.search-box { display: flex; align-items: center; height: 72rpx; padding: 0 15rpx 0 18rpx; border: 1rpx solid #e5e9f1; border-radius: 20rpx; background: #fff; box-shadow: 0 8rpx 24rpx rgba(70,87,123,.04); }.search-box image { width: 31rpx; height: 31rpx; opacity: .7; }.search-box input { min-width: 0; flex: 1; margin: 0 10rpx; color: #3d4964; font-size: 22rpx; }.placeholder { color: #b1bac8; }.clear { padding: 4rpx 9rpx; color: #a0aabd; font-size: 28rpx; }.search-action { padding: 9rpx 13rpx; border-radius: 12rpx; color: #fff; background: #6573dc; font-size: 19rpx; }
-.hint-card { display: flex; align-items: center; gap: 12rpx; margin: 16rpx 0; padding: 15rpx 17rpx; border: 1rpx solid #e1e5fa; border-radius: 18rpx; background: linear-gradient(135deg,#f2f4ff,#fff); }.hint-mark { display: flex; align-items: center; justify-content: center; width: 45rpx; height: 45rpx; border-radius: 15rpx; color: #6573dc; background: #e7eaff; font-size: 26rpx; }.hint-title,.hint-copy { display: block; }.hint-title { color: #5968c8; font-size: 20rpx; font-weight: 700; }.hint-copy { margin-top: 4rpx; color: #9ba6bd; font-size: 17rpx; }
-.people-list { display: flex; flex-direction: column; gap: 12rpx; }.person-card { display: flex; align-items: center; gap: 13rpx; padding: 17rpx; border: 1rpx solid #e7ebf2; border-radius: 20rpx; background: #fff; }.avatar { display: flex; align-items: center; justify-content: center; width: 72rpx; height: 72rpx; flex: 0 0 auto; border-radius: 22rpx; color: #fff; font-size: 30rpx; font-weight: 760; }.person-copy { min-width: 0; flex: 1; }.name-row { display: flex; align-items: center; gap: 7rpx; }.name { overflow: hidden; color: #3b4762; font-size: 25rpx; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }.verified { padding: 4rpx 7rpx; border-radius: 7rpx; color: #2f9b82; background: #e8f7f2; font-size: 15rpx; }.meta,.bio { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.meta { margin-top: 6rpx; color: #9aa5b7; font-size: 18rpx; }.bio { margin-top: 6rpx; color: #6f7b91; font-size: 18rpx; }.tags { display: flex; gap: 7rpx; margin-top: 8rpx; }.tags text { padding: 4rpx 7rpx; border-radius: 7rpx; color: #6573dc; background: #eef0ff; font-size: 15rpx; }.person-action { flex: 0 0 auto; padding: 10rpx 11rpx; border: 1rpx solid #b9c8f4; border-radius: 14rpx; color: #4964c8; background: #fff; font-size: 18rpx; }.person-action.pending,.person-action.friends { border-color: #e1e5eb; color: #7f8aa0; background: #f1f3f7; }
-.people-load-more { display: flex; align-items: center; justify-content: center; gap: 9rpx; margin-top: 16rpx; padding: 17rpx; border: 1rpx solid #e5e8f3; border-radius: 16rpx; color: #6573dc; background: #fff; font-size: 20rpx; }.people-load-more.disabled { opacity: .55; }.load-more-arrow { font-size: 24rpx; }.people-list-end { display: block; margin-top: 18rpx; color: #adb6c5; font-size: 18rpx; text-align: center; }
-.state,.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 360rpx; color: #9aa5b6; font-size: 20rpx; }.loading-dot { width: 26rpx; height: 26rpx; margin-bottom: 15rpx; border: 3rpx solid #dfe3fb; border-top-color: #6573dc; border-radius: 50%; animation: spin 1s linear infinite; }.empty image { width: 52rpx; height: 52rpx; margin-bottom: 15rpx; opacity: .5; }.empty-title { color: #59657e; font-size: 25rpx; font-weight: 700; }.empty-desc { margin-top: 7rpx; color: #a0aabd; font-size: 18rpx; }.empty-action { margin-top: 20rpx; padding: 12rpx 18rpx; border-radius: 15rpx; color: #6573dc; background: #eef0ff; font-size: 19rpx; }
+.page { min-height: 100vh; padding: 28rpx 24rpx 100rpx; color: #16191b; background: #f6f3ec; box-sizing: border-box; }
+.header { margin-bottom: 22rpx; }.eyebrow { display: block; color: #b3ab9c; font: 700 17rpx/1.2 monospace; letter-spacing: .08em; }.title { display: block; margin-top: 8rpx; color: #303b57; font-size: 42rpx; font-weight: 600; letter-spacing: -.05em; }.subtitle { display: block; margin-top: 8rpx; color: #999488; font-size: 21rpx; line-height: 1.5; }
+.search-box { display: flex; align-items: center; height: 72rpx; padding: 0 15rpx 0 18rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; background: #fff; box-shadow: none; }.search-box image { width: 31rpx; height: 31rpx; opacity: .7; }.search-box input { min-width: 0; flex: 1; margin: 0 10rpx; color: #16191b; font-size: 22rpx; }.placeholder { color: #b3ab9c; }.clear { padding: 4rpx 9rpx; color: #b3ab9c; font-size: 28rpx; }.search-action { padding: 9rpx 13rpx; border-radius: 6rpx; color: #fff; background: #5a2530; font-size: 19rpx; }
+.hint-card { display: flex; align-items: center; gap: 12rpx; margin: 16rpx 0; padding: 15rpx 17rpx; border: 1rpx solid #e3dcd0; border-radius: 6rpx; background: #f5f0e8; }.hint-mark { display: flex; align-items: center; justify-content: center; width: 45rpx; height: 45rpx; border-radius: 6rpx; color: #5a2530; background: #f5f0e8; font-size: 26rpx; }.hint-title,.hint-copy { display: block; }.hint-title { color: #5a2530; font-size: 20rpx; font-weight: 700; }.hint-copy { margin-top: 4rpx; color: #9ba6bd; font-size: 17rpx; }
+.people-list { display: flex; flex-direction: column; gap: 12rpx; }.person-card { display: flex; align-items: center; gap: 13rpx; padding: 17rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; background: #fff; }.avatar { display: flex; align-items: center; justify-content: center; width: 72rpx; height: 72rpx; flex: 0 0 auto; border-radius: 8rpx; color: #fff; font-size: 30rpx; font-weight: 600; }.person-copy { min-width: 0; flex: 1; }.name-row { display: flex; align-items: center; gap: 7rpx; }.name { overflow: hidden; color: #16191b; font-size: 25rpx; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }.verified { padding: 4rpx 7rpx; border-radius: 7rpx; color: #2f9b82; background: #eef2ec; font-size: 15rpx; }.meta,.bio { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.meta { margin-top: 6rpx; color: #999488; font-size: 18rpx; }.bio { margin-top: 6rpx; color: #5e6264; font-size: 18rpx; }.tags { display: flex; gap: 7rpx; margin-top: 8rpx; }.tags text { padding: 4rpx 7rpx; border-radius: 7rpx; color: #5a2530; background: #f5f0e8; font-size: 15rpx; }.person-action { flex: 0 0 auto; padding: 10rpx 11rpx; border: 1rpx solid #d5c9b8; border-radius: 6rpx; color: #5a2530; background: #fff; font-size: 18rpx; }.person-action.pending,.person-action.friends { border-color: #e1e5eb; color: #8a8378; background: #f0ebe1; }
+.people-load-more { display: flex; align-items: center; justify-content: center; gap: 9rpx; margin-top: 16rpx; padding: 17rpx; border: 1rpx solid #e3dcd0; border-radius: 6rpx; color: #5a2530; background: #fff; font-size: 20rpx; }.people-load-more.disabled { opacity: .55; }.load-more-arrow { font-size: 24rpx; }.people-list-end { display: block; margin-top: 18rpx; color: #b3ab9c; font-size: 18rpx; text-align: center; }
+.state,.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 360rpx; color: #999488; font-size: 20rpx; }.loading-dot { width: 26rpx; height: 26rpx; margin-bottom: 15rpx; border: 3rpx solid #e3dcd0; border-top-color: #5a2530; border-radius: 50%; animation: spin 1s linear infinite; }.empty image { width: 52rpx; height: 52rpx; margin-bottom: 15rpx; opacity: .5; }.empty-title { color: #3a3531; font-size: 25rpx; font-weight: 700; }.empty-desc { margin-top: 7rpx; color: #b3ab9c; font-size: 18rpx; }.empty-action { margin-top: 20rpx; padding: 12rpx 18rpx; border-radius: 6rpx; color: #5a2530; background: #f5f0e8; font-size: 19rpx; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Overflow guard: keep the action button visible while names and company data shrink safely. */
@@ -171,7 +171,7 @@ function handleAction(person) {
   .page { padding-right: 16rpx; padding-left: 16rpx; }
   .title { font-size: 36rpx; }
   .person-card { padding: 14rpx; }
-  .avatar { width: 62rpx; height: 62rpx; border-radius: 18rpx; }
+  .avatar { width: 62rpx; height: 62rpx; border-radius: 6rpx; }
   .person-action { padding-right: 8rpx; padding-left: 8rpx; font-size: 17rpx; }
   .search-action { padding-right: 10rpx; padding-left: 10rpx; }
 }

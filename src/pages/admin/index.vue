@@ -123,7 +123,7 @@ function goPage(url) { uni.navigateTo({ url }) }
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #F5F6FA; padding: 24rpx; padding-bottom: 120rpx; }
+.page { min-height: 100vh; background: #f6f3ec; padding: 24rpx; padding-bottom: 120rpx; }
 .page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }
@@ -133,9 +133,9 @@ function goPage(url) { uni.navigateTo({ url }) }
 
 .menu-grid { display: flex; flex-wrap: wrap; margin-bottom: 24rpx; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.menu-item { width: calc(50% - 8rpx); background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; display: flex; flex-direction: column; align-items: center; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); opacity: 0; }
+.menu-item { width: calc(50% - 8rpx); background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; display: flex; flex-direction: column; align-items: center; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
-.menu-icon-box { width: 64rpx; height: 64rpx; border-radius: 16rpx; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
+.menu-icon-box { width: 64rpx; height: 64rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
 .menu-color-0 { background: rgba(255,107,53,0.1); }
 .menu-color-1 { background: rgba(99,102,241,0.1); }
 .menu-color-2 { background: rgba(16,185,129,0.1); }
@@ -144,7 +144,7 @@ function goPage(url) { uni.navigateTo({ url }) }
 .menu-label { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); margin-bottom: 8rpx; }
 .menu-count { font-size: 24rpx; color: #FF6B35; }
 
-.stats-card { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); opacity: 0; }
+.stats-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; box-shadow: none; opacity: 0; }
 .stats-title { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 16rpx; }
 .stats-row { display: flex; justify-content: space-around; }
 .stats-item { display: flex; flex-direction: column; align-items: center; }

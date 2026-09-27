@@ -30,7 +30,7 @@
         <view class="day-item" v-for="(day, i) in weekDays" :key="i">
           <text class="day-label">{{ day.label }}</text>
           <view class="day-circle" :class="{ done: i < info.checkinStreak % 7 || (info.checkinStreak % 7 === 0 && info.todayChecked), today: i === (info.checkinStreak - 1) % 7 }">
-            <text v-if="i < (info.checkinStreak - 1) % 7 || (info.todayChecked && i === (info.checkinStreak - 1) % 7)" class="day-check">✓</text>
+            <text v-if="i < (info.checkinStreak - 1) % 7 || (info.todayChecked && i === (info.checkinStreak - 1) % 7)" class="day-check mm-check"></text>
             <text v-else class="day-num">{{ day.points }}</text>
           </view>
         </view>
@@ -125,45 +125,45 @@ async function doCheckin() {
 </script>
 
 <style scoped>
-.page { background: #F5F6FA; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
+.page { background: #f6f3ec; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
 .page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }
 .page-state-action { font-size: 24rpx; color: rgba(0,0,0,0.45); }
 
-.points-card { background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 20rpx; padding: 32rpx; margin-bottom: 16rpx; }
+.points-card { background: #5A2530; border-radius: 8rpx; padding: 32rpx; margin-bottom: 16rpx; }
 .pc-top { display: flex; flex-direction: column; margin-bottom: 16rpx; }
 .pc-label { font-size: 26rpx; color: rgba(255,255,255,0.8); }
 .pc-num { font-size: 64rpx; font-weight: bold; color: #FFFFFF; margin-top: 4rpx; }
 .pc-streak { display: flex; align-items: center; margin-bottom: 20rpx; }
 .pc-fire { width: 24rpx; height: 24rpx; margin-right: 8rpx; }
 .pc-streak-text { font-size: 24rpx; color: rgba(255,255,255,0.9); }
-.pc-checkin-btn { background: rgba(255,255,255,0.95); border-radius: 32rpx; padding: 20rpx; text-align: center; transition: all 0.15s ease; }
+.pc-checkin-btn { background: rgba(255,255,255,0.95); border-radius: 8rpx; padding: 20rpx; text-align: center; transition: all 0.15s ease; }
 .pc-checkin-btn:active { transform: scale(0.97); }
 .pc-checkin-btn text { font-size: 30rpx; font-weight: bold; color: #FF6B35; }
 .pc-checkin-btn.checked { background: rgba(255,255,255,0.3); }
 .pc-checkin-btn.checked text { color: rgba(255,255,255,0.7); }
 
-.calendar-card { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 16rpx; }
+.calendar-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; margin-bottom: 16rpx; }
 .card-title { font-size: 30rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 20rpx; }
 .week-row { display: flex; justify-content: space-between; }
 .day-item { display: flex; flex-direction: column; align-items: center; }
 .day-label { font-size: 22rpx; color: rgba(0,0,0,0.4); margin-bottom: 12rpx; }
-.day-circle { width: 64rpx; height: 64rpx; border-radius: 50%; background: #F5F6FA; display: flex; align-items: center; justify-content: center; }
+.day-circle { width: 64rpx; height: 64rpx; border-radius: 50%; background: #f6f3ec; display: flex; align-items: center; justify-content: center; }
 .day-circle.done { background: rgba(255,107,53,0.1); }
 .day-circle.today { background: #FF6B35; }
-.day-check { font-size: 28rpx; color: #FF6B35; }
-.day-circle.today .day-check { color: #FFFFFF; }
+.day-check { color: #5A2530; }
+.day-circle.today .day-check { color: #FCFBF8; }
 .day-num { font-size: 20rpx; color: rgba(0,0,0,0.4); }
 
-.rules-card { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 16rpx; }
-.rule-item { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #F5F6FA; }
+.rules-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; margin-bottom: 16rpx; }
+.rule-item { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #f6f3ec; }
 .rule-item:last-child { border-bottom: none; }
 .rule-action { font-size: 28rpx; color: rgba(0,0,0,0.7); }
 .rule-points { font-size: 28rpx; font-weight: bold; color: #FF6B35; }
 
-.history-card { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; }
-.history-item { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #F5F6FA; }
+.history-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; }
+.history-item { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #f6f3ec; }
 .history-item:last-child { border-bottom: none; }
 .hi-left { display: flex; flex-direction: column; }
 .hi-desc { font-size: 28rpx; color: rgba(0,0,0,0.8); }

@@ -25,7 +25,7 @@
       <view class="image-grid">
         <view class="image-item" v-for="(img, i) in images" :key="i">
           <image class="image-placeholder" src="/static/icons/file.svg" mode="aspectFit" />
-          <view class="image-delete" @tap="removeImage(i)"><text>✕</text></view>
+          <view class="image-delete" @tap="removeImage(i)"><text class="mm-close"></text></view>
         </view>
         <view class="image-add" v-if="images.length < 9" @tap="addImage">
           <text class="add-icon">+</text>
@@ -109,35 +109,37 @@ async function submit() {
 </script>
 
 <style lang="scss" scoped>
-.page { width: 100%; min-height: 100vh; overflow-x: hidden; background: #F5F6FA; padding: 24rpx; padding-bottom: 160rpx; box-sizing: border-box; }
+/* Maison：象牙纸底、墨色正文、发丝线分隔；酒红只用于选中态与主操作。 */
+.page { width: 100%; min-height: 100vh; overflow-x: hidden; background: #F7F4EE; padding: 24rpx; padding-bottom: calc(160rpx + env(safe-area-inset-bottom)); box-sizing: border-box; }
 
-.section { margin-bottom: 24rpx; }
-.section-title { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 12rpx; }
+.section { margin-bottom: 28rpx; }
+.section-title { font-size: 28rpx; font-weight: 600; color: #16191B; display: block; margin-bottom: 14rpx; }
 
 .topic-scroll { white-space: nowrap; }
-.topic-list { display: flex; }
-.topic-item { padding: 12rpx 24rpx; background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 24rpx; font-size: 26rpx; color: rgba(0,0,0,0.6); }
-.topic-item.active { background: rgba(255,107,53,0.15); border-color: rgba(255,107,53,0.25); color: #FF6B35; }
+.topic-list { display: flex; gap: 12rpx; }
+.topic-item { padding: 12rpx 24rpx; background: #FCFBF8; border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; font-size: 26rpx; color: #5E6264; }
+.topic-item.active { background: #5A2530; border-color: #5A2530; color: #FCFBF8; }
 
-.content-input { width: 100%; height: 300rpx; background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 16rpx; padding: 20rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); line-height: 1.6; }
-.word-count { font-size: 22rpx; color: rgba(0,0,0,0.4); text-align: right; display: block; margin-top: 8rpx; }
+.content-input { width: 100%; height: 300rpx; background: #FCFBF8; border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; padding: 20rpx; font-size: 28rpx; color: #16191B; line-height: 1.6; box-sizing: border-box; }
+.word-count { font-size: 22rpx; color: #999488; text-align: right; display: block; margin-top: 8rpx; }
 
 .image-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12rpx; min-width: 0; }
-.image-item { width: auto; max-width: 100%; height: 200rpx; min-width: 0; background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 12rpx; display: flex; align-items: center; justify-content: center; position: relative; box-sizing: border-box; }
+.image-item { width: auto; max-width: 100%; height: 200rpx; min-width: 0; background: #FCFBF8; border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; display: flex; align-items: center; justify-content: center; position: relative; box-sizing: border-box; }
 .image-placeholder { width: 48rpx; height: 48rpx; }
-.image-delete { position: absolute; top: 8rpx; right: 8rpx; width: 40rpx; height: 40rpx; background: rgba(0,0,0,0.6); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.image-delete text { font-size: 20rpx; color: #333333; }
-.image-add { width: auto; max-width: 100%; height: 200rpx; min-width: 0; background: rgba(255,255,255,0.04); border: 2rpx dashed rgba(255,255,255,0.15); border-radius: 12rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }
-.add-icon { font-size: 48rpx; color: rgba(255,255,255,0.3); }
-.add-text { font-size: 22rpx; color: rgba(0,0,0,0.4); margin-top: 8rpx; }
+.image-delete { position: absolute; top: 8rpx; right: 8rpx; width: 40rpx; height: 40rpx; background: rgba(22,25,27,.72); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #FCFBF8; }
+.image-delete text { font-size: 20rpx; color: #FCFBF8; }
+.image-add { width: auto; max-width: 100%; height: 200rpx; min-width: 0; background: transparent; border: 1rpx dashed rgba(22,25,27,.28); border-radius: 4rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }
+.add-icon { font-size: 48rpx; font-weight: 300; color: #999488; }
+.add-text { font-size: 22rpx; color: #999488; margin-top: 8rpx; }
 
-.notice { background: rgba(245,158,11,0.08); border: 1rpx solid rgba(245,158,11,0.15); border-radius: 16rpx; padding: 20rpx; margin-bottom: 24rpx; }
-.notice-title { font-size: 26rpx; font-weight: bold; color: #FBBF24; display: block; margin-bottom: 12rpx; }
-.notice-item { font-size: 24rpx; color: rgba(255,255,255,0.6); display: block; margin-bottom: 8rpx; }
+.notice { background: #FCFBF8; border: 1rpx solid rgba(22,25,27,.12); border-left: 3rpx solid #A88A58; border-radius: 2rpx; padding: 20rpx; margin-bottom: 24rpx; }
+.notice-title { font-size: 26rpx; font-weight: 600; color: #735D3C; display: block; margin-bottom: 12rpx; }
+.notice-item { font-size: 24rpx; color: #5E6264; display: block; margin-bottom: 8rpx; line-height: 1.55; }
 
-.submit-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 24rpx; background: #12121A; border-top: 1rpx solid rgba(0,0,0,0.06); }
-.submit-btn { width: 100%; height: 80rpx; background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 40rpx; font-size: 32rpx; font-weight: bold; color: #333333; border: none; }
-.submit-btn[disabled] { opacity: 0.5; }
+.submit-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 20rpx 24rpx; padding-bottom: calc(20rpx + env(safe-area-inset-bottom)); background: #FCFBF8; border-top: 1rpx solid rgba(22,25,27,.12); }
+.submit-btn { width: 100%; height: 84rpx; line-height: 84rpx; background: #5A2530; border-radius: 4rpx; font-size: 30rpx; font-weight: 600; letter-spacing: .08em; color: #FCFBF8; border: none; }
+.submit-btn::after { border: none; }
+.submit-btn[disabled] { background: #D8D2C8; color: #FCFBF8; opacity: 1; }
 
 /* 发布页的图片网格改为三列自适应，窄屏下不再把上传入口推出容器。 */
 .section,

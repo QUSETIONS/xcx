@@ -74,10 +74,10 @@ export const contrastColors = computed(() => highContrast.value ? {
   bg: '#FFFFFF',
   primary: '#D94A1A' // 加深的橙色，对比度更高
 } : {
-  text: 'rgba(0,0,0,0.85)',
-  textSecondary: 'rgba(0,0,0,0.5)',
-  bg: '#F5F6FA',
-  primary: '#FF6B35'
+  text: '#17232D',
+  textSecondary: '#626B6D',
+  bg: '#F6F2EA',
+  primary: '#5A2530'
 })
 
 /** 当前字体档位标签 */

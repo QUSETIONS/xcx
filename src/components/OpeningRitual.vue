@@ -7,7 +7,7 @@
     ]"
     role="status"
     aria-live="polite"
-    aria-label="媒合智联正在打开"
+    aria-label="MediaMatch 正在打开"
     @touchmove.stop.prevent="blockScroll"
     @wheel.stop.prevent="blockScroll"
   >
@@ -19,14 +19,14 @@
         <view class="opening-ritual__stage-mark opening-ritual__stage-mark--bottom" />
         <view class="opening-ritual__stage-mark opening-ritual__stage-mark--left" />
         <view class="opening-ritual__edition">
-          <text>MEDIAMATCH / ATELIER 01</text>
+          <text>媒合智联 · 合作网络 01</text>
           <text>上海 · 2024</text>
         </view>
         <view class="opening-ritual__card-shadow" />
         <view class="opening-ritual__card">
           <view class="opening-ritual__card-edge" />
           <view class="opening-ritual__card-topline">
-            <text>MEDIA / MATCH</text>
+            <text>媒合智联</text>
             <text>01</text>
           </view>
           <view class="opening-ritual__card-seal-frame">
@@ -48,9 +48,8 @@
       </view>
 
       <view class="opening-ritual__lockup">
-        <text class="opening-ritual__name">MEDIAMATCH</text>
+        <text class="opening-ritual__name">MediaMatch</text>
         <view class="opening-ritual__lockup-rule"><view /></view>
-        <text class="opening-ritual__caption">媒合智联</text>
       </view>
 
       <view class="opening-ritual__footer">
@@ -105,42 +104,11 @@ function skip() {
   complete()
 }
 
-const scrollLockTargets = []
-
-function lockPageScroll() {
-  if (typeof document === 'undefined') return
-
-  const targets = [document.documentElement, document.body, document.querySelector('#app')].filter(Boolean)
-  targets.forEach((element) => {
-    scrollLockTargets.push({
-      element,
-      overflow: element.style.overflow,
-      overflowY: element.style.overflowY,
-      overscrollBehavior: element.style.overscrollBehavior,
-      touchAction: element.style.touchAction
-    })
-    element.style.overflow = 'hidden'
-    element.style.overflowY = 'hidden'
-    element.style.overscrollBehavior = 'none'
-    element.style.touchAction = 'none'
-  })
-}
-
-function unlockPageScroll() {
-  scrollLockTargets.splice(0).forEach(({ element, overflow, overflowY, overscrollBehavior, touchAction }) => {
-    element.style.overflow = overflow
-    element.style.overflowY = overflowY
-    element.style.overscrollBehavior = overscrollBehavior
-    element.style.touchAction = touchAction
-  })
-}
-
 function blockScroll(event) {
   event?.preventDefault?.()
 }
 
 onMounted(() => {
-  lockPageScroll()
   // 首屏数据已并行加载，开屏只保留一次轻量品牌过渡，不能占住用户入口。
   later(() => { if (!done) phase.value = 'drawing' }, OPENING_TIMING.drawing)
   later(() => { if (!done) phase.value = 'locked' }, OPENING_TIMING.locked)
@@ -149,7 +117,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   timers.forEach(clearTimeout)
-  unlockPageScroll()
 })
 </script>
 
@@ -202,7 +169,7 @@ onBeforeUnmount(() => {
   border: 2rpx solid #B49460;
   border-radius: 4rpx;
   background: #351A20;
-  box-shadow: 0 26rpx 54rpx rgba(62, 25, 34, .2);
+  box-shadow: none;
   transform: translateZ(0);
   transform-style: preserve-3d;
 }
@@ -223,7 +190,7 @@ onBeforeUnmount(() => {
 
 .opening-ritual__stage::after {
   inset: 0;
-  background: radial-gradient(circle at 50% 44%, rgba(180, 148, 96, .15), transparent 42%), linear-gradient(135deg, rgba(255, 241, 214, .05), transparent 45%);
+  background: transparent;
   opacity: .9;
 }
 
@@ -262,7 +229,7 @@ onBeforeUnmount(() => {
   height: 2rpx;
   border: 0;
   background: #F9E9C1;
-  box-shadow: 0 0 14rpx 4rpx rgba(249, 233, 193, .48);
+  box-shadow: none;
 }
 
 .opening-ritual__stage-mark {
@@ -318,8 +285,8 @@ onBeforeUnmount(() => {
   width: 58%;
   height: 61%;
   border: 2rpx solid #B49460;
-  background: linear-gradient(135deg, #F8F2E8 0%, #EEE4D5 100%);
-  box-shadow: 8rpx 22rpx 34rpx rgba(18, 7, 10, .32);
+  background: #F8F2E8;
+  box-shadow: none;
   opacity: 0;
   transform: translate3d(-50%, 56%, 0) rotateX(16deg) rotateZ(-4deg);
   transform-origin: center bottom;
@@ -467,7 +434,7 @@ onBeforeUnmount(() => {
   left: -28%;
   width: 18%;
   height: 136%;
-  background: linear-gradient(90deg, transparent, rgba(255, 241, 202, .36), transparent);
+  background: transparent;
   opacity: 0;
   transform: rotate(18deg) skewX(-10deg);
   pointer-events: none;
@@ -500,7 +467,7 @@ onBeforeUnmount(() => {
 }
 
 .opening-ritual--locked .opening-ritual__card {
-  box-shadow: 7rpx 15rpx 28rpx rgba(18, 7, 10, .22), 0 0 0 1rpx rgba(226, 196, 137, .12);
+  box-shadow: 0 0 0 1rpx rgba(226, 196, 137, .12);
   transform: translate3d(-50%, 0, 0) rotateX(0deg) rotateZ(0deg);
 }
 

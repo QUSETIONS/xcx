@@ -61,7 +61,7 @@
       <view v-for="item in resource.related" :key="item._id" class="related-item" @tap="goRelated(item._id)">
         <view class="related-file"><text>{{ fileLabel(item.file_type) }}</text></view>
         <view class="related-copy"><text class="related-title">{{ item.title }}</text><text class="related-meta">{{ item.file_type || '在线资料' }} · {{ item.file_size || '—' }}</text></view>
-        <text class="related-arrow">›</text>
+        <text class="related-arrow mm-chevron"></text>
       </view>
     </view>
 
@@ -220,7 +220,7 @@ async function downloadH5File(url) {
   const anchor = document.createElement('a')
   const suffix = String(resource.value?.file_type || 'html').replace(/[^a-z0-9]+/gi, '').toLowerCase() || 'html'
   anchor.href = objectUrl
-  anchor.download = `${String(resource.value?.title || '媒合智联资料').replace(/[\\/:*?"<>|]/g, '_')}.${suffix}`
+  anchor.download = `${String(resource.value?.title || 'MediaMatch资料').replace(/[\\/:*?"<>|]/g, '_')}.${suffix}`
   anchor.rel = 'noopener'
   document.body.appendChild(anchor)
   anchor.click()
@@ -300,38 +300,38 @@ function fileLabel(type) { return String(type || 'FILE').toUpperCase().slice(0, 
 </script>
 
 <style lang="scss" scoped>
-.detail-page { min-height: 100vh; background: #F5F6FA; padding: 24rpx; padding-bottom: 160rpx; }
+.detail-page { min-height: 100vh; background: #f6f3ec; padding: 24rpx; padding-bottom: 160rpx; }
 
-.info-card { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }
+.info-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: none; }
 .info-title { font-size: 36rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 16rpx; }
 .info-tags { display: flex; }
-.tag { font-size: 22rpx; color: rgba(0,0,0,0.6); background: #F5F6FA; padding: 8rpx 16rpx; border-radius: 12rpx; }
+.tag { font-size: 22rpx; color: rgba(0,0,0,0.6); background: #f6f3ec; padding: 8rpx 16rpx; border-radius: 6rpx; }
 
-.stats-card { display: flex; background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }
+.stats-card { display: flex; background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: none; }
 .stat-item { flex: 1; display: flex; flex-direction: column; align-items: center; }
 .stat-val { font-size: 32rpx; font-weight: bold; color: #FF6B35; }
 .stat-label { font-size: 22rpx; color: rgba(0,0,0,0.5); margin-top: 4rpx; }
 
-.desc-card, .preview-card { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }
-.content-card { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }
+.desc-card, .preview-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: none; }
+.content-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: none; }
 .card-label { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 16rpx; }
 .desc-text { font-size: 28rpx; color: rgba(0,0,0,0.6); line-height: 1.7; }
 .content-rich { display: block; color: rgba(0,0,0,0.68); font-size: 28rpx; line-height: 1.8; }
 
-.preview-box { display: flex; align-items: center; padding: 24rpx; background: #F5F6FA; border-radius: 16rpx; }
+.preview-box { display: flex; align-items: center; padding: 24rpx; background: #f6f3ec; border-radius: 6rpx; }
 .preview-icon { width: 48rpx; height: 48rpx; }
 .preview-name { font-size: 24rpx; color: rgba(0,0,0,0.6); }
 
-.download-tips { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }
+.download-tips { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: none; }
 .tips-title { font-size: 26rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 12rpx; }
 .tips-item { font-size: 24rpx; color: rgba(0,0,0,0.5); line-height: 2; display: block; }
-.related-card { background: #FFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }.related-head { display: flex; align-items: center; justify-content: space-between; }.related-head .card-label { margin-bottom: 0; }.related-count { color: #A0AABD; font-size: 20rpx; }.related-item { display: flex; align-items: center; padding: 18rpx 0 2rpx; border-top: 1rpx solid #F0F2F6; margin-top: 16rpx; }.related-file { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; border-radius: 16rpx; color: #6573DC; background: #EEF0FF; font-size: 16rpx; font-weight: 800; }.related-copy { flex: 1; min-width: 0; margin-left: 14rpx; }.related-title { display: block; overflow: hidden; color: rgba(0,0,0,.76); font-size: 24rpx; text-overflow: ellipsis; white-space: nowrap; }.related-meta { display: block; margin-top: 5rpx; color: #A0AABD; font-size: 19rpx; }.related-arrow { margin-left: 10rpx; color: #A0AABD; font-size: 34rpx; }
+.related-card { background: #FFF; border-radius: 8rpx; padding: 24rpx; margin-bottom: 12rpx; box-shadow: none; }.related-head { display: flex; align-items: center; justify-content: space-between; }.related-head .card-label { margin-bottom: 0; }.related-count { color: #b3ab9c; font-size: 20rpx; }.related-item { display: flex; align-items: center; padding: 18rpx 0 2rpx; border-top: 1rpx solid #efe9df; margin-top: 16rpx; }.related-file { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; border-radius: 6rpx; color: #5a2530; background: #f5f0e8; font-size: 16rpx; font-weight: 600; }.related-copy { flex: 1; min-width: 0; margin-left: 14rpx; }.related-title { display: block; overflow: hidden; color: rgba(0,0,0,.76); font-size: 24rpx; text-overflow: ellipsis; white-space: nowrap; }.related-meta { display: block; margin-top: 5rpx; color: #b3ab9c; font-size: 19rpx; }.related-arrow { margin-left: 10rpx; color: #b3ab9c; font-size: 34rpx; }
 
-.action-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; padding: 16rpx 24rpx; padding-bottom: calc(16rpx + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 1rpx solid rgba(0,0,0,0.06); box-shadow: 0 -4rpx 12rpx rgba(0,0,0,0.04); }
-.collect-btn { padding: 20rpx 32rpx; background: #F5F6FA; border-radius: 24rpx; font-size: 28rpx; color: rgba(0,0,0,0.6); }
-.download-btn { flex: 1; background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 24rpx; text-align: center; padding: 20rpx; }
+.action-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; padding: 16rpx 24rpx; padding-bottom: calc(16rpx + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 1rpx solid rgba(0,0,0,0.06); box-shadow: none; }
+.collect-btn { padding: 20rpx 32rpx; background: #f6f3ec; border-radius: 8rpx; font-size: 28rpx; color: rgba(0,0,0,0.6); }
+.download-btn { flex: 1; background: #5A2530; border-radius: 8rpx; text-align: center; padding: 20rpx; }
 .download-btn text { font-size: 28rpx; color: #FFFFFF; font-weight: bold; }
-.download-btn.free { background: linear-gradient(135deg, #10B981, #34D399); }
+.download-btn.free { background: #5E6B4E; }
 .detail-state { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20rpx; color: rgba(0,0,0,0.5); font-size: 28rpx; }
 .detail-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }

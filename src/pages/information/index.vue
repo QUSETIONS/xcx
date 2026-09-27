@@ -4,7 +4,7 @@
       <view class="news-header"><view class="news-header-main"><text class="page-title">资讯</text><button class="refresh-button" :disabled="loading" @tap="load">{{ loading ? '更新中' : '刷新' }}</button></view><text class="today">{{ today }}</text><text class="news-subtitle">行业快讯 · 活动信息</text></view>
       <view class="news-panel">
         <view class="section-heading"><text class="section-title">行业与市场快讯</text><text class="section-count">{{ news.length }} 条资讯</text></view>
-        <text class="editorial-note">行业动态 · 股市资讯 · 投教资料。日期为原文发布日期，非实时行情，不构成投资建议。</text>
+        <text class="editorial-note">{{ news.length ? `最近更新：${newsTime(news[0].published_at)}。` : '' }}行业动态 · 股市资讯 · 投教资料。日期为原文发布日期，非实时行情，不构成投资建议。</text>
         <view v-if="loading && !news.length" class="empty-state">正在加载快讯…</view>
         <view v-else-if="newsError" class="empty-state"><text>快讯暂时加载失败</text><button @tap="load">重新加载</button></view>
         <scroll-view v-else-if="news.length" scroll-y class="news-feed">
@@ -18,14 +18,14 @@
     </view>
 
     <view class="activities-half">
-      <view class="section-heading"><text class="section-title">活动</text><text class="section-count">{{ activities.length }} 项</text></view>
+      <view class="section-heading"><text class="section-title">活动</text><text class="section-count">{{ activities.length }} 项{{ activities.length && !openActivityCount ? ' · 暂无开放报名' : openActivityCount ? ` · ${openActivityCount} 项可参与` : '' }}</text></view>
       <view v-if="loading && !activities.length" class="empty-state">正在加载活动…</view>
       <view v-else-if="activityError" class="empty-state"><text>活动暂时加载失败</text><button @tap="load">重新加载</button></view>
       <view v-else-if="!activities.length" class="empty-state">暂无开放活动，敬请关注后续更新。</view>
       <view v-else class="activity-list">
         <view v-for="item in activities" :key="item.id || item._id" class="activity-card">
           <view v-if="validImage(item.cover)" class="activity-cover" @tap="openActivity(item)"><image :src="item.cover" mode="aspectFill" /><text class="activity-badge">{{ item.ended ? '已结束' : item.tag || '开放中' }}</text></view>
-          <view v-else class="activity-cover activity-poster" @tap="openActivity(item)"><text class="activity-badge">{{ item.ended ? '已结束' : item.tag || '活动信息' }}</text><text class="poster-kicker">MEDIA MATCH</text><text class="poster-topic">{{ item.category || '交流活动' }}</text><text class="poster-city">{{ item.city || '线上交流' }}</text></view>
+          <view v-else class="activity-cover activity-poster" @tap="openActivity(item)"><text class="activity-badge">{{ item.ended ? '已结束' : item.tag || '活动信息' }}</text><text class="poster-kicker">媒合智联</text><text class="poster-topic">{{ item.category || '交流活动' }}</text><text class="poster-city">{{ item.city || '线上交流' }}</text></view>
           <view class="activity-copy"><text class="activity-title" @tap="openActivity(item)">{{ item.title }}</text><text class="activity-desc">{{ activitySummary(item) }}</text><view class="activity-bottom"><view class="activity-meta"><text class="activity-category">{{ item.category || item.tag || '平台活动' }} · {{ item.tag || '活动' }}</text><text>{{ item.end || '时间以活动说明为准' }}{{ item.city ? ' · ' + item.city : '' }}</text><text v-if="item.registration_count != null">已有 {{ item.registration_count }} 人报名</text></view><button class="join-button" @tap="openActivity(item)">{{ !isActivityPreview(item) && !item.ended && !item.started && (item.group_id || validSignup(item.signup_url)) ? '立即参与' : '查看详情' }}</button></view></view>
         </view>
       </view>
@@ -48,6 +48,7 @@ const activityError = ref(false)
 const selectedNews = ref(null)
 const today = ref('')
 const hasSourceUrl = computed(() => /^https?:\/\//i.test(selectedNews.value?.source_url || ''))
+const openActivityCount = computed(() => activities.value.filter(item => !isActivityPreview(item) && !item.ended && !item.started && (item.group_id || validSignup(item.signup_url))).length)
 const asList = (value) => Array.isArray(value) ? value : Array.isArray(value?.list) ? value.list : []
 async function load() {
   if (loading.value) return
@@ -90,14 +91,14 @@ onMounted(load)
 .refresh-button::after, .news-item::after, .join-button::after, .close-button::after, .source-button::after, .empty-state button::after { border: 0; }
 .today { display: block; margin-top: 16px; color: var(--ink-soft, #626b6d); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: .03em; }
 .news-subtitle { display: block; margin-top: 5px; color: var(--ink-muted, #968f83); font-size: 13px; }
-.news-panel { box-sizing: border-box; position: relative; margin: 0; padding: 24px 0 0; border-radius: 0; background: transparent; box-shadow: none; }
+.news-panel { box-sizing: border-box; position: relative; margin: 20px 0 0; padding: 20px; border: 1px solid var(--line-soft); border-radius: 4px; background: var(--surface); box-shadow: none; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .section-title { padding-left: 11px; border-left: 2px solid var(--accent, #b49460); color: var(--ink, #17232d); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 22px; font-weight: 400; letter-spacing: -.025em; line-height: 1.25; }
 .section-count { color: var(--ink-muted, #968f83); font-size: 12px; white-space: nowrap; }
 .news-feed { height: 240px; max-height: 30vh; }
 .editorial-note { display: block; margin: -4px 0 10px; color: #626b6d; font-size: 11px; line-height: 1.6; }
-.activity-poster { display: flex; box-sizing: border-box; flex-direction: column; justify-content: center; gap: 10px; padding: 30px 16px 12px; background: linear-gradient(135deg, #eee4d4, #fcfaf5); border: 1px solid #dfd1b9; color: #5a2530; }
-.poster-kicker { font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .1em; color: #8b7655; }
+.activity-poster { display: flex; box-sizing: border-box; flex-direction: column; justify-content: center; gap: 10px; padding: 30px 16px 12px; background: #A88A58; border: 1px solid #dfd1b9; color: #5a2530; }
+.poster-kicker { font-size: 9px; letter-spacing: .34em; color: #8b7655; }
 .poster-topic { font-family: 'Songti SC', serif; font-size: 22px; line-height: 1.3; }
 .poster-city { font-size: 12px; color: #626b6d; }
 .news-item { display: block; width: 100%; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line-soft, rgba(23, 35, 45, .075)); border-radius: 0; background: transparent; text-align: left; line-height: 1.6; }
@@ -107,9 +108,9 @@ onMounted(load)
 .news-summary { display: block; margin-top: 5px; color: var(--ink-soft, #626b6d); font-size: 13px; line-height: 1.55; }
 .activities-half { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line, rgba(23, 35, 45, .13)); }
 .activity-list { display: flex; flex-direction: column; gap: 10px; }
-.activity-card { display: flex; gap: 18px; min-width: 0; padding: 16px; border: 1px solid var(--line-soft, rgba(23, 35, 45, .075)); border-radius: 6px; background: var(--surface, #fcfaf5); }
+.activity-card { display: flex; gap: 18px; min-width: 0; padding: 18px; border: 1px solid var(--line-soft, rgba(23, 35, 45, .075)); border-radius: 4px; background: var(--surface, #fcfaf5); }
 .activity-card:active { opacity: .86; }
-.activity-cover { position: relative; width: 180px; height: 140px; flex-shrink: 0; overflow: hidden; border-radius: 3px; background: var(--surface-muted, #eee7da); }
+.activity-cover { position: relative; width: 180px; height: 140px; flex-shrink: 0; overflow: hidden; border-radius: 4px; background: var(--surface-muted, #eee7da); }
 .activity-cover image { width: 100%; height: 100%; }
 .activity-cover image.activity-icon { width: 50%; height: 50%; margin: 25%; }
 .activity-badge { position: absolute; top: 0; left: 0; padding: 4px 8px; background: var(--brand, #5a2530); color: var(--surface, #fcfaf5); font-size: 11px; }
@@ -120,13 +121,13 @@ onMounted(load)
 .activity-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; }
 .activity-meta { display: flex; min-width: 0; flex-direction: column; gap: 4px; color: var(--ink-muted, #968f83); font-size: 11px; line-height: 1.45; }
 .activity-category { color: var(--brand, #5a2530); font-size: 12px; }
-.join-button, .source-button { flex-shrink: 0; margin: 0; padding: 7px 16px; border-radius: 4px; background: var(--brand, #5a2530); color: var(--surface, #fcfaf5); font-size: 13px; line-height: 1.5; }
+.join-button, .source-button { display: flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 40px; box-sizing: border-box; margin: 0; padding: 8px 16px; border-radius: 3px; background: var(--brand, #5a2530); color: var(--surface, #fcfaf5); font-size: 13px; line-height: 1.5; }
 .join-button:active, .source-button:active { background: var(--brand-deep, #3e1922); }
 .empty-state { display: flex; min-height: 160px; align-items: center; justify-content: center; flex-direction: column; gap: 12px; color: var(--ink-muted, #968f83); font-size: 14px; text-align: center; }
 .empty-state button { padding: 5px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--brand); font-size: 13px; }
 .empty-hint { font-size: 12px; }
 .detail-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(23, 35, 45, .58); }
-.news-detail { box-sizing: border-box; width: 100%; max-width: 680px; padding: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface, #fcfaf5); }
+.news-detail { box-sizing: border-box; width: 100%; max-width: 680px; padding: 24px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface, #fcfaf5); }
 .detail-scroll { height: 50vh; max-height: 60vh; }
 .close-button { margin: 0; padding: 4px 12px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--brand); font-size: 13px; }
 .detail-title { display: block; margin: 12px 0; color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 22px; font-weight: 400; line-height: 1.5; }
@@ -134,6 +135,7 @@ onMounted(load)
 @media (max-width: 540px) {
   .information-page { padding-right: 16px; padding-left: 16px; }
   .news-half { padding-top: 14px; }
+  .news-panel { padding: 16px; }
   .page-title { font-size: 27px; }
   .section-title { font-size: 20px; }
   .news-feed { height: 220px; max-height: 30vh; }

@@ -20,15 +20,15 @@ export const AGENT_CATEGORY_RULES = Object.freeze([
   { id: 'cat_14', name: '医药大健康', pattern: /医药|医疗|大健康|生物科技|生物医药|器械|药品|精准医疗|健康管理/i },
   { id: 'cat_15', name: '先进制造', pattern: /先进制造|工业机器人|智能制造|工厂|自动化|工业软件|高端装备|新能源汽车/i },
   { id: 'cat_11', name: '投融资与资本', pattern: /投资人|融资|资本|资本路演|融资路演|基金|财务顾问|并购|股权/i },
-  { id: 'cat_07', name: '达人种草', pattern: /达人|种草|KOC|KOL|小红书|美妆|社交媒体营销/i },
-  { id: 'cat_02', name: '直播带货', pattern: /直播|带货|主播|直播间/ },
-  { id: 'cat_08', name: '视频制作', pattern: /视频|拍摄|影视|宣传片|摄影/ },
+  { id: 'cat_07', name: '人才与组织', pattern: /人才|招聘|组织发展|团队搭建|人力资源|达人|种草|KOC|KOL|小红书|美妆|社交媒体营销/i },
+  { id: 'cat_02', name: '商业增长', pattern: /商业增长|市场拓展|销售增长|直播|带货|主播|直播间/ },
+  { id: 'cat_08', name: '产品与研发', pattern: /产品研发|产品设计|技术研发|原型|测试验证|视频|拍摄|影视|宣传片|摄影/ },
   { id: 'cat_09', name: '活动策划', pattern: /活动|展会|发布会|会展|路演/ },
-  { id: 'cat_05', name: '线下媒体', pattern: /线下媒体|户外媒体/ },
-  { id: 'cat_04', name: '线上媒体', pattern: /线上媒体|信息流|广告投放|公众号|媒体投放/ },
-  { id: 'cat_01', name: '品牌公关', pattern: /品牌|公关|设计|视觉|VI|logo|包装|舆情/i },
+  { id: 'cat_05', name: '线下渠道', pattern: /线下渠道|线下媒体|户外媒体/ },
+  { id: 'cat_04', name: '数字渠道', pattern: /数字渠道|线上媒体|信息流|广告投放|公众号|媒体投放/ },
+  { id: 'cat_01', name: '企业战略', pattern: /企业战略|战略规划|商业模式|品牌|公关|设计|视觉|VI|logo|包装|舆情/i },
   { id: 'cat_03', name: '企业服务', pattern: /技术|开发|小程序|软件|系统|培训|内训|研究报告|白皮书|咨询/ },
-  { id: 'cat_06', name: '代运营', pattern: /内容|运营|短视频|社区|代运营|社群|新媒体/ },
+  { id: 'cat_06', name: '运营服务', pattern: /内容|运营|短视频|社区|代运营|社群|新媒体/ },
   { id: 'cat_10', name: '渠道资源', pattern: /供应链|采购|渠道|经销商|业务下游|产业链|供应商/ }
 ])
 
@@ -172,6 +172,15 @@ export function normalizeAgentResult(value = {}, options = {}) {
     confidence: Number.isFinite(confidence) ? Math.max(0, Math.min(1, confidence > 1 ? confidence / 100 : confidence)) : 0,
     matches: normalizeAgentMatches(source.matches),
     usage_credit: normalizeUsageCredit(source.usage_credit)
+  }
+  if (source.agent_runtime && typeof source.agent_runtime === 'object') {
+    normalized.agent_runtime = {
+      model_id: text(source.agent_runtime.model_id, '', 80),
+      model_label: text(source.agent_runtime.model_label, '', 100),
+      provider: text(source.agent_runtime.provider, '', 60),
+      reasoning_effort: text(source.agent_runtime.reasoning_effort, '', 20),
+      reasoning_label: text(source.agent_runtime.reasoning_label, '', 30)
+    }
   }
   normalized.quality = scoreAgentQuality(normalized, options)
   return normalized

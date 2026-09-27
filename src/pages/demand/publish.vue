@@ -3,12 +3,12 @@
     <view class="notice-bar">
       <image class="notice-icon" src="/static/icons/alert.svg" mode="aspectFit" />
       <text class="notice-text">{{ isEdit ? t('demandPublish.noticeEdit') : t('demandPublish.noticePublish') }}</text>
-      <text class="notice-link" @tap="showHelp = true">{{ t('demandPublish.guide') }} ›</text>
+      <text class="notice-link" @tap="showHelp = true">{{ t('demandPublish.guide') }}</text>
     </view>
 
     <view v-if="draftContext" class="draft-context-card">
       <view class="draft-context-head">
-        <view class="draft-context-title"><text class="draft-context-mark">✦</text><text>{{ draftContext.source === 'agent' ? (draftContext.fallback ? '已按当前内容带入' : '需求整理已带入') : '已恢复上次草稿' }}</text></view>
+        <view class="draft-context-title"><text class="draft-context-mark mm-mark"></text><text>{{ draftContext.source === 'agent' ? (draftContext.fallback ? '已按当前内容带入' : '需求整理已带入') : '已恢复上次草稿' }}</text></view>
         <text class="draft-context-close" @tap="dismissDraftContext">×</text>
       </view>
       <text class="draft-context-desc">{{ draftContext.source === 'agent' ? (draftContext.fallback ? '服务暂时没响应，先按关键词把内容带进来了；你可以继续修改并发布。' : '标题、地区和原话已填好，继续补充关键细节就能发布。') : '上次填写的内容已恢复，你可以接着修改。' }}</text>
@@ -38,7 +38,7 @@
         <text class="form-label">{{ t('demandPublish.regionLabel') }}</text>
         <view class="form-select" @tap="showRegionPicker = true">
           <text :class="{ placeholder: !form.region }">{{ regionName(form.region) || t('demandPublish.selectRegion') }}</text>
-          <text class="select-arrow">▸</text>
+          <text class="select-arrow mm-chevron"></text>
         </view>
       </view>
 
@@ -46,7 +46,7 @@
         <text class="form-label">{{ t('demandPublish.categoryLabel') }}</text>
         <view class="form-select" @tap="showCategoryPicker = true">
           <text :class="{ placeholder: !form.category_name }">{{ categoryName(form.category_id, form.category_name) || t('demandPublish.selectCategory') }}</text>
-          <text class="select-arrow">▸</text>
+          <text class="select-arrow mm-chevron"></text>
         </view>
       </view>
 
@@ -121,7 +121,7 @@
     <!-- 地区选择 -->
     <view v-if="showRegionPicker" class="picker-mask" @tap="showRegionPicker = false">
       <view class="picker-panel" @tap.stop>
-        <view class="picker-header"><text>{{ t('listPage.selectRegion') }}</text><text class="picker-close" @tap="showRegionPicker = false">✕</text></view>
+        <view class="picker-header"><text>{{ t('listPage.selectRegion') }}</text><text class="picker-close mm-close" @tap="showRegionPicker = false"></text></view>
         <view class="picker-grid">
           <view class="picker-opt" :class="{ active: form.region === r }" v-for="r in regions" :key="r" @tap="form.region = r; showRegionPicker = false"><text>{{ regionName(r) }}</text></view>
         </view>
@@ -131,7 +131,7 @@
     <!-- 分类选择 -->
     <view v-if="showCategoryPicker" class="picker-mask" @tap="showCategoryPicker = false">
       <view class="picker-panel" @tap.stop>
-        <view class="picker-header"><text>{{ t('listPage.selectCategory') }}</text><text class="picker-close" @tap="showCategoryPicker = false">✕</text></view>
+        <view class="picker-header"><text>{{ t('listPage.selectCategory') }}</text><text class="picker-close mm-close" @tap="showCategoryPicker = false"></text></view>
         <view class="picker-grid">
           <view class="picker-opt" :class="{ active: form.category_id === c.id }" v-for="c in categories" :key="c.id" @tap="form.category_id = c.id; form.category_name = c.name; showCategoryPicker = false"><text>{{ c.icon }} {{ categoryName(c.id, c.name) }}</text></view>
         </view>
@@ -141,7 +141,7 @@
     <!-- 发布须知 -->
     <view v-if="showHelp" class="picker-mask" @tap="showHelp = false">
       <view class="picker-panel" @tap.stop>
-        <view class="picker-header"><text>{{ t('demandPublish.guideTitle') }}</text><text class="picker-close" @tap="showHelp = false">✕</text></view>
+        <view class="picker-header"><text>{{ t('demandPublish.guideTitle') }}</text><text class="picker-close mm-close" @tap="showHelp = false"></text></view>
         <view class="help-list">
           <text class="help-item">{{ t('demandPublish.help1') }}</text>
           <text class="help-item">{{ t('demandPublish.help2') }}</text>
@@ -392,14 +392,14 @@ const submitForm = guardClick(doSubmit, 1500)
 </script>
 
 <style lang="scss" scoped>
-.publish-page { min-height: 100vh; background: #F5F6FA; padding-bottom: 160rpx; }
+.publish-page { min-height: 100vh; background: #f6f3ec; padding-bottom: 160rpx; }
 
-.notice-bar { display: flex; align-items: center; padding: 16rpx 24rpx; margin: 16rpx 24rpx 0; background: rgba(245,158,11,0.1); border: 1rpx solid rgba(245,158,11,0.2); border-radius: 16rpx; }
+.notice-bar { display: flex; align-items: center; padding: 16rpx 24rpx; margin: 16rpx 24rpx 0; background: rgba(245,158,11,0.1); border: 1rpx solid rgba(245,158,11,0.2); border-radius: 6rpx; }
 .notice-icon { display: block; width: 28rpx; height: 28rpx; flex: 0 0 28rpx; }
 .notice-text { flex: 1; font-size: 22rpx; color: #F59E0B; }
 .notice-link { font-size: 22rpx; color: #FF6B35; }
 
-.draft-context-card { margin: 16rpx 24rpx 0; padding: 18rpx 20rpx; border: 1rpx solid rgba(101,115,220,.2); border-radius: 16rpx; background: linear-gradient(135deg, rgba(101,115,220,.08), rgba(255,255,255,.92)); }
+.draft-context-card { margin: 16rpx 24rpx 0; padding: 18rpx 20rpx; border: 1rpx solid rgba(101,115,220,.2); border-radius: 6rpx; background: rgba(31, 36, 39, 0.08); }
 .draft-context-head, .draft-context-title { display: flex; align-items: center; }
 .draft-context-head { justify-content: space-between; gap: 12rpx; }
 .draft-context-title { gap: 7rpx; color: #3d4874; font-size: 25rpx; font-weight: 700; }
@@ -413,32 +413,32 @@ const submitForm = guardClick(doSubmit, 1500)
 
 .form-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
 .form-label-row .form-label { margin-bottom: 0; }
-.agent-focus-card { border: 1rpx solid rgba(255,107,53,.22); box-shadow: 0 4rpx 14rpx rgba(255,107,53,.06); }
+.agent-focus-card { border: 1rpx solid rgba(255,107,53,.22); box-shadow: none; }
 .agent-field-badge { padding: 5rpx 9rpx; border-radius: 8rpx; color: #ed7650; background: #fff1eb; font-size: 20rpx; }
 .agent-field-hint { display: block; margin-top: 10rpx; color: #ed7650; font-size: 21rpx; }
 
 .form-wrap { padding: 16rpx 24rpx; }
-.form-card { background: #FFFFFF; border-radius: 16rpx; padding: 20rpx; margin-bottom: 12rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); }
+.form-card { background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; box-shadow: none; }
 .form-label { display: block; margin-bottom: 12rpx; color: rgba(0,0,0,0.85); font-family: inherit; font-size: 26rpx; font-weight: 700; line-height: 1.35; }
-.form-input { display: block; width: 100%; height: 80rpx; min-height: 80rpx; box-sizing: border-box; padding: 14rpx 2rpx 12rpx; border: 0; border-bottom: 1rpx solid #F5F6FA; border-radius: 0; color: rgba(0,0,0,0.85); background: transparent; font-family: inherit; font-size: 28rpx; font-weight: 500; line-height: 1.45; vertical-align: middle; }
-.form-textarea { display: block; width: 100%; min-height: 200rpx; box-sizing: border-box; padding: 14rpx 2rpx; border: 0; border-bottom: 1rpx solid #F5F6FA; border-radius: 0; color: rgba(0,0,0,0.85); background: transparent; font-family: inherit; font-size: 28rpx; font-weight: 500; line-height: 1.6; }
+.form-input { display: block; width: 100%; height: 80rpx; min-height: 80rpx; box-sizing: border-box; padding: 14rpx 2rpx 12rpx; border: 0; border-bottom: 1rpx solid #f6f3ec; border-radius: 0; color: rgba(0,0,0,0.85); background: transparent; font-family: inherit; font-size: 28rpx; font-weight: 500; line-height: 1.45; vertical-align: middle; }
+.form-textarea { display: block; width: 100%; min-height: 200rpx; box-sizing: border-box; padding: 14rpx 2rpx; border: 0; border-bottom: 1rpx solid #f6f3ec; border-radius: 0; color: rgba(0,0,0,0.85); background: transparent; font-family: inherit; font-size: 28rpx; font-weight: 500; line-height: 1.6; }
 .form-count { font-size: 20rpx; color: rgba(0,0,0,0.35); display: block; text-align: right; margin-top: 4rpx; }
-.form-select { display: flex; align-items: center; justify-content: space-between; min-height: 76rpx; padding: 0 2rpx; border-bottom: 1rpx solid #F5F6FA; }
+.form-select { display: flex; align-items: center; justify-content: space-between; min-height: 76rpx; padding: 0 2rpx; border-bottom: 1rpx solid #f6f3ec; }
 .form-select > text:first-child { min-width: 0; overflow: hidden; color: rgba(0,0,0,0.85); font-family: inherit; font-size: 28rpx; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
 .placeholder { color: rgba(0,0,0,0.35); }
 .select-arrow { flex: 0 0 auto; margin-left: 16rpx; color: rgba(0,0,0,0.3); font-size: 22rpx; line-height: 1; }
 
 .quote-row { display: flex; }
-.quote-opt { padding: 12rpx 24rpx; background: #F5F6FA; border-radius: 16rpx; font-size: 24rpx; color: rgba(0,0,0,0.6); }
+.quote-opt { padding: 12rpx 24rpx; background: #f6f3ec; border-radius: 6rpx; font-size: 24rpx; color: rgba(0,0,0,0.6); }
 .quote-opt.active { background: rgba(255,107,53,0.1); color: #FF6B35; font-weight: bold; }
 
 .budget-row { display: flex; align-items: center; }
-.budget-input { display: block; min-width: 0; height: 72rpx; flex: 1; box-sizing: border-box; padding: 12rpx; border: 1rpx solid transparent; border-radius: 12rpx; color: rgba(0,0,0,0.85); background: #F5F6FA; font-family: inherit; font-size: 28rpx; line-height: 1.45; text-align: center; }
+.budget-input { display: block; min-width: 0; height: 72rpx; flex: 1; box-sizing: border-box; padding: 12rpx; border: 1rpx solid transparent; border-radius: 6rpx; color: rgba(0,0,0,0.85); background: #f6f3ec; font-family: inherit; font-size: 28rpx; line-height: 1.45; text-align: center; }
 .budget-sep { color: rgba(0,0,0,0.3); }
 
 /* 价格建议卡片 */
 .price-suggest-card { background: rgba(59,130,246,0.05); border: 1rpx solid rgba(59,130,246,0.15); }
-.price-suggest-title { font-size: 26rpx; font-weight: bold; color: #3B82F6; display: block; margin-bottom: 8rpx; }
+.price-suggest-title { font-size: 26rpx; font-weight: bold; color: #5a2530; display: block; margin-bottom: 8rpx; }
 .price-suggest-text { font-size: 24rpx; color: rgba(0,0,0,0.6); display: block; margin-bottom: 12rpx; }
 .price-suggest-row { display: flex; align-items: center; }
 .ps-tag { background: rgba(16,185,129,0.1); padding: 4rpx 12rpx; border-radius: 8rpx; margin-right: 12rpx; }
@@ -453,25 +453,25 @@ const submitForm = guardClick(doSubmit, 1500)
 .q-high { color: #10B981; }
 .q-mid { color: #F59E0B; }
 .q-low { color: #EF4444; }
-.quality-bar { height: 10rpx; background: #F5F6FA; border-radius: 5rpx; overflow: hidden; margin-bottom: 12rpx; }
+.quality-bar { height: 10rpx; background: #f6f3ec; border-radius: 5rpx; overflow: hidden; margin-bottom: 12rpx; }
 .quality-fill { height: 100%; border-radius: 5rpx; transition: width 0.3s ease; }
-.q-fill-high { background: linear-gradient(90deg, #10B981, #34D399); }
-.q-fill-mid { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
-.q-fill-low { background: linear-gradient(90deg, #EF4444, #F87171); }
+.q-fill-high { background: #5E6B4E; }
+.q-fill-mid { background: #A88A58; }
+.q-fill-low { background: #8A3A36; }
 .quality-tips { display: flex; flex-direction: column; }
 .quality-tip { font-size: 22rpx; color: rgba(0,0,0,0.5); line-height: 1.8; }
 
-.bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; padding: 16rpx 24rpx; padding-bottom: calc(16rpx + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 1rpx solid rgba(0,0,0,0.06); box-shadow: 0 -4rpx 12rpx rgba(0,0,0,0.04); }
-.draft-btn { padding: 20rpx 40rpx; background: #F5F6FA; border-radius: 24rpx; font-size: 28rpx; color: rgba(0,0,0,0.6); }
-.submit-btn { flex: 1; padding: 20rpx; background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 24rpx; text-align: center; }
+.bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; padding: 16rpx 24rpx; padding-bottom: calc(16rpx + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 1rpx solid rgba(0,0,0,0.06); box-shadow: none; }
+.draft-btn { padding: 20rpx 40rpx; background: #f6f3ec; border-radius: 8rpx; font-size: 28rpx; color: rgba(0,0,0,0.6); }
+.submit-btn { flex: 1; padding: 20rpx; background: #5A2530; border-radius: 8rpx; text-align: center; }
 .submit-btn text { font-size: 28rpx; color: #FFFFFF; font-weight: bold; }
 
 .picker-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1200; display: flex; align-items: flex-end; }
-.picker-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; }
+.picker-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 8rpx 8rpx 0 0; }
 .picker-header { display: flex; justify-content: space-between; margin-bottom: 24rpx; font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
 .picker-close { color: rgba(0,0,0,0.4); padding: 4rpx; }
 .picker-grid { display: flex; flex-wrap: wrap; }
-.picker-opt { padding: 14rpx 28rpx; border-radius: 20rpx; font-size: 26rpx; background: #F5F6FA; color: rgba(0,0,0,0.6); }
+.picker-opt { padding: 14rpx 28rpx; border-radius: 8rpx; font-size: 26rpx; background: #f6f3ec; color: rgba(0,0,0,0.6); }
 .picker-opt.active { background: rgba(255,107,53,0.1); color: #FF6B35; font-weight: bold; }
 
 .help-list { padding: 12rpx 0; }

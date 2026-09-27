@@ -1,6 +1,6 @@
 {
   "pages": [
-    { "path": "pages/index/index", "style": { "navigationBarTitleText": "媒合智联 MediaMatch", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
+    { "path": "pages/index/index", "style": { "navigationBarTitleText": "MediaMatch", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
     { "path": "pages/services/index", "style": { "navigationBarTitleText": "专属 Agent 与 OPC 分身", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
     { "path": "pages/agent-plans/index", "style": { "navigationBarTitleText": "AI Agent 额度服务包", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
     { "path": "pages/agent/index", "style": { "navigationBarTitleText": "需求对话", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
@@ -101,20 +101,20 @@
   },
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "媒合智联 MediaMatch",
+    "navigationBarTitleText": "MediaMatch",
     "navigationBarBackgroundColor": "#FCFBF8",
     "backgroundColor": "#F7F6F2"
   },
   "tabBar": {
-    "color": "#968F83",
-    "selectedColor": "#B49460",
+    "color": "#8C877E",
+    "selectedColor": "#16191B",
     "borderStyle": "white",
-    "backgroundColor": "#F6F2EA",
+    "backgroundColor": "#F7F4EE",
     "list": [
       { "pagePath": "pages/demand/list", "text": "需求", "iconPath": "static/icons/tab/list.svg", "selectedIconPath": "static/icons/tab/list-active.svg" },
       { "pagePath": "pages/network/index", "text": "人脉", "iconPath": "static/icons/tab/community.svg", "selectedIconPath": "static/icons/tab/community-active.svg" },
       { "pagePath": "pages/index/index", "text": "首页", "iconPath": "static/icons/tab/home.svg", "selectedIconPath": "static/icons/tab/home-active.svg" },
-      { "pagePath": "pages/information/index", "text": "资讯", "iconPath": "static/icons/file.svg", "selectedIconPath": "static/icons/file.svg" },
+      { "pagePath": "pages/information/index", "text": "资讯", "iconPath": "static/icons/tab/news.svg", "selectedIconPath": "static/icons/tab/news-active.svg" },
       { "pagePath": "pages/user/index", "text": "我的", "iconPath": "static/icons/tab/user.svg", "selectedIconPath": "static/icons/tab/user-active.svg" }
     ]
   },

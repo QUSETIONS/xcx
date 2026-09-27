@@ -57,7 +57,7 @@ onMounted(() => loadList(true))
 </script>
 
 <style lang="scss" scoped>
-.page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; background: #F5F6FA; padding-bottom: 120rpx; box-sizing: border-box; }
+.page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; background: #f6f3ec; padding-bottom: 120rpx; box-sizing: border-box; }
 /* #ifdef H5 */
 .page { height: calc(100vh - 44px); }
 /* #endif */
@@ -67,7 +67,7 @@ onMounted(() => loadList(true))
 .list-scroll { flex: 1; min-height: 0; height: auto; padding: 0 24rpx; }
 .demand-list { display: flex; flex-direction: column; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.demand-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 20rpx; padding: 20rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); opacity: 0; }
+.demand-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 8rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 
 .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
@@ -75,7 +75,7 @@ onMounted(() => loadList(true))
 .status-tag { font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 8rpx; }
 .status-published { background: rgba(16,185,129,0.1); color: #10B981; }
 .status-pending { background: rgba(245,158,11,0.1); color: #F59E0B; }
-.status-draft { background: #F5F6FA; color: rgba(0,0,0,0.5); }
+.status-draft { background: #f6f3ec; color: rgba(0,0,0,0.5); }
 
 .item-meta { display: flex; margin-bottom: 8rpx; }
 .item-cat { font-size: 24rpx; color: rgba(0,0,0,0.6); }
@@ -89,7 +89,7 @@ onMounted(() => loadList(true))
 .empty { text-align: center; padding: 64rpx; }
 .empty-icon { display: inline-flex; align-items: center; justify-content: center; width: 72rpx; height: 72rpx; margin-bottom: 16rpx; font-size: 42rpx; line-height: 1; }
 .empty-text { font-size: 28rpx; color: rgba(0,0,0,0.5); display: block; margin-bottom: 16rpx; }
-.empty-btn { font-size: 24rpx; color: #FF6B35; background: rgba(255,107,53,0.1); padding: 12rpx 32rpx; border-radius: 24rpx; display: inline-flex; }
+.empty-btn { font-size: 24rpx; color: #FF6B35; background: rgba(255,107,53,0.1); padding: 12rpx 32rpx; border-radius: 8rpx; display: inline-flex; }
 .loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: rgba(0,0,0,0.5); }
 
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }

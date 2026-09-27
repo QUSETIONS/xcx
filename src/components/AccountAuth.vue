@@ -4,8 +4,7 @@
       <view class="brand-row">
         <view class="brand-mark"><text>MM</text></view>
         <view class="brand-copy">
-          <text class="brand-name">媒合智联</text>
-          <text class="brand-en">MediaMatch</text>
+          <text class="brand-name">MediaMatch</text>
         </view>
         <view class="real-badge"><text>正式账号</text></view>
       </view>
@@ -13,7 +12,7 @@
       <view v-if="!fixedParty" class="hero-copy">
         <text class="hero-eyebrow">从需求，到合作</text>
         <text class="hero-title">把事情说清楚，<br /><text class="hero-accent">找到愿意合作的人</text></text>
-        <text class="hero-desc">先补全身份和业务信息，平台才能按条件筛选团队、社群和合作机会。</text>
+        <text class="hero-desc">先创建账号，业务资料可以进入平台后再补充。</text>
       </view>
 
       <view class="auth-card">
@@ -23,8 +22,8 @@
         </view>
 
         <view class="form-intro">
-          <text class="form-title">{{ mode === 'login' ? '继续使用媒合智联' : mode === 'register' ? (fixedParty === 'capital' ? '甲方注册' : fixedParty === 'project' ? '乙方注册' : '请选择注册身份') : '重置登录密码' }}</text>
-          <text class="form-subtitle">{{ mode === 'login' ? '登录后可以继续查看需求和对接进展' : mode === 'register' ? (fixedParty === 'capital' ? '有需求、要发布 · 创建账号后发布需求并与乙方对接' : fixedParty === 'project' ? '提供服务 / 找项目 · 创建账号后完善乙方能力档案' : '甲方、乙方使用各自独立的注册页面') : `用绑定的${resetChannel === 'email' ? '邮箱' : '手机号'}验证身份，再设置新密码` }}</text>
+          <text class="form-title">{{ mode === 'login' ? '继续使用 MediaMatch' : mode === 'register' ? (fixedParty === 'capital' ? '甲方注册' : fixedParty === 'project' ? '乙方注册' : '请选择注册身份') : '重置登录密码' }}</text>
+          <text class="form-subtitle">{{ mode === 'login' ? '登录后可以继续查看需求和对接进展' : mode === 'register' ? (fixedParty ? '先填写基本身份与机构类型，其他合作资料可稍后补充。' : '甲方、乙方使用各自独立的注册页面') : `用绑定的${resetChannel === 'email' ? '邮箱' : '手机号'}验证身份，再设置新密码` }}</text>
         </view>
 
         <view v-if="mode === 'register' && !fixedParty" class="party-choices">
@@ -42,16 +41,6 @@
         <view v-if="mode !== 'reset' || resetChannel === 'phone'" class="field">
           <text class="field-label">手机号</text>
           <input v-model="form.phone" class="field-input" type="number" maxlength="11" placeholder="请输入11位手机号" confirm-type="next" />
-        </view>
-        <view v-if="mode === 'register'" class="field">
-          <text class="field-label">短信验证码</text>
-          <view class="verification-wrap">
-            <input v-model="form.code" class="field-input verification-input" type="text" inputmode="numeric" maxlength="6" placeholder="请输入6位验证码" confirm-type="next" />
-            <button class="code-btn" :disabled="codeSending || codeCountdown > 0" @tap="requestRegisterCode">
-              <text>{{ codeCountdown > 0 ? codeCountdown + 's 后重发' : (codeSending ? '发送中…' : '获取验证码') }}</text>
-            </button>
-          </view>
-          <text v-if="debugCode" class="debug-hint">本地联调验证码：{{ debugCode }}（仅开发环境显示）</text>
         </view>
         <view v-if="mode === 'reset' && resetChannel === 'email'" class="field">
           <text class="field-label">邮箱地址</text>
@@ -101,26 +90,28 @@
             <input v-model="form.confirmPassword" class="field-input" :type="passwordVisible ? 'text' : 'password'" maxlength="72" placeholder="再输入一次密码" confirm-type="next" />
           </view>
 
-          <view class="profile-grid">
-            <view class="field compact-field">
-              <text class="field-label">公司 / 机构名称</text>
-              <input v-model="form.company" class="field-input" type="text" maxlength="40" placeholder="所在公司或机构" />
-            </view>
-            <view class="field compact-field">
-              <text class="field-label">你的职位</text>
-              <input v-model="form.title" class="field-input" type="text" maxlength="30" placeholder="例如：市场负责人" />
-            </view>
+          <view class="field">
+            <text class="field-label">对接公司 / 机构</text>
+            <input v-model="form.company" class="field-input" type="text" maxlength="120" placeholder="请填写实际公司、机构或团队名称" confirm-type="next" />
           </view>
           <view class="field">
-            <text class="field-label">所在城市</text>
-            <input v-model="form.city" class="field-input" type="text" maxlength="20" placeholder="例如：上海" confirm-type="done" />
+            <text class="field-label">你的职位</text>
+            <input v-model="form.title" class="field-input" type="text" maxlength="80" placeholder="例如：市场负责人" confirm-type="next" />
           </view>
           <view class="field">
-            <view class="field-label-row"><text class="field-label">机构类型</text><text class="field-hint">描述你的机构，与甲乙方身份无关</text></view>
+            <text class="field-label">所在城市 <text class="field-hint">选填</text></text>
+            <input v-model="form.city" class="field-input" type="text" maxlength="40" placeholder="例如：上海" confirm-type="next" />
+          </view>
+          <view class="field">
+            <text class="field-label">{{ fixedParty === 'capital' ? '甲方机构类型' : '乙方业务类型' }}</text>
             <view class="org-options">
-              <view v-for="item in ORGANIZATION_TYPE_OPTIONS" :key="item.value" class="org-option" :class="{ active: form.organization_type === item.value }" @tap="form.organization_type = item.value">{{ item.label }}</view>
+              <view v-for="item in organizationOptions" :key="item.value" class="org-option" :class="{ active: selectedOrganization === item.value }" @tap="selectedOrganization = item.value">{{ item.label }}</view>
             </view>
+            <input v-if="selectedOrganizationOption?.custom" v-model="form.organization_subtype" class="field-input organization-custom-input" type="text" maxlength="40" placeholder="请自行填写机构或业务类型" />
           </view>
+
+          <view class="optional-registration" @tap="inviteExpanded = !inviteExpanded"><text>有邀请码？填写后领取邀请权益</text><text>{{ inviteExpanded ? '收起' : '展开' }}</text></view>
+          <template v-if="inviteExpanded">
           <view class="field inviter-name-field">
             <view class="field-label-row"><text class="field-label">邀请人姓名</text><text class="field-hint">选填</text></view>
             <input v-model="inviterName" class="field-input" type="text" maxlength="40" placeholder="可以单独填写邀请人的姓名" />
@@ -138,18 +129,30 @@
               <text class="reward-title">请选择你要获得的权益（双方可以不同）</text>
               <view v-for="item in rewardOptions" :key="item.value" class="reward-option" :class="{ active: form.reward_type === item.value }" @tap="selectReward(item.value)">
                 <view class="reward-option-copy"><text class="reward-option-name">{{ item.display || item.label }}</text><text class="reward-option-desc">{{ item.desc }}</text></view>
-                <text class="reward-option-check">{{ form.reward_type === item.value ? '✓' : '○' }}</text>
+                <text class="reward-option-check" :class="form.reward_type === item.value ? 'mm-check' : 'mm-ring'"></text>
               </view>
             </view>
           </view>
+          </template>
         </template>
 
         <view v-if="mode !== 'reset'" class="consent-row" @tap="toggleConsent">
-          <view class="consent-box" :class="{ checked: consentChecked }"><text v-if="consentChecked">✓</text></view>
+          <view class="consent-box" :class="{ checked: consentChecked }"><text v-if="consentChecked" class="mm-check"></text></view>
           <text class="consent-copy">我已阅读并同意</text>
           <text class="consent-link" @tap.stop="goLegal('agreement')">用户协议</text>
           <text class="consent-copy">和</text>
           <text class="consent-link" @tap.stop="goLegal('privacy')">隐私政策</text>
+        </view>
+
+        <view v-if="mode === 'register'" class="field">
+          <text class="field-label">短信验证码</text>
+          <view class="verification-wrap">
+            <input v-model="form.code" class="field-input verification-input" type="text" inputmode="numeric" maxlength="6" placeholder="请输入6位验证码" confirm-type="done" />
+            <button class="code-btn" :disabled="codeSending || codeCountdown > 0" @tap="requestRegisterCode">
+              <text>{{ codeCountdown > 0 ? codeCountdown + 's 后重发' : (codeSending ? '发送中…' : '获取验证码') }}</text>
+            </button>
+          </view>
+          <text v-if="debugCode" class="debug-hint">本地联调验证码：{{ debugCode }}（仅开发环境显示）</text>
         </view>
 
         <text v-if="formError" class="form-error">{{ formError }}</text>
@@ -178,8 +181,8 @@
 
       <view v-if="!fixedParty" class="benefit-row">
         <view class="benefit-item"><text class="benefit-icon">⌁</text><text>需求整理</text></view>
-        <view class="benefit-item"><text class="benefit-icon">◎</text><text>按条件找团队</text></view>
-        <view class="benefit-item"><text class="benefit-icon">↗</text><text>对接进展可追踪</text></view>
+        <view class="benefit-item"><text class="benefit-icon mm-mark"></text><text>按条件找团队</text></view>
+        <view class="benefit-item"><text class="benefit-icon mm-chevron"></text><text>对接进展可追踪</text></view>
       </view>
 
       <view v-if="ENV.ALLOW_DEMO_LOGIN && !fixedParty" class="demo-panel">
@@ -206,21 +209,16 @@ import { useUserStore } from '@/stores/user'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { ENV } from '@/utils/env'
 import { legalBundle, refreshLegalBundle } from '@/utils/legal-bundle'
+import { organizationOptionsForParty, organizationSelection } from '@/data/organization-options'
 
 const props = defineProps({ fixedParty: { type: String, default: '' }, inviteCode: { type: String, default: '' } })
 if (!props.fixedParty) useNavTitle('titles.login')
 
-// 注册页只决定业务角色（甲方=发布需求，乙方=提供服务/找项目）；
-// 机构类型由用户在表单里单独选择，与甲乙方身份解耦。
 const registrationRole = computed(() => props.fixedParty === 'capital' ? 'demand_owner' : 'service_provider')
-const ORGANIZATION_TYPE_OPTIONS = [
-  { value: 'project', label: '项目企业' },
-  { value: 'capital', label: '资金 / 投资机构' },
-  { value: 'brand', label: '品牌方' },
-  { value: 'agency', label: '服务机构' },
-  { value: 'other', label: '其他机构' }
-]
-const ORGANIZATION_TYPE_VALUES = new Set(ORGANIZATION_TYPE_OPTIONS.map((item) => item.value))
+const organizationOptions = computed(() => organizationOptionsForParty(props.fixedParty))
+const selectedOrganization = ref('')
+const selectedOrganizationOption = computed(() => organizationOptions.value.find((item) => item.value === selectedOrganization.value))
+const inviteExpanded = ref(Boolean(props.inviteCode))
 
 const userStore = useUserStore()
 const mode = ref(props.fixedParty ? 'register' : 'login')
@@ -258,6 +256,7 @@ const form = ref({
   title: '',
   city: '',
   organization_type: '',
+  organization_subtype: '',
   invite_code: '',
   reward_type: ''
 })
@@ -298,6 +297,7 @@ function chooseParty(party) {
 watch(() => props.inviteCode, (code) => {
   if (!code) return
   mode.value = 'register'
+  inviteExpanded.value = true
   form.value.invite_code = code.trim().toUpperCase()
   void loadInvitePreview()
 }, { immediate: true })
@@ -354,7 +354,7 @@ function toggleConsent() {
   if (consentChecked.value && /协议/.test(formError.value)) formError.value = ''
 }
 
-function validate() {
+function validate({ requireCode = true } = {}) {
   const data = form.value
   if (mode.value === 'reset') {
     if (resetChannel.value === 'phone' && !/^1\d{10}$/.test(String(data.phone).trim())) return '请输入有效的11位手机号'
@@ -368,16 +368,16 @@ function validate() {
   if (!data.password) return '请输入登录密码'
   if (mode.value === 'register') {
     if (String(data.nickname).trim().length < 2) return '请填写至少2个字的姓名或称呼'
-    if (!ORGANIZATION_TYPE_VALUES.has(data.organization_type)) return '请选择你的机构类型'
-    if (!/^\d{6}$/.test(String(data.code).trim())) return '请输入6位短信验证码'
     if (!/^(?=.*[A-Za-z])(?=.*\d).{8,72}$/.test(data.password)) return '密码至少8位，且必须包含字母和数字'
     if (data.password !== data.confirmPassword) return '两次输入的密码不一致'
-    if (!String(data.company).trim()) return '请填写所在公司'
-    if (!String(data.title).trim()) return '请填写你的职位'
-    if (!String(data.city).trim()) return '请填写所在城市'
+    if (String(data.company).trim().length < 2) return '请填写实际公司或机构名称'
+    if (String(data.title).trim().length < 2) return '请填写你的职位'
+    if (!selectedOrganization.value) return '请选择你的机构或业务类型'
+    if (!organizationSelection(props.fixedParty, selectedOrganization.value, data.organization_subtype)) return '请填写2至40字的机构或业务类型'
     if (String(data.invite_code || '').trim() && (!inviteValid.value || !data.reward_type)) return '请先验证邀请码并选择一项邀请权益'
   }
   if (!consentChecked.value) return '请先阅读并同意用户协议和隐私政策'
+  if (mode.value === 'register' && requireCode && !/^\d{6}$/.test(String(data.code).trim())) return '请输入6位短信验证码'
   return ''
 }
 
@@ -387,9 +387,11 @@ async function submit() {
   if (formError.value) return
   submitting.value = true
   try {
+    const selection = mode.value === 'register' ? organizationSelection(props.fixedParty, selectedOrganization.value, form.value.organization_subtype) : null
     const payload = { ...form.value, phone: String(form.value.phone || '').trim(), code: String(form.value.code || '').trim(), ...consentPayload.value,
-      ...(mode.value === 'register' ? { registration_party: registrationRole.value,
-        organization_type: form.value.organization_type, workflow_role: registrationRole.value } : {}) }
+      ...(mode.value === 'register' ? { registration_party: props.fixedParty,
+        organization_type: selection.organization_type,
+        organization_subtype: selection.organization_subtype, workflow_role: registrationRole.value } : {}) }
     if (mode.value === 'register') {
       const registration = await userStore.register(payload)
       const hasReferralReward = String(payload.invite_code || '').trim() && registration?.referral_rewards?.length
@@ -472,11 +474,9 @@ async function requestResetCode() {
 
 async function requestRegisterCode() {
   if (codeSending.value || codeCountdown.value > 0) return
+  formError.value = validate({ requireCode: false })
+  if (formError.value) return
   const phone = String(form.value.phone || '').trim()
-  if (!/^1\d{10}$/.test(phone)) {
-    formError.value = '请先填写有效的11位手机号'
-    return
-  }
   codeSending.value = true
   formError.value = ''
   try {
@@ -560,44 +560,44 @@ function doWechatLogin() {
 </script>
 
 <style lang="scss" scoped>
-.login-scroll { min-height: 100vh; background: #F5F7FB; }
-.login-page { min-height: 100vh; padding: 44rpx 34rpx 56rpx; color: #263455; background: radial-gradient(circle at 90% 5%, #E8ECFF 0, #F5F7FB 34%, #F5F7FB 100%); }
+.login-scroll { min-height: 100vh; background: #f6f3ec; }
+.login-page { min-height: 100vh; padding: 44rpx 34rpx 56rpx; color: #16191b; background: #f5f0e8; }
 .brand-row { display: flex; align-items: center; }
-.brand-mark { display: flex; align-items: center; justify-content: center; width: 68rpx; height: 68rpx; border-radius: 21rpx; color: #FFF; background: linear-gradient(145deg, #6272E4, #8994F0); box-shadow: 0 12rpx 22rpx rgba(98,114,228,.2); }
-.brand-mark text { font-size: 21rpx; font-weight: 900; letter-spacing: .08em; }
+.brand-mark { display: flex; align-items: center; justify-content: center; width: 68rpx; height: 68rpx; border-radius: 8rpx; color: #FFF; background: #1F2427; box-shadow: none; }
+.brand-mark text { font-size: 21rpx; font-weight: 500; letter-spacing: .08em; }
 .brand-copy { display: flex; flex-direction: column; margin-left: 15rpx; }
-.brand-name { font-size: 28rpx; font-weight: 800; letter-spacing: .04em; }
-.brand-en { margin-top: 2rpx; color: #98A4BD; font-size: 17rpx; letter-spacing: .18em; }
-.real-badge { margin-left: auto; padding: 9rpx 15rpx; border: 1rpx solid #DCE2F7; border-radius: 99rpx; background: rgba(255,255,255,.72); }
-.real-badge text { color: #6573DC; font-size: 19rpx; }
+.brand-name { font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 28rpx; font-weight: 500; letter-spacing: .12em; }
+.brand-en { margin-top: 2rpx; color: #999488; font-size: 17rpx; letter-spacing: .28em; }
+.real-badge { margin-left: auto; padding: 9rpx 15rpx; border: 1rpx solid #e3dcd0; border-radius: 8rpx; background: rgba(255,255,255,.72); }
+.real-badge text { color: #5a2530; font-size: 19rpx; }
 .hero-copy { margin: 74rpx 4rpx 36rpx; }
-.hero-eyebrow { display: block; margin-bottom: 17rpx; color: #6573DC; font-size: 22rpx; font-weight: 700; letter-spacing: .13em; }
-.hero-title { display: block; color: #263455; font-size: 61rpx; font-weight: 850; line-height: 1.18; letter-spacing: -.06em; }
-.hero-accent { color: #6573DC; }
-.hero-desc { display: block; max-width: 650rpx; margin-top: 20rpx; color: #8390AA; font-size: 24rpx; line-height: 1.75; }
-.auth-card { padding: 29rpx 26rpx 26rpx; border: 1rpx solid rgba(222,227,241,.94); border-radius: 31rpx; background: rgba(255,255,255,.94); box-shadow: 0 22rpx 60rpx rgba(44,60,105,.09); }
-.mode-tabs { display: flex; padding: 7rpx; border-radius: 17rpx; background: #F3F5FA; }
-.mode-tab { flex: 1; padding: 17rpx 0; border-radius: 13rpx; color: #9AA5BB; font-size: 25rpx; text-align: center; transition: all .2s; }
-.mode-tab.active { color: #2D3A5A; font-weight: 800; background: #FFF; box-shadow: 0 5rpx 15rpx rgba(52,64,108,.08); }
+.hero-eyebrow { display: block; margin-bottom: 17rpx; color: #999488; font-size: 19rpx; font-weight: 400; letter-spacing: .3em; }
+.hero-title { display: block; color: #16191b; font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 56rpx; font-weight: 500; line-height: 1.24; letter-spacing: .02em; }
+.hero-accent { color: #5a2530; }
+.hero-desc { display: block; max-width: 650rpx; margin-top: 20rpx; color: #8a8378; font-size: 24rpx; line-height: 1.75; }
+.auth-card { padding: 29rpx 26rpx 26rpx; border: 1rpx solid rgba(22, 25, 27, .12); border-radius: 8rpx; background: rgba(252, 251, 248, .94); box-shadow: none; }
+.mode-tabs { display: flex; padding: 7rpx; border-radius: 6rpx; background: #f4f0e8; }
+.mode-tab { flex: 1; padding: 17rpx 0; border-radius: 6rpx; color: #999488; font-size: 25rpx; text-align: center; transition: all .2s; }
+.mode-tab.active { color: #16191b; font-weight: 500; background: #fcfbf8; box-shadow: none; }
 .form-intro { margin: 30rpx 3rpx 22rpx; }
 .form-title, .form-subtitle { display: block; }
-.form-title { color: #2D3A5A; font-size: 34rpx; font-weight: 800; }
-.form-subtitle { margin-top: 7rpx; color: #98A4BB; font-size: 21rpx; }
+.form-title { color: #16191b; font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 34rpx; font-weight: 500; letter-spacing: .04em; }
+.form-subtitle { margin-top: 7rpx; color: #999488; font-size: 21rpx; }
 .field { margin-top: 18rpx; }
-.field-label { display: block; margin: 0 4rpx 9rpx; color: #53627E; font-size: 21rpx; font-weight: 700; }
-.field-input { width: 100%; height: 82rpx; box-sizing: border-box; padding: 0 22rpx; border: 1rpx solid #E6EAF2; border-radius: 17rpx; color: #2D3A5A; background: #FAFBFD; font-size: 25rpx; }
-.field-input:focus { border-color: #94A0F0; background: #FFF; }
+.field-label { display: block; margin: 0 4rpx 9rpx; color: #5e6264; font-size: 21rpx; font-weight: 700; }
+.field-input { width: 100%; height: 82rpx; box-sizing: border-box; padding: 0 22rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; color: #16191b; background: #faf8f3; font-size: 25rpx; }
+.field-input:focus { border-color: #5a2530; background: #FFF; }
 .password-wrap { position: relative; }
 .password-input { padding-right: 94rpx; }
-.password-toggle { position: absolute; top: 0; right: 20rpx; display: flex; align-items: center; height: 82rpx; color: #6573DC; font-size: 20rpx; }
+.password-toggle { position: absolute; top: 0; right: 20rpx; display: flex; align-items: center; height: 82rpx; color: #5a2530; font-size: 20rpx; }
 .verification-wrap { display: flex; align-items: center; gap: 12rpx; }
 .verification-input { min-width: 0; flex: 1; }
 .reset-channels { display: flex; align-items: center; gap: 12rpx; margin-top: 20rpx; }
-.reset-channel-label { margin-right: 4rpx; color: #9AA5BB; font-size: 20rpx; }
-.reset-channel { padding: 9rpx 17rpx; border: 1rpx solid #E2E6F1; border-radius: 99rpx; color: #8793AA; background: #FAFBFD; font-size: 19rpx; }
-.reset-channel.active { border-color: #6573DC; color: #6573DC; background: #EEF0FF; font-weight: 700; }
-.code-btn { width: 190rpx; height: 82rpx; flex: 0 0 190rpx; padding: 0; border-radius: 17rpx; color: #6573DC; background: #EEF0FF; font-size: 20rpx; line-height: 82rpx; }
-.code-btn[disabled] { color: #A6AFBF; background: #F2F4F8; }
+.reset-channel-label { margin-right: 4rpx; color: #999488; font-size: 20rpx; }
+.reset-channel { padding: 9rpx 17rpx; border: 1rpx solid #e6dfd2; border-radius: 8rpx; color: #999488; background: #faf8f3; font-size: 19rpx; }
+.reset-channel.active { border-color: #5a2530; color: #5a2530; background: #f5f0e8; font-weight: 700; }
+.code-btn { width: 190rpx; height: 82rpx; flex: 0 0 190rpx; padding: 0; border-radius: 6rpx; color: #5a2530; background: #f5f0e8; font-size: 20rpx; line-height: 82rpx; }
+.code-btn[disabled] { color: #b3ab9c; background: #f4f0e8; }
 .debug-hint { display: block; margin: 9rpx 4rpx 0; color: #BA7C41; font-size: 18rpx; }
 .profile-grid { display: flex; gap: 18rpx; }
 .compact-field { flex: 1; min-width: 0; }
@@ -608,35 +608,35 @@ function doWechatLogin() {
 .identity-option.active { border-color: #5c2828; background: #f0e5df; box-shadow: inset 0 0 0 1rpx rgba(92, 40, 40, .12); }
 .identity-option-title { overflow: hidden; color: #25231f; font-size: 20rpx; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .identity-option-desc { overflow: hidden; color: #8a847b; font-size: 16rpx; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
-.consent-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7rpx; margin: 23rpx 3rpx 17rpx; color: #9AA5BB; font-size: 19rpx; line-height: 1.7; }
-.consent-box { display: inline-flex; align-items: center; justify-content: center; width: 28rpx; height: 28rpx; margin-right: 2rpx; border: 2rpx solid #CBD3E4; border-radius: 7rpx; color: #FFF; font-size: 20rpx; }
-.consent-box.checked { border-color: #6573DC; background: #6573DC; }
-.consent-link { color: #6573DC; }
+.consent-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7rpx; margin: 23rpx 3rpx 17rpx; color: #999488; font-size: 19rpx; line-height: 1.7; }
+.consent-box { display: inline-flex; align-items: center; justify-content: center; width: 28rpx; height: 28rpx; margin-right: 2rpx; border: 2rpx solid #d5cdbc; border-radius: 7rpx; color: #FFF; font-size: 20rpx; }
+.consent-box.checked { border-color: #5a2530; background: #5a2530; }
+.consent-link { color: #5a2530; }
 .form-error { display: block; margin: 0 3rpx 15rpx; color: #D76565; font-size: 20rpx; line-height: 1.5; }
-.primary-btn, .wechat-btn { width: 100%; height: 84rpx; border-radius: 17rpx; font-size: 27rpx; font-weight: 800; line-height: 84rpx; }
-.primary-btn { color: #FFF; background: linear-gradient(105deg, #6573DC, #818CE8); box-shadow: 0 13rpx 24rpx rgba(101,115,220,.25); }
+.primary-btn, .wechat-btn { width: 100%; height: 84rpx; border-radius: 4rpx; font-size: 25rpx; font-weight: 500; letter-spacing: .24em; line-height: 84rpx; }
+.primary-btn { color: #FFF; background: #1F2427; box-shadow: none; }
 .primary-btn[disabled], .wechat-btn[disabled] { opacity: .55; box-shadow: none; }
 .login-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 22rpx; }
-.mode-switch { display: flex; align-items: center; justify-content: center; margin-top: 22rpx; color: #9AA5BB; font-size: 21rpx; }
+.mode-switch { display: flex; align-items: center; justify-content: center; margin-top: 22rpx; color: #999488; font-size: 21rpx; }
 .login-actions .mode-switch { margin-top: 0; }
-.mode-switch-link { margin-left: 7rpx; color: #6573DC; font-weight: 700; }
-.forgot-link { color: #6573DC; font-size: 21rpx; }
-.wechat-divider { display: flex; align-items: center; gap: 16rpx; margin: 27rpx 0 17rpx; color: #B0B8C9; font-size: 19rpx; }
-.wechat-divider view { flex: 1; height: 1rpx; background: #EBEEF5; }
+.mode-switch-link { margin-left: 7rpx; color: #5a2530; font-weight: 700; }
+.forgot-link { color: #5a2530; font-size: 21rpx; }
+.wechat-divider { display: flex; align-items: center; gap: 16rpx; margin: 27rpx 0 17rpx; color: #c0b8a8; font-size: 19rpx; }
+.wechat-divider view { flex: 1; height: 1rpx; background: #e6dfd2; }
 .wechat-btn { color: #2D8B5D; background: #F0FBF5; }
 .benefit-row { display: flex; justify-content: space-between; margin: 26rpx 9rpx 0; }
-.benefit-item { display: flex; flex-direction: column; align-items: center; color: #8995AD; font-size: 18rpx; }
-.benefit-icon { display: flex; align-items: center; justify-content: center; width: 43rpx; height: 43rpx; margin-bottom: 6rpx; border: 1rpx solid #DCE2F7; border-radius: 14rpx; color: #6573DC; background: #EEF0FF; font-size: 28rpx; }
-.demo-panel { margin-top: 31rpx; padding: 20rpx; border: 1rpx dashed #D9DDE8; border-radius: 20rpx; background: rgba(255,255,255,.54); }
+.benefit-item { display: flex; flex-direction: column; align-items: center; color: #999488; font-size: 18rpx; }
+.benefit-icon { display: flex; align-items: center; justify-content: center; width: 43rpx; height: 43rpx; margin-bottom: 6rpx; border: 1rpx solid #e3dcd0; border-radius: 6rpx; color: #5a2530; background: #f5f0e8; font-size: 28rpx; }
+.demo-panel { margin-top: 31rpx; padding: 20rpx; border: 1rpx dashed #e6dfd2; border-radius: 8rpx; background: rgba(255,255,255,.54); }
 .demo-heading { display: flex; align-items: baseline; justify-content: space-between; }
-.demo-heading text:first-child { color: #68758A; font-size: 21rpx; font-weight: 700; }
-.demo-heading text:last-child { color: #A8B0C0; font-size: 17rpx; }
+.demo-heading text:first-child { color: #8a8378; font-size: 21rpx; font-weight: 700; }
+.demo-heading text:last-child { color: #b3ab9c; font-size: 17rpx; }
 .demo-actions { display: flex; gap: 12rpx; margin-top: 15rpx; }
-.demo-actions button { flex: 1; padding: 13rpx 4rpx; border-radius: 12rpx; color: #6573DC; background: #EEF0FF; font-size: 18rpx; }
-.legal-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 30rpx; color: #9FA9BB; font-size: 19rpx; }
+.demo-actions button { flex: 1; padding: 13rpx 4rpx; border-radius: 6rpx; color: #5a2530; background: #f5f0e8; font-size: 18rpx; }
+.legal-links { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 30rpx; color: #b3ab9c; font-size: 19rpx; }
 .legal-links text { margin: 0 3rpx; }
-.legal-links text:first-child, .legal-links text:nth-child(3) { color: #6573DC; }
-.legal-version { width: 100%; margin-top: 8rpx !important; color: #B7BECD !important; text-align: center; }
+.legal-links text:first-child, .legal-links text:nth-child(3) { color: #5a2530; }
+.legal-version { width: 100%; margin-top: 8rpx !important; color: #c0b8a8 !important; text-align: center; }
 
 /* Quiet Intelligence：身份入口是一页简洁的品牌前言，而不是蓝紫色注册模板。 */
 .login-scroll { background: #f7f6f2; }
@@ -776,8 +776,10 @@ function doWechatLogin() {
 .field-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; }
 .field-hint { color: #9a9286; font-size: 16rpx; font-weight: 400; }
 .org-options { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 8rpx; }
-.org-option { padding: 12rpx 24rpx; border: 1rpx solid #d8d2c8; border-radius: 999rpx; background: #fff; color: #5a5348; font-size: 24rpx; line-height: 1.5; }
+.org-option { padding: 12rpx 24rpx; border: 1rpx solid #d8d2c8; border-radius: 4rpx; background: #fff; color: #5a5348; font-size: 24rpx; line-height: 1.5; }
 .org-option.active { border-color: #5c2828; color: #5c2828; box-shadow: inset 0 0 0 1rpx #5c2828; }
+.organization-custom-input { margin-top: 14rpx; }
+.organization-hint { display: block; margin: 12rpx 4rpx 0; line-height: 1.5; }
 .invite-status { display: block; margin-top: 8rpx; color: #8a4c46; font-size: 17rpx; line-height: 1.45; }
 .invite-status.success { color: #56624c; }
 .reward-options { margin-top: 15rpx; padding-top: 13rpx; border-top: 1rpx solid rgba(30, 27, 22, .09); }
@@ -803,7 +805,7 @@ function doWechatLogin() {
 
 <style scoped>
 .party-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
-.party-choice { box-sizing: border-box; width: 100%; margin: 0; padding: 24px; text-align: left; border: 1px solid #cadbeb; border-radius: 16px; background: #fff; line-height: 1.5; }
+.party-choice { box-sizing: border-box; width: 100%; margin: 0; padding: 24px; text-align: left; border: 1px solid #cadbeb; border-radius: 4px; background: #fff; line-height: 1.5; }
 .party-choice::after { border: 0; }
 .party-choice:focus-visible { outline: 3px solid #087cdb; outline-offset: 3px; }
 .party-title, .party-desc, .party-action { display: block; }
@@ -820,5 +822,6 @@ function doWechatLogin() {
 .registration-page .consent-row, .registration-page .legal-links, .registration-page .mode-switch { font-size: 13px; }
 .registration-page .consent-row { min-height: 44px; }
 .registration-page .primary-btn { min-height: 46px; background: #087cdb; color: #fff; font-size: 16px; line-height: 46px; }
+.registration-page .optional-registration { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; margin: 4px 0 18px; padding: 10px 12px; border: 1px solid #dbe5eb; border-radius: 3px; color: #31536d; background: #f6fafc; font-size: 14px; }
 @media (max-width: 540px) { .party-choices { grid-template-columns: 1fr; } }
 </style>

@@ -57,6 +57,6 @@ describe('Agent 结果映射', () => {
     })
 
     expect(draft.category_id).toBe('cat_08')
-    expect(draft.category_name).toBe('视频制作')
+    expect(draft.category_name).toBe('产品与研发')
   })
 })

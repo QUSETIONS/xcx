@@ -144,7 +144,7 @@ describe('searchService - 搜索', () => {
   })
 
   it('保存筛选后可以检查新需求并删除', () => {
-    const saved = searchService.save({ name: '短视频机会', keyword: '短视频', sort: 'latest' })
+    const saved = searchService.save({ name: '供应链机会', keyword: '供应链', sort: 'latest' })
     expect(saved._id).toBeTruthy()
     expect(searchService.saved()).toHaveLength(1)
     expect(searchService.saved()[0].new_count).toBeGreaterThan(0)

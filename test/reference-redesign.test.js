@@ -62,31 +62,52 @@ describe('参考图改版实际交互', () => {
     await wrapper.find('input[placeholder="请输入11位手机号"]').setValue('13900000001')
     await wrapper.find('input[placeholder="至少8位，包含字母和数字"]').setValue('TestPass123')
     await wrapper.find('input[placeholder="再输入一次密码"]').setValue('TestPass123')
-    await wrapper.find('input[placeholder="所在公司或机构"]').setValue('测试机构')
+    await wrapper.find('input[placeholder="请填写实际公司、机构或团队名称"]').setValue('测试机构')
     await wrapper.find('input[placeholder="例如：市场负责人"]').setValue('负责人')
     await wrapper.find('input[placeholder="例如：上海"]').setValue('上海')
+    await wrapper.find('.optional-registration').trigger('tap')
     await wrapper.find('input[placeholder="可以单独填写邀请人的姓名"]').setValue('邀请人测试')
     await wrapper.find('.primary-btn').trigger('tap')
     expect(mocks.register).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain('请选择你的机构类型')
-    // 机构类型与甲乙方身份解耦：乙方也可以选择资金机构。
-    await wrapper.findAll('.org-option')[1].trigger('tap')
-    await wrapper.find('.primary-btn').trigger('tap')
-    expect(mocks.register).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain('请输入6位短信验证码')
-    await wrapper.find('input[placeholder="请输入6位验证码"]').setValue('012345')
+    expect(wrapper.text()).toContain('请选择你的机构或业务类型')
+    expect(wrapper.text()).toContain(party === 'capital' ? 'VC / 创投机构' : '行业协会')
+    if (party === 'project') expect(wrapper.text()).not.toContain('私募证券基金')
+    await wrapper.findAll('.org-option')[0].trigger('tap')
     await wrapper.find('.primary-btn').trigger('tap')
     expect(mocks.register).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('请先阅读并同意用户协议和隐私政策')
     await wrapper.find('.consent-row').trigger('tap')
     expect(wrapper.find('.form-error').exists()).toBe(false)
+    const fieldLabels = wrapper.findAll('.field-label').map(item => item.text())
+    expect(fieldLabels.at(-1)).toBe('短信验证码')
+    await wrapper.find('.primary-btn').trigger('tap')
+    expect(mocks.register).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('请输入6位短信验证码')
+    await wrapper.find('input[placeholder="请输入6位验证码"]').setValue('012345')
     await wrapper.find('.primary-btn').trigger('tap')
     await flushPromises()
-    expect(mocks.register).toHaveBeenCalledWith(expect.objectContaining({ registration_party: workflow, organization_type: 'capital', workflow_role: workflow, code: '012345', agreement_consent: true }))
+    expect(mocks.register).toHaveBeenCalledWith(expect.objectContaining({ registration_party: party, organization_type: party === 'capital' ? 'capital' : 'project', organization_subtype: party === 'capital' ? 'VC / 创投机构' : '项目企业', workflow_role: workflow, code: '012345', agreement_consent: true }))
     expect(mocks.register.mock.calls[0][0]).not.toHaveProperty('inviter_name')
     expect(JSON.stringify(mocks.register.mock.calls[0][0])).not.toContain('邀请人测试')
     await vi.advanceTimersByTimeAsync(300)
     expect(uni.reLaunch).toHaveBeenCalledWith({ url: '/pages/intake/index' })
+  })
+
+  it('乙方可自行填写其他业务类型，但没有投资机构快捷标签', async () => {
+    const wrapper = render(AccountAuth, { fixedParty: 'project' })
+    expect(wrapper.findAll('.org-option').map((item) => item.text())).not.toContain('私募证券基金')
+    await wrapper.findAll('.org-option').at(-1).trigger('tap')
+    expect(wrapper.find('.organization-custom-input').exists()).toBe(true)
+    await wrapper.find('input[placeholder="请输入姓名或常用称呼"]').setValue('测试用户')
+    await wrapper.find('input[placeholder="请输入11位手机号"]').setValue('13900000001')
+    await wrapper.find('input[placeholder="至少8位，包含字母和数字"]').setValue('TestPass123')
+    await wrapper.find('input[placeholder="再输入一次密码"]').setValue('TestPass123')
+    await wrapper.find('input[placeholder="请填写实际公司、机构或团队名称"]').setValue('测试机构')
+    await wrapper.find('input[placeholder="例如：市场负责人"]').setValue('负责人')
+    await wrapper.find('.primary-btn').trigger('tap')
+    expect(wrapper.text()).toContain('请填写2至40字的机构或业务类型')
+    await wrapper.find('.organization-custom-input').setValue('自有项目工作室')
+    expect(wrapper.find('.organization-custom-input').element.value).toBe('自有项目工作室')
   })
 
   it('现有会员映射蓝标，AI服务包单独展示，咨询不会改变当前权益', async () => {
@@ -135,22 +156,20 @@ describe('参考图改版实际交互', () => {
     expect(wrapper.find('.contact-dialog').exists()).toBe(false)
   })
 
-  it('额度服务包独立显示价格与使用定位，不虚构额度或提供广告咨询购买入口', () => {
+  it('额度服务包独立显示已确定的点数规则，不提供尚未上线的购买入口', () => {
     const wrapper = render(AgentPlansPage)
     expect(wrapper.findAll('.plan-card')).toHaveLength(3)
     expect(AGENT_PLANS.map(plan => plan.price)).toEqual([0, 199, 599])
-    for (const plan of AGENT_PLANS) {
-      expect(plan.quota).toBeNull()
-      expect(plan.unit).toBeNull()
-      expect(plan.validity).toBeNull()
-    }
+    expect(AGENT_PLANS.map(plan => plan.quota)).toEqual([20, 300, 1200])
+    expect(AGENT_PLANS.every(plan => plan.unit === 'Agent 点')).toBe(true)
     const cards = wrapper.findAll('.plan-card')
     expect(cards[1].text()).toContain('Lite')
-    expect(cards[2].text()).toContain('比 Lite 更高')
-    for (const card of cards) {
-      expect(card.text()).toContain('包含额度：待公布')
-      expect(card.text()).not.toMatch(/分身配置|人工辅导|OPC|扫码/)
-    }
+    expect(cards[1].text()).toContain('300 点')
+    expect(cards[2].text()).toContain('1200 点')
+    expect(wrapper.text()).toContain('普通对话')
+    expect(wrapper.text()).toContain('智能匹配')
+    expect(wrapper.text()).toContain('文件分析')
+    expect(wrapper.text()).toContain('失败、超时和同一次请求的网络重试不重复扣点')
     expect(wrapper.text()).toContain('暂未开放购买')
     expect(wrapper.findAll('button')).toHaveLength(0)
     expect(uni.navigateTo).not.toHaveBeenCalled()
@@ -187,7 +206,7 @@ describe('参考图改版实际交互', () => {
     const fields = [
       ['请输入姓名或常用称呼', '协议测试'], ['请输入11位手机号', '13900000001'],
       ['至少8位，包含字母和数字', 'TestPass123'], ['再输入一次密码', 'TestPass123'],
-      ['所在公司或机构', '测试机构'], ['例如：市场负责人', '负责人'],
+      ['请填写实际公司、机构或团队名称', '测试机构'], ['例如：市场负责人', '负责人'],
       ['例如：上海', '上海'], ['请输入6位验证码', '012345']
     ]
     for (const [placeholder, value] of fields) await wrapper.find(`input[placeholder="${placeholder}"]`).setValue(value)

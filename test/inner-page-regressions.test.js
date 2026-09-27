@@ -6,15 +6,22 @@ const appRoot = process.cwd()
 const read = (...parts) => fs.readFileSync(path.join(appRoot, ...parts), 'utf8')
 
 describe('内页真实使用回归', () => {
-  it('首页开屏只在当前会话首次进入播放，返回首页不重复出现', () => {
+  it('首页不挂载开屏层，首屏输入不受动画、全局锁或卸载时序影响', () => {
     const home = read('src', 'pages', 'index', 'index.vue')
-    expect(home).toMatch(/<OpeningRitual v-if="showOpening" @complete="finishOpening" \/>/)
-    expect(home).toContain('const showOpening = ref(!readOpeningSeen())')
-    expect(home).toContain("const OPENING_SESSION_KEY = 'mediamatch:opening-seen:v2'")
-    expect(home).toContain('window.sessionStorage')
-    expect(home).not.toContain('__mediamatchOpeningSeen')
+    expect(home).not.toContain('<OpeningRitual')
+    expect(home).not.toContain('showOpening')
+    expect(home).not.toContain('finishOpening')
+    expect(home).not.toContain('window.sessionStorage')
     expect(home).not.toContain("import { onShow } from '@dcloudio/uni-app'")
-    expect(home).not.toContain('if (!showOpening.value) showOpening.value = true')
+  })
+
+  it('首页输入框直接接收文字，不通过外层点击重设或延迟焦点', () => {
+    const home = read('src', 'pages', 'index', 'index.vue')
+    expect(home).toMatch(/<input\s+[\s\S]*?class="brief-launcher-input"[\s\S]*?type="text"/)
+    expect(home).toContain('confirm-type="send"')
+    expect(home).not.toContain('@tap="focusBriefLauncher"')
+    expect(home).not.toContain('briefInputFocused')
+    expect(home).not.toContain('setTimeout(() => { briefInputFocused.value = false')
   })
 
   it('首页首次加载显示独立加载态，不用开屏反复遮挡页面', () => {
@@ -36,11 +43,10 @@ describe('内页真实使用回归', () => {
     expect(opening).not.toContain('later(complete, 4520)')
   })
 
-  it('开屏期间锁住页面滚动，不能被手势或滚轮拖走', () => {
+  it('开屏只拦截自身手势，不修改全局根节点以免干扰输入焦点', () => {
     const opening = read('src', 'components', 'OpeningRitual.vue')
-    expect(opening).toContain('lockPageScroll()')
-    expect(opening).toContain("element.style.overflow = 'hidden'")
-    expect(opening).toContain("element.style.overscrollBehavior = 'none'")
+    expect(opening).not.toContain('lockPageScroll()')
+    expect(opening).not.toContain("element.style.touchAction = 'none'")
     expect(opening).toContain('touch-action: none;')
     expect(opening).toContain('overscroll-behavior: none;')
     expect(opening).toContain('@touchmove.stop.prevent="blockScroll"')
@@ -69,14 +75,17 @@ describe('内页真实使用回归', () => {
     expect(chat).toMatch(/function sendFromInput\(\)\s*\{\s*send\(\)\s*\}/)
   })
 
-  it('关注按钮保持白底蓝字，客服和私聊发送先回显本地消息', () => {
+  it('关注按钮保持浅底酒红字（Maison 改版前为白底蓝字），客服和私聊发送先回显本地消息', () => {
     const network = read('src', 'pages', 'network', 'index.vue')
     const discover = read('src', 'pages', 'network', 'discover.vue')
     const profile = read('src', 'pages', 'profile', 'index.vue')
     const chat = read('src', 'pages', 'chat', 'index.vue')
-    expect(network).toMatch(/\.follow-button\s*\{[^}]*color:\s*#4964C8;[^}]*background:\s*#FFF;/s)
-    expect(discover).toMatch(/\.person-action\s*\{[^}]*color:\s*#4964c8;[^}]*background:\s*#fff;/s)
-    expect(profile).toMatch(/\.follow-action\s*\{[^}]*color:\s*#4964c8;[^}]*background:\s*#fff;/s)
+    // 关注是次级操作：浅底 + 品牌酒红字，不做实心按钮，避免与主操作争抢视线。
+    expect(network).toMatch(/\.follow-button\s*\{[^}]*color:\s*#5a2530;[^}]*background:\s*#FFF;/si)
+    expect(discover).toMatch(/\.person-action\s*\{[^}]*color:\s*#5a2530;[^}]*background:\s*#fff;/si)
+    expect(profile).toMatch(/\.follow-action\s*\{[^}]*color:\s*#5a2530;[^}]*background:\s*#fff;/si)
+    // 旧蓝已随改版退役，不允许回流。
+    for (const source of [network, discover, profile]) expect(source).not.toMatch(/#4964c8/i)
     expect(chat).toContain('createOptimisticMessage')
     expect(chat).toContain('messages.value = [...messages.value, optimisticMessage]')
     expect(chat).toContain('发送中…')

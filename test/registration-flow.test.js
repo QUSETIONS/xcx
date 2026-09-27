@@ -9,7 +9,7 @@ describe('注册验证码流程', () => {
     const login = read('src', 'components', 'AccountAuth.vue')
     expect(login).toContain('v-if="mode === \'register\'" class="field"')
     expect(login).toContain('@tap="requestRegisterCode"')
-    expect(login).toContain("if (!/^\\d{6}$/.test(String(data.code).trim())) return '请输入6位短信验证码'")
+    expect(login).toContain("requireCode && !/^\\d{6}$/.test(String(data.code).trim())) return '请输入6位短信验证码'")
     expect(login).toContain('bridge.user.requestRegisterCode({ phone })')
   })
 
@@ -39,7 +39,7 @@ describe('注册验证码流程', () => {
     expect(login).not.toContain('平台使用方式')
     expect(login).not.toContain('需求方')
     expect(login).not.toContain('服务方')
-    expect(login).toContain('registration_party: registrationRole.value')
+    expect(login).toContain('registration_party: props.fixedParty')
     expect(login).toContain("uni.reLaunch({ url: '/pages/intake/index' })")
   })
 })

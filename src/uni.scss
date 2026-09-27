@@ -1,4 +1,4 @@
-// 媒合智联 MediaMatch · Quiet Intelligence 设计令牌
+// MediaMatch · Quiet Intelligence 设计令牌
 // 暖纸白、精密网格与克制强调色，供所有 UniApp 页面共享。
 
 // 色彩：午夜蓝负责秩序，深酒红负责品牌，香槟金只用于关键节点。
@@ -89,11 +89,12 @@ $spacing-md: $space-4;
 $spacing-lg: $space-5;
 $spacing-xl: $space-6;
 
-$radius-sm: 6rpx;
-$radius-md: 10rpx;
-$radius-lg: 14rpx;
-$radius-xl: 18rpx;
-$radius-2xl: 24rpx;
+// Maison：几何收敛为近直角，只留极小的倒角以消除像素锯齿。
+$radius-sm: 2rpx;
+$radius-md: 4rpx;
+$radius-lg: 4rpx;
+$radius-xl: 6rpx;
+$radius-2xl: 8rpx;
 $radius-full: 9999rpx;
 $border-radius-sm: $radius-sm;
 $border-radius-base: $radius-md;
@@ -102,9 +103,10 @@ $border-radius-full: $radius-full;
 $card-border-radius: $radius-md;
 $card-padding: $space-4;
 
-$shadow-sm: 0 1rpx 4rpx rgba(30, 27, 22, .03);
-$shadow-md: 0 8rpx 24rpx rgba(30, 27, 22, .06);
-$shadow-lg: 0 18rpx 48rpx rgba(30, 27, 22, .08);
+// Maison：层次全部由发丝线和留白建立，不再使用投影。
+$shadow-sm: none;
+$shadow-md: none;
+$shadow-lg: none;
 $shadow-card: none;
 $card-shadow: $shadow-card;
 $shadow-glow-primary: none;
@@ -132,3 +134,22 @@ $glass-border: $border-color-light;
 $glass-border-strong: $border-color;
 $glass-blur: 0;
 $glass-blur-strong: 0;
+
+// ── Maison 令牌 ─────────────────────────────────────────
+// 参照高级时装屋官网：象牙纸底、墨色文字、发丝分隔、慢速揭示。
+$maison-ivory: #F7F4EE;
+$maison-paper: #FCFBF8;
+$maison-ink: #16191B;
+$maison-ink-soft: #5E6264;
+$maison-ink-muted: #999488;
+$maison-hairline: rgba(22, 25, 27, .12);
+$maison-hairline-strong: rgba(22, 25, 27, .28);
+$maison-signature: #5A2530;
+$maison-gold: #A88A58;
+$maison-serif: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif;
+$maison-sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', sans-serif;
+$maison-tracking-label: .28em;
+$maison-tracking-title: .04em;
+$ease-maison: cubic-bezier(.19, 1, .22, 1);
+$duration-reveal: .72s;
+$duration-underline: .48s;

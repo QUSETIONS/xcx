@@ -9,6 +9,11 @@
         </view>
       </view>
 
+      <view class="section-card intake-link" @tap="goIntake">
+        <view><text class="intake-link-title">合作档案 · 随时补充</text><text class="intake-link-copy">行业、企业性质、投资方向和自愿披露的材料，可分步填写。</text></view>
+        <text class="intake-link-arrow">进入</text>
+      </view>
+
       <view class="completion-card">
         <view class="completion-head">
           <view><text class="completion-title">资料完成度</text><text class="completion-desc">用于匹配结果和对接介绍</text></view>
@@ -33,16 +38,18 @@
       <view class="section-card">
         <view class="section-heading"><text>你的业务身份</text><text>让合作方快速了解你</text></view>
         <view class="identity-group">
-          <text class="field-label">机构类型</text>
+          <text class="field-label">{{ form.workflow_role === 'demand_owner' ? '甲方机构类型' : '乙方业务类型' }}</text>
           <view class="identity-options">
-            <view v-for="item in organizationTypeOptions" :key="item.value" class="identity-option" :class="{ active: form.organization_type === item.value }" @tap="form.organization_type = item.value"><text>{{ item.label }}</text><text>{{ item.desc }}</text></view>
+            <view v-for="item in organizationTypeOptions" :key="item.value" class="identity-option" :class="{ active: selectedOrganization === item.value }" @tap="selectOrganizationOption(item)"><text>{{ item.label }}</text></view>
           </view>
+          <input v-if="selectedOrganizationOption?.custom" v-model="form.organization_subtype" class="field-input organization-custom-input" type="text" maxlength="40" placeholder="请自行填写机构或业务类型" />
+          <text v-if="!selectedOrganization && form.organization_type" class="organization-legacy">原机构类型：{{ organizationLabel(form) }}。可选择更准确的标签。</text>
         </view>
         <view class="identity-group">
           <text class="field-label">平台使用方式</text>
           <view class="identity-options">
-            <view class="identity-option" :class="{ active: form.workflow_role === 'demand_owner' }" @tap="form.workflow_role = 'demand_owner'"><text>甲方 · 发布需求</text><text>让 AI 帮我整理并发布合作需求</text></view>
-            <view class="identity-option" :class="{ active: form.workflow_role === 'service_provider' }" @tap="form.workflow_role = 'service_provider'"><text>乙方 · 寻找项目</text><text>从需求广场找机会并与需求 Agent 沟通</text></view>
+            <view class="identity-option" :class="{ active: form.workflow_role === 'demand_owner' }" @tap="selectWorkflowRole('demand_owner')"><text>甲方 · 发布需求</text><text>帮我整理并发布合作需求</text></view>
+            <view class="identity-option" :class="{ active: form.workflow_role === 'service_provider' }" @tap="selectWorkflowRole('service_provider')"><text>乙方 · 寻找项目</text><text>从需求广场找机会并与需求 Agent 沟通</text></view>
           </view>
         </view>
         <view class="field">
@@ -69,7 +76,7 @@
               {{ emailCountdown > 0 ? emailCountdown + 's' : (emailSending ? '发送中…' : '获取验证码') }}
             </button>
           </view>
-          <text v-if="form.emailVerified" class="verified-hint">✓ 邮箱已验证，可用于找回密码</text>
+          <text v-if="form.emailVerified" class="verified-hint">邮箱已验证，可用于找回密码</text>
           <text v-if="emailDebugCode" class="debug-hint">本地联调验证码：{{ emailDebugCode }}（仅开发环境显示）</text>
         </view>
         <view v-if="emailCodeSent && !form.emailVerified" class="field">
@@ -94,6 +101,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { bridge } from '@/api/bridge'
 import { useUserStore } from '@/stores/user'
 import { useNavTitle } from '@/hooks/useNavTitle'
+import { organizationLabel, organizationOptionsForParty, organizationSelection } from '@/data/organization-options'
 
 useNavTitle('titles.profileSettings', '个人资料')
 
@@ -101,15 +109,11 @@ const userStore = useUserStore()
 const loading = ref(true)
 const saving = ref(false)
 const errorMessage = ref('')
-// 机构类型只描述“你是谁”，不再决定甲乙方身份；平台使用方式才是业务角色。
-const organizationTypeOptions = [
-  { value: 'project', label: '项目企业', desc: '有融资、渠道、资源或业务合作需求' },
-  { value: 'capital', label: '资金 / 投资机构', desc: '银行、基金、券商、FA 或产业资本' },
-  { value: 'brand', label: '品牌方', desc: '消费品牌、厂商或内容 IP 方' },
-  { value: 'agency', label: '服务机构', desc: '营销、活动、媒体等专业服务团队' },
-  { value: 'other', label: '其他机构', desc: '园区、协会、平台或其他组织' }
-]
-const form = ref({ nickname: '', phone: '', email: '', emailVerified: false, company: '', title: '', city: '', workflow_role: 'demand_owner', organization_type: 'project' })
+const organizationTypeOptions = computed(() => organizationOptionsForParty(form.value.workflow_role === 'demand_owner' ? 'capital' : 'project'))
+const selectedOrganization = ref('')
+const selectedOrganizationOption = computed(() => organizationTypeOptions.value.find((item) => item.value === selectedOrganization.value))
+const originalWorkflowRole = ref('demand_owner')
+const form = ref({ nickname: '', phone: '', email: '', emailVerified: false, company: '', title: '', city: '', workflow_role: 'demand_owner', organization_type: 'project', organization_subtype: '' })
 const originalEmail = ref('')
 const emailCode = ref('')
 const emailCodeSent = ref(false)
@@ -122,6 +126,7 @@ let emailTimer = null
 const requiredFields = computed(() => [form.value.nickname, form.value.company, form.value.title, form.value.city, form.value.workflow_role, form.value.organization_type])
 const completion = computed(() => Math.round(requiredFields.value.filter((item) => String(item || '').trim()).length / requiredFields.value.length * 100))
 const firstLetter = computed(() => String(form.value.nickname || userStore.nickname || '我').trim().slice(0, 1) || '我')
+function goIntake() { uni.navigateTo({ url: '/pages/intake/index' }) }
 
 function fillForm(user = {}) {
   form.value = {
@@ -133,12 +138,32 @@ function fillForm(user = {}) {
     title: user.title || '',
     city: user.city || '',
     workflow_role: user.workflow_role || 'demand_owner',
-    organization_type: user.organization_type || 'project'
+    organization_type: user.organization_type || 'project',
+    organization_subtype: user.organization_subtype || ''
   }
+  originalWorkflowRole.value = form.value.workflow_role
+  selectedOrganization.value = organizationTypeOptions.value.find((item) =>
+    item.type === form.value.organization_type &&
+    (item.custom ? Boolean(form.value.organization_subtype) && !organizationTypeOptions.value.some((preset) => !preset.custom && preset.label === form.value.organization_subtype) : item.label === form.value.organization_subtype)
+  )?.value || ''
   originalEmail.value = String(user.email || '').trim().toLowerCase()
   emailCode.value = ''
   emailCodeSent.value = false
   emailDebugCode.value = ''
+}
+
+function selectWorkflowRole(role) {
+  if (role === form.value.workflow_role) return
+  form.value.workflow_role = role
+  selectedOrganization.value = ''
+  form.value.organization_type = ''
+  form.value.organization_subtype = ''
+}
+
+function selectOrganizationOption(item) {
+  selectedOrganization.value = item.value
+  form.value.organization_type = item.type
+  form.value.organization_subtype = item.custom ? '' : item.label
 }
 
 onMounted(async () => {
@@ -231,6 +256,11 @@ async function save() {
   if (!String(data.company).trim()) return (errorMessage.value = '请填写所在公司')
   if (!String(data.title).trim()) return (errorMessage.value = '请填写职位或擅长方向')
   if (!String(data.city).trim()) return (errorMessage.value = '请填写所在城市')
+  if (data.workflow_role !== originalWorkflowRole.value && !selectedOrganization.value) return (errorMessage.value = '切换甲乙方后，请选择对应的机构或业务类型')
+  const selection = selectedOrganization.value
+    ? organizationSelection(data.workflow_role === 'demand_owner' ? 'capital' : 'project', selectedOrganization.value, data.organization_subtype)
+    : null
+  if (selectedOrganization.value && !selection) return (errorMessage.value = '请填写2至40字的机构或业务类型')
   if (saving.value) return
   errorMessage.value = ''
   saving.value = true
@@ -241,7 +271,7 @@ async function save() {
       title: String(data.title).trim(),
       city: String(data.city).trim(),
       workflow_role: data.workflow_role,
-      organization_type: data.organization_type
+      ...(selection || {})
     })
     fillForm(user || data)
     uni.showToast({ title: '资料已保存', icon: 'success' })
@@ -257,53 +287,55 @@ onUnmounted(stopEmailCountdown)
 </script>
 
 <style lang="scss" scoped>
-.profile-scroll { min-height: 100vh; background: #F5F7FB; }
-.profile-page { min-height: 100vh; padding: 30rpx 28rpx 0; background: #F5F7FB; }
+.profile-scroll { min-height: 100vh; background: #f6f3ec; }
+.profile-page { min-height: 100vh; padding: 30rpx 28rpx 0; background: #f6f3ec; }
 .profile-hero { display: flex; align-items: center; padding: 9rpx 6rpx 28rpx; }
-.avatar { display: flex; align-items: center; justify-content: center; width: 98rpx; height: 98rpx; border-radius: 31rpx; color: #FFF; background: linear-gradient(145deg, #6272E4, #8E98F0); box-shadow: 0 14rpx 25rpx rgba(98,114,228,.2); }
-.avatar text { font-size: 42rpx; font-weight: 850; }
+.avatar { display: flex; align-items: center; justify-content: center; width: 98rpx; height: 98rpx; border-radius: 8rpx; color: #FFF; background: #1F2427; box-shadow: none; }
+.avatar text { font-size: 42rpx; font-weight: 500; }
 .hero-copy { flex: 1; margin-left: 20rpx; }
-.hero-title { display: block; color: #2D3A5A; font-size: 39rpx; font-weight: 850; }
+.hero-title { display: block; color: #16191b; font-size: 39rpx; font-weight: 500; }
 .hero-desc { display: block; margin-top: 7rpx; color: #8B97AE; font-size: 21rpx; line-height: 1.55; }
-.completion-card { margin-bottom: 21rpx; padding: 24rpx; border-radius: 24rpx; color: #FFF; background: linear-gradient(120deg, #273457, #6675DD); box-shadow: 0 17rpx 34rpx rgba(52,66,125,.18); }
+.completion-card { margin-bottom: 21rpx; padding: 24rpx; border-radius: 8rpx; color: #FFF; background: #273457; box-shadow: none; }
 .completion-head { display: flex; align-items: flex-start; justify-content: space-between; }
 .completion-title, .completion-desc { display: block; }
-.completion-title { font-size: 27rpx; font-weight: 800; }
+.completion-title { font-size: 27rpx; font-weight: 600; }
 .completion-desc { margin-top: 5rpx; color: rgba(255,255,255,.65); font-size: 19rpx; }
-.completion-value { font-size: 43rpx; font-weight: 850; }
+.completion-value { font-size: 43rpx; font-weight: 500; }
 .progress-track { height: 10rpx; margin-top: 19rpx; overflow: hidden; border-radius: 99rpx; background: rgba(255,255,255,.2); }
-.progress-value { height: 100%; border-radius: 99rpx; background: #FFCB83; transition: width .25s ease; }
+.progress-value { height: 100%; border-radius: 8rpx; background: #FFCB83; transition: width .25s ease; }
 .completion-tip { display: block; margin-top: 12rpx; color: rgba(255,255,255,.72); font-size: 19rpx; }
-.section-card { margin-bottom: 18rpx; padding: 23rpx 22rpx 25rpx; border: 1rpx solid #E5E9F1; border-radius: 24rpx; background: #FFF; box-shadow: 0 9rpx 24rpx rgba(70,87,123,.035); }
+.section-card { margin-bottom: 18rpx; padding: 23rpx 22rpx 25rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; background: #FFF; box-shadow: none; }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 5rpx; }
-.section-heading text:first-child { color: #34415F; font-size: 27rpx; font-weight: 800; }
-.section-heading text:last-child { color: #A0ABBD; font-size: 18rpx; }
+.section-heading text:first-child { color: #16191b; font-size: 27rpx; font-weight: 600; }
+.section-heading text:last-child { color: #b3ab9c; font-size: 18rpx; }
 .field { margin-top: 19rpx; }
 .field-label { display: block; margin-bottom: 8rpx; color: #69758B; font-size: 20rpx; font-weight: 700; }
 .identity-group { margin-top: 19rpx; }
 .identity-group > .field-label { margin-bottom: 10rpx; }
-.identity-options { display: flex; gap: 10rpx; }
-.identity-option { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 5rpx; padding: 13rpx 12rpx; border: 1rpx solid #E6EAF2; border-radius: 14rpx; color: #69758B; background: #FAFBFD; }
-.identity-option text:first-child { color: #34415F; font-size: 21rpx; font-weight: 700; }
-.identity-option text:last-child { overflow: hidden; color: #9AA5B7; font-size: 17rpx; text-overflow: ellipsis; white-space: nowrap; }
-.identity-option.active { border-color: #6573DC; background: #EEF0FF; box-shadow: 0 5rpx 14rpx rgba(101,115,220,.12); }
+.identity-options { display: flex; flex-wrap: wrap; gap: 10rpx; }
+.identity-option { display: flex; min-width: 0; flex: 1 1 42%; flex-direction: column; gap: 5rpx; padding: 13rpx 12rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; color: #69758B; background: #faf8f3; }
+.organization-custom-input { margin-top: 14rpx; }
+.organization-legacy { display: block; margin-top: 12rpx; color: #8a847b; font-size: 18rpx; line-height: 1.5; }
+.identity-option text:first-child { color: #16191b; font-size: 21rpx; font-weight: 700; }
+.identity-option text:last-child { overflow: hidden; color: #999488; font-size: 17rpx; text-overflow: ellipsis; white-space: nowrap; }
+.identity-option.active { border-color: #5a2530; background: #f5f0e8; box-shadow: none; }
 .identity-option.active text:first-child { color: #4F5DC8; }
-.field-input, .readonly-input { width: 100%; height: 78rpx; box-sizing: border-box; padding: 0 19rpx; border: 1rpx solid #E6EAF2; border-radius: 16rpx; color: #34415F; background: #FAFBFD; font-size: 24rpx; }
+.field-input, .readonly-input { width: 100%; height: 78rpx; box-sizing: border-box; padding: 0 19rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; color: #16191b; background: #faf8f3; font-size: 24rpx; }
 .readonly-input { display: flex; align-items: center; justify-content: space-between; color: #7D899F; }
-.readonly-input text:last-child { padding: 6rpx 12rpx; border-radius: 99rpx; color: #3C9B71; background: #EEF9F3; font-size: 17rpx; }
+.readonly-input text:last-child { padding: 6rpx 12rpx; border-radius: 8rpx; color: #3C9B71; background: #EEF9F3; font-size: 17rpx; }
 .verification-wrap { display: flex; align-items: center; gap: 12rpx; }
 .verification-input { min-width: 0; flex: 1; }
-.code-button, .verify-button { width: 174rpx; height: 78rpx; flex: 0 0 174rpx; padding: 0; border-radius: 16rpx; font-size: 19rpx; line-height: 78rpx; }
-.code-button { color: #6573DC; background: #EEF0FF; }
-.verify-button { color: #FFF; background: #6573DC; }
+.code-button, .verify-button { width: 174rpx; height: 78rpx; flex: 0 0 174rpx; padding: 0; border-radius: 6rpx; font-size: 19rpx; line-height: 78rpx; }
+.code-button { color: #5a2530; background: #f5f0e8; }
+.verify-button { color: #FFF; background: #5a2530; }
 .code-button[disabled], .verify-button[disabled] { opacity: .55; }
 .verified-hint, .debug-hint { display: block; margin-top: 9rpx; font-size: 18rpx; }
 .verified-hint { color: #3C9B71; }
 .debug-hint { color: #BA7C41; }
-.privacy-note { display: flex; align-items: flex-start; margin: 8rpx 5rpx 20rpx; color: #9AA5B7; font-size: 19rpx; line-height: 1.55; }
+.privacy-note { display: flex; align-items: flex-start; margin: 8rpx 5rpx 20rpx; color: #999488; font-size: 19rpx; line-height: 1.55; }
 .privacy-mark { display: flex; align-items: center; justify-content: center; flex: 0 0 27rpx; width: 27rpx; height: 27rpx; margin: 2rpx 9rpx 0 0; border: 1rpx solid #B8C1D3; border-radius: 50%; color: #8C98AC; font-size: 17rpx; }
 .error-message { display: block; margin: 0 4rpx 13rpx; color: #D76565; font-size: 20rpx; }
-.save-button { width: 100%; height: 84rpx; border-radius: 17rpx; color: #FFF; background: linear-gradient(105deg, #6573DC, #818CE8); box-shadow: 0 13rpx 24rpx rgba(101,115,220,.22); font-size: 27rpx; font-weight: 800; line-height: 84rpx; }
+.save-button { width: 100%; height: 84rpx; border-radius: 6rpx; color: #FFF; background: #1F2427; box-shadow: none; font-size: 27rpx; font-weight: 600; line-height: 84rpx; }
 .save-button[disabled] { opacity: .55; box-shadow: none; }
 .bottom-space { height: 70rpx; }
 
@@ -322,6 +354,12 @@ onUnmounted(stopEmailCountdown)
 .readonly-input text:first-child, .verification-input { min-width: 0; overflow: hidden; }
 .readonly-input text:first-child { text-overflow: ellipsis; white-space: nowrap; }
 .privacy-note { align-items: flex-start; }
+.intake-link { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-top: 18rpx; border: 1rpx solid #cddde5; border-radius: 10rpx; background: #f4f9fb; }
+.intake-link > view { flex: 1; min-width: 0; }
+.intake-link-title, .intake-link-copy { display: block; }
+.intake-link-title { color: #194960; font-size: 30rpx; font-weight: 600; }
+.intake-link-copy { margin-top: 8rpx; color: #637986; font-size: 23rpx; line-height: 1.5; }
+.intake-link-arrow { flex: 0 0 auto; color: #0b7399; font-size: 24rpx; }
 
 @media (max-width: 420px) {
   .profile-page { padding-right: 16rpx; padding-left: 16rpx; }

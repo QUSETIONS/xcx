@@ -16,19 +16,19 @@
           <view class="cell-icon"><image src="/static/icons/user.svg" mode="aspectFit" /></view>
           <text class="cell-label">个人资料</text>
           <text class="cell-value">{{ nickname }}</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
         <view class="cell" @tap="goVerify">
           <view class="cell-icon"><image src="/static/icons/shield.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.verify') }}</text>
           <text class="cell-value" :class="verifyClass">{{ verifyText }}</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
         <view class="cell" @tap="goMember">
           <view class="cell-icon"><image src="/static/icons/star.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.memberLevel') }}</text>
           <text class="cell-value">{{ memberText }}</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
       </view>
     </view>
@@ -68,13 +68,13 @@
           <view class="cell-icon"><image src="/static/icons/cat/cat_04.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.language') }}</text>
           <text class="cell-value">{{ currentLocaleLabel }}</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
         <view class="cell" @tap="showFontPicker">
           <view class="cell-icon"><image src="/static/icons/edit.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.fontSize') }}</text>
           <text class="cell-value">{{ fontLabel }}</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
         <view class="cell">
           <view class="cell-icon"><image src="/static/icons/settings.svg" mode="aspectFit" /></view>
@@ -98,17 +98,17 @@
           <view class="cell-icon"><image src="/static/icons/dashboard.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.checkUpdate') }}</text>
           <text class="cell-value">v1.0.0</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
         <view class="cell" @tap="showAgreement">
           <view class="cell-icon"><image src="/static/icons/file.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.agreement') }}</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
         <view class="cell" @tap="showPrivacy">
           <view class="cell-icon"><image src="/static/icons/shield.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.privacy') }}</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
       </view>
     </view>
@@ -120,22 +120,22 @@
         <view class="cell" @tap="goChat">
           <view class="cell-icon"><image src="/static/icons/chat.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.onlineService') }}</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
         <view class="cell" @tap="feedback">
           <view class="cell-icon"><image src="/static/icons/edit.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.feedback') }}</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
         <view class="cell" @tap="goGovernance">
           <view class="cell-icon"><image src="/static/icons/shield.svg" mode="aspectFit" /></view>
           <text class="cell-label">举报与申诉</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
         <view class="cell" @tap="aboutUs">
           <view class="cell-icon"><image src="/static/icons/alert.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.about') }}</text>
-          <text class="cell-arrow">›</text>
+          <text class="cell-arrow mm-chevron"></text>
         </view>
       </view>
     </view>
@@ -288,7 +288,7 @@ function feedback() {
     success: (r) => { if (r.confirm) uni.showToast({ title: t('settings.feedbackThanks'), icon: 'success' }) }
   })
 }
-function aboutUs() { uni.showModal({ title: '关于媒合智联', content: '媒合智联 MediaMatch - 找项目、找伙伴、找服务\nv1.0.0', showCancel: false }) }
+function aboutUs() { uni.showModal({ title: '关于 MediaMatch', content: 'MediaMatch - 找项目、找伙伴、找服务\nv1.0.0', showCancel: false }) }
 
 function logout() {
   uni.showModal({
@@ -327,7 +327,7 @@ function deleteAccount() {
 </script>
 
 <style scoped>
-.page { min-height: 100vh; background: #F5F6FA; padding-bottom: 40rpx; }
+.page { min-height: 100vh; background: #f6f3ec; padding-bottom: 40rpx; }
 .page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }
@@ -335,11 +335,11 @@ function deleteAccount() {
 
 .section { margin-top: 24rpx; }
 .section-title { font-size: 26rpx; color: rgba(0,0,0,0.5); padding: 0 32rpx; margin-bottom: 12rpx; }
-.card { background: #FFFFFF; margin: 0 24rpx; border-radius: 16rpx; overflow: hidden; }
+.card { background: #FFFFFF; margin: 0 24rpx; border-radius: 6rpx; overflow: hidden; }
 
-.cell { display: flex; align-items: center; padding: 28rpx 24rpx; border-bottom: 1rpx solid #F5F6FA; }
+.cell { display: flex; align-items: center; padding: 28rpx 24rpx; border-bottom: 1rpx solid #f6f3ec; }
 .cell:last-child { border-bottom: none; }
-.cell-icon { display: flex; align-items: center; justify-content: center; width: 48rpx; height: 48rpx; flex: 0 0 48rpx; margin-right: 16rpx; border-radius: 15rpx; background: #F5F6FA; line-height: 1; }
+.cell-icon { display: flex; align-items: center; justify-content: center; width: 48rpx; height: 48rpx; flex: 0 0 48rpx; margin-right: 16rpx; border-radius: 6rpx; background: #f6f3ec; line-height: 1; }
 .cell-icon image { display: block; width: 30rpx; height: 30rpx; }
 .cell-label { flex: 1; font-size: 28rpx; color: rgba(0,0,0,0.85); }
 .cell-value { font-size: 26rpx; color: rgba(0,0,0,0.4); margin-right: 8rpx; }
@@ -347,11 +347,11 @@ function deleteAccount() {
 .cell-value.orange { color: #F59E0B; }
 .cell-value.gray { color: rgba(0,0,0,0.4); }
 .cell-arrow { font-size: 32rpx; color: rgba(0,0,0,0.2); }
-.cell-clear { font-size: 26rpx; color: #FF6B35; padding: 8rpx 20rpx; background: rgba(255,107,53,0.1); border-radius: 20rpx; }
+.cell-clear { font-size: 26rpx; color: #FF6B35; padding: 8rpx 20rpx; background: rgba(255,107,53,0.1); border-radius: 8rpx; }
 
-.logout-btn { margin: 40rpx 24rpx; background: #FFFFFF; border-radius: 16rpx; padding: 28rpx; text-align: center; }
+.logout-btn { margin: 40rpx 24rpx; background: #FFFFFF; border-radius: 6rpx; padding: 28rpx; text-align: center; }
 .logout-btn text { font-size: 30rpx; color: #EF4444; font-weight: bold; }
-.delete-account { display: flex; flex-direction: column; align-items: center; gap: 8rpx; margin: -24rpx 24rpx 26rpx; padding: 14rpx; color: #a0aabd; font-size: 20rpx; text-align: center; }
+.delete-account { display: flex; flex-direction: column; align-items: center; gap: 8rpx; margin: -24rpx 24rpx 26rpx; padding: 14rpx; color: #b3ab9c; font-size: 20rpx; text-align: center; }
 .delete-account text:first-child { color: #c66f6f; font-size: 22rpx; }
 .version-text { display: block; text-align: center; font-size: 22rpx; color: rgba(0,0,0,0.3); }
 

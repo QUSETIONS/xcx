@@ -51,21 +51,21 @@ function remove(item) {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding-bottom: 120rpx; background: #F5F6FA; }.header { display: flex; justify-content: space-between; align-items: center; padding: 24rpx; }
+.page { min-height: 100vh; padding-bottom: 120rpx; background: #f6f3ec; }.header { display: flex; justify-content: space-between; align-items: center; padding: 24rpx; }
 .header-title { color: rgba(0,0,0,.85); font-size: 36rpx; font-weight: 700; }
 .header-subtitle { display: block; margin-top: 6rpx; color: rgba(0,0,0,.42); font-size: 21rpx; }
-.add-btn { padding: 10rpx 24rpx; border-radius: 20rpx; color: #fff; background: #FF6B35; font-size: 24rpx; }
-.toolbar { padding: 0 24rpx 12rpx; }.search { display: flex; align-items: center; padding: 0 16rpx; height: 68rpx; border: 1rpx solid #E7EBF2; border-radius: 16rpx; background: #FFF; }.search-icon { margin-right: 9rpx; color: #94A0B4; font-size: 36rpx; }.search input { flex: 1; color: #36435D; font-size: 23rpx; }.clear { color: #9AA6B8; font-size: 30rpx; }.status-tabs { display: flex; margin-top: 12rpx; }.status-tabs text { margin-right: 10rpx; padding: 8rpx 14rpx; border-radius: 10rpx; color: #8995A8; background: #FFF; font-size: 20rpx; }.status-tabs text.active { color: #5968D8; background: #EEF0FF; font-weight: 700; }.summary { display: flex; gap: 22rpx; padding: 0 24rpx 12rpx; color: #9AA6B8; font-size: 20rpx; }.summary strong { color: #5968D8; font-size: 24rpx; }
+.add-btn { padding: 10rpx 24rpx; border-radius: 8rpx; color: #fff; background: #FF6B35; font-size: 24rpx; }
+.toolbar { padding: 0 24rpx 12rpx; }.search { display: flex; align-items: center; padding: 0 16rpx; height: 68rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; background: #FFF; }.search-icon { margin-right: 9rpx; color: #94A0B4; font-size: 36rpx; }.search input { flex: 1; color: #36435D; font-size: 23rpx; }.clear { color: #9AA6B8; font-size: 30rpx; }.status-tabs { display: flex; margin-top: 12rpx; }.status-tabs text { margin-right: 10rpx; padding: 8rpx 14rpx; border-radius: 10rpx; color: #8995A8; background: #FFF; font-size: 20rpx; }.status-tabs text.active { color: #5a2530; background: #f5f0e8; font-weight: 700; }.summary { display: flex; gap: 22rpx; padding: 0 24rpx 12rpx; color: #9AA6B8; font-size: 20rpx; }.summary strong { color: #5a2530; font-size: 24rpx; }
 .list-scroll { height: calc(100vh - 270rpx); padding: 0 24rpx; box-sizing: border-box; }
-.resource-item { margin-bottom: 14rpx; padding: 22rpx; border-radius: 18rpx; background: #fff; box-shadow: 0 2rpx 8rpx rgba(0,0,0,.04); animation: rise .35s ease-out both; }
+.resource-item { margin-bottom: 14rpx; padding: 22rpx; border-radius: 6rpx; background: #fff; box-shadow: none; animation: rise .35s ease-out both; }
 .resource-head, .actions { display: flex; justify-content: space-between; align-items: center; }
 .resource-title { flex: 1; color: rgba(0,0,0,.85); font-size: 29rpx; font-weight: 700; }
 .status { margin-left: 14rpx; padding: 5rpx 12rpx; border-radius: 10rpx; color: #10B981; background: rgba(16,185,129,.1); font-size: 20rpx; }
 .status.draft { color: #F59E0B; background: rgba(245,158,11,.1); }.status.offline { color: #8A94A6; background: #F2F4F7; }
 .resource-meta, .resource-summary { display: block; margin-top: 10rpx; color: rgba(0,0,0,.48); font-size: 22rpx; line-height: 1.5; }.resource-summary { color: rgba(0,0,0,.62); }
-.resource-counts { display: flex; gap: 18rpx; margin-top: 10rpx; color: #A0AABD; font-size: 19rpx; }
-.actions { justify-content: flex-end; gap: 16rpx; margin-top: 16rpx; padding-top: 14rpx; border-top: 1rpx solid #F1F2F5; }
-.action { padding: 8rpx 18rpx; border-radius: 12rpx; color: #5968D8; background: #EEF0FF; font-size: 23rpx; }.action.danger { color: #EF4444; background: #FFF0F0; }
+.resource-counts { display: flex; gap: 18rpx; margin-top: 10rpx; color: #b3ab9c; font-size: 19rpx; }
+.actions { justify-content: flex-end; gap: 16rpx; margin-top: 16rpx; padding-top: 14rpx; border-top: 1rpx solid #f0ebe1; }
+.action { padding: 8rpx 18rpx; border-radius: 6rpx; color: #5a2530; background: #f5f0e8; font-size: 23rpx; }.action.danger { color: #EF4444; background: #FFF0F0; }
 .empty { padding: 80rpx; color: rgba(0,0,0,.45); text-align: center; font-size: 28rpx; }
 @keyframes rise { from { opacity: 0; transform: translateY(14rpx); } to { opacity: 1; transform: translateY(0); } }
 /* 后台列表统一采用“固定页面 + 剩余空间滚动”，筛选条和操作列在窄屏自动收缩。 */

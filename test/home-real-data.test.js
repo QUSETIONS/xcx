@@ -30,7 +30,11 @@ describe('首页真实数据接入', () => {
 
   it('首页只作为 Agent 的轻量入口，不重复承载整理和推荐结果', () => {
     expect(source).toContain('class="brief-launcher"')
-    expect(source).toContain('@tap="focusBriefLauncher"')
+    expect(source).not.toContain('focusBriefLauncher')
+    expect(source).not.toContain(':focus="briefInputFocused"')
+    expect(source).toContain('v-model="briefText"')
+    expect(source).toContain('confirm-type="send"')
+    expect(source).not.toContain('<textarea')
     expect(source).toContain('function openBriefConversation')
     expect(source).toContain('?prefill=${encodeURIComponent(text)}')
     expect(source).not.toContain('已找到 {{ agentResult.matches.teams.length }} 支可对接团队')

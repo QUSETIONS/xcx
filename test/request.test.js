@@ -59,4 +59,21 @@ describe('统一请求封装的写入安全边界', () => {
       globalThis.uni.request = previousRequest
     }
   })
+
+  it('HTTP 400 展示服务端校验原因，避免注册页只出现状态码', async () => {
+    vi.resetModules()
+    const previousRequest = globalThis.uni.request
+    globalThis.uni.request = (options) => queueMicrotask(() => options.success({
+      statusCode: 400,
+      data: { code: 400, message: '请选择甲方或乙方注册入口', data: null }
+    }))
+    try {
+      const { default: http } = await import('@/utils/request')
+      await expect(http.post('/auth/register', {})).rejects.toMatchObject({
+        message: '请选择甲方或乙方注册入口', statusCode: 400, code: 400
+      })
+    } finally {
+      globalThis.uni.request = previousRequest
+    }
+  })
 })

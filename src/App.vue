@@ -43,13 +43,14 @@ page {
   --surface-muted: #EEE7DA;
   --ink: #17232D;
   --ink-soft: #626B6D;
-  --ink-muted: #968F83;
+  --ink-muted: #777268;
   --line: rgba(23, 35, 45, .13);
   --line-soft: rgba(23, 35, 45, .075);
   --brand: #5A2530;
   --brand-deep: #3E1922;
   --brand-soft: #EFE2DD;
   --accent: #B49460;
+  --accent-light: #D5BD8A;
   --accent-soft: #E9DEC9;
   --navy: #172A38;
   --navy-soft: #DFE6E6;
@@ -112,7 +113,7 @@ image {
     isolation: isolate;
     overflow-x: hidden !important;
     background: var(--page-bg) !important;
-    box-shadow: 0 0 42px rgba(48, 63, 92, .12);
+    box-shadow: none;
   }
 
   body { background: #E6E0D5; }
@@ -191,7 +192,7 @@ image {
 
 /* #ifdef H5 */
 .uni-page-wrapper { background: transparent; }
-.uni-tabbar-bottom .uni-tabbar { border-top: 1px solid rgba(23, 35, 45, .13); box-shadow: 0 -10px 30px rgba(23, 35, 45, .055); }
+.uni-tabbar-bottom .uni-tabbar { border-top: 1px solid rgba(23, 35, 45, .13); box-shadow: none; }
 /* #endif */
 
 #app { background: #F6F2EA; }
@@ -763,7 +764,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app { text-rendering: optimizeLegibility; }
 
 @media (min-width: 561px) {
-  #app { box-shadow: 0 20px 64px rgba(54, 47, 37, .10); }
+  #app { box-shadow: none; }
 }
 
 #app .page .header-eyebrow,
@@ -863,7 +864,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .search-input-wrap,
 #app .page .search-row .search-box {
   border-color: var(--line);
-  border-radius: 4rpx;
+  border-radius: 6rpx;
   background: var(--surface);
   box-shadow: none;
 }
@@ -891,7 +892,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .chart-card,
 #app .page .metrics-card {
   border-color: var(--line-soft);
-  border-radius: 6rpx;
+  border-radius: 8rpx;
   background: var(--surface);
   box-shadow: 0 1rpx 0 rgba(23, 35, 45, .025);
 }
@@ -918,7 +919,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .bottom-btn,
 #app .page .search-btn {
   border-color: var(--brand);
-  border-radius: 4rpx;
+  border-radius: 6rpx;
   background: var(--brand) !important;
   box-shadow: none;
 }
@@ -934,11 +935,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app .home .brand-name {
-  color: var(--navy);
-  letter-spacing: .18em;
+  color: #16191b;
+  letter-spacing: .42em;
 }
 
-#app .home .brand-caption { color: var(--accent); }
+#app .home .brand-caption { color: #8c877e; }
 #app .home .masthead-link { color: var(--ink-soft); }
 #app .home .masthead-link:active { color: var(--brand); }
 
@@ -1014,8 +1015,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .promo-arrow { color: var(--brand); }
 
 #app .home .brief-launcher {
-  border-top-color: var(--accent);
-  border-bottom-color: var(--line);
+  border-top-color: #16191b;
+  border-bottom-color: transparent;
 }
 
 #app .home .brief-launcher-title,
@@ -1027,7 +1028,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   background: var(--brand);
 }
 
-#app .home .brief-examples text,
 #app .home .home-product-card,
 #app .home .quick-entry-card {
   border-color: var(--line-soft);
@@ -1063,9 +1063,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   margin-top: 28rpx;
   padding: 34rpx;
   border: 0;
-  border-radius: 7rpx;
+  border-radius: 8rpx;
   background: var(--navy) !important;
-  box-shadow: 0 18rpx 36rpx rgba(23, 42, 56, .12);
+  box-shadow: none;
 }
 
 #app .network-page .hero-card::after { border-color: rgba(180, 148, 96, .28); }
@@ -1077,6 +1077,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .network-page .search-placeholder { color: rgba(252, 250, 245, .48); }
 #app .network-page .hero-stat .stat-num { color: var(--accent-light); font-family: Georgia, serif; font-weight: 400; }
 #app .network-page .hero-stat .stat-label { color: rgba(252, 250, 245, .58); }
+#app .network-page .hero-card .search-icon { filter: brightness(0) invert(1); opacity: .75; }
 
 #app .network-page .main-tabs {
   gap: 0;
@@ -1097,7 +1098,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .network-page .tab-desc { color: var(--ink-muted); }
 #app .network-page .chip.active { border-color: var(--brand); color: var(--surface); background: var(--brand); }
 #app .network-page .person-card,
-#app .network-page .group-card { border-radius: 0; background: transparent; box-shadow: none; }
+#app .network-page .group-card { border: 1rpx solid var(--line-soft); border-radius: 8rpx; background: var(--surface); box-shadow: none; }
 #app .network-page .person-avatar,
 #app .network-page .group-cover { border: 1rpx solid rgba(180, 148, 96, .32); border-radius: 4rpx; }
 #app .network-page .follow-button { border-color: var(--brand); border-radius: 3rpx; color: var(--brand); background: var(--surface); }
@@ -1232,10 +1233,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .demand-page .intro-live,
 #app .mall-page .intro-count,
 #app .community-page .topic-count { color: var(--accent); }
-#app .demand-page .intent-chip.active,
 #app .mall-page .offer-item,
 #app .community-page .hot-card { border-color: var(--line); background: var(--surface); }
-#app .demand-page .demand-item,
 #app .mall-page .product-item,
 #app .community-page .post-card { border-radius: 0; background: transparent; box-shadow: none; }
 #app .demand-page .demand-item + .demand-item,
@@ -1546,7 +1545,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app .home .editorial-primary {
-  box-shadow: 0 12rpx 22rpx rgba(92, 40, 40, .12);
+  box-shadow: none;
 }
 
 /* 首页入口的 icon 使用统一的“器物框”，保留原 SVG 线稿，不再让每个入口各自抢颜色。 */
@@ -1794,7 +1793,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 #app .home .editorial-primary:active,
 #app .home .brief-launcher-primary:active { background: #6f2526; }
-#app .home .brief-launcher-input { border-color: rgba(43, 48, 40, .14); border-radius: 6rpx; background: #fbfaf6; }
+#app .home .brief-launcher-input { border-color: rgba(22, 25, 27, .16); border-radius: 0; background: transparent; }
 #app .home .home-loading-screen { background: #f7f3eb; }
 #app .home .home-loading-progress-fill { background: #8b3031; }
 
@@ -2008,6 +2007,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   will-change: auto;
 }
 
+/* 手机浏览器在软键盘改变 visual viewport 时，首页不能继续执行入场/位移动画；
+ * 否则输入焦点可能随合成层重排丢失。 */
+#app .home {
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+#app .home .brief-launcher,
+#app .home .brief-launcher-input {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
 /* 弹层的 fixed 定位必须独立于页面内容层，避免出现半透明重影。 */
 #app .modal-mask,
 #app .picker-mask,
@@ -2072,4 +2087,195 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
     animation: none !important;
   }
 }
+
+/* ── Maison 全局层 ───────────────────────────────────────────
+ * 参照高级时装屋官网的克制语汇：象牙纸底、墨色正文、酒红只作签名色、
+ * 香槟金只用于细节；层次由发丝线与留白建立，不用投影、渐变与大圆角。
+ * 动效只做慢速 opacity 揭示与下划线展开，不引入 transform，
+ * 继续遵守上方"首页输入区与弹层禁用位移"的稳定补丁。 */
+#app *,
+#app *::before,
+#app *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+#app ::selection { background: rgba(90, 37, 48, .14); color: inherit; }
+
+#app {
+  letter-spacing: .01em;
+  font-feature-settings: 'palt' 1;
+}
+
+/* 标题统一使用书卷衬线，字重收轻，拉开字距。 */
+#app .page-title,
+#app .section-title,
+#app .hero-title,
+#app .stage-title,
+#app .editorial-title,
+#app .panel-title,
+#app .card-title,
+#app .auth-title,
+#app .title-main,
+#app .login-title {
+  font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+
+/* 小号标签：宽字距、全大写、细字重，取代等宽"科技感"标签。 */
+#app .editorial-eyebrow,
+#app .maison-label,
+#app .page .header-eyebrow,
+#app .page .section-eyebrow,
+#app .page .intro-kicker {
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', sans-serif;
+  font-weight: 400;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+}
+
+/* 发丝分隔线 */
+#app .maison-rule {
+  display: block;
+  width: 100%;
+  height: 1rpx;
+  background: rgba(22, 25, 27, .12);
+}
+
+/* 文字链接：下划线自左向右展开（官网导航式交互）。 */
+#app .maison-link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 4rpx;
+  color: var(--ink);
+  letter-spacing: .12em;
+}
+#app .maison-link::after {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1rpx;
+  background: currentColor;
+  content: '';
+  transform-origin: left center;
+  transform: scaleX(.28);
+  transition: transform .48s cubic-bezier(.19, 1, .22, 1);
+}
+#app .maison-link:active::after,
+#app .maison-link:hover::after { transform: scaleX(1); }
+
+/* 墨色直角主按钮与细线次按钮 */
+#app .maison-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 84rpx;
+  padding: 0 40rpx;
+  border: 1rpx solid #16191B;
+  border-radius: 2rpx;
+  color: #FCFBF8;
+  background: #16191B;
+  font-size: 24rpx;
+  letter-spacing: .24em;
+  transition: background-color .48s cubic-bezier(.19, 1, .22, 1), color .48s cubic-bezier(.19, 1, .22, 1);
+}
+#app .maison-button:active { background: #5A2530; border-color: #5A2530; }
+#app .maison-button.ghost { color: #16191B; background: transparent; }
+#app .maison-button.ghost:active { color: #FCFBF8; background: #16191B; }
+
+/* 页面揭示：更慢、更柔的纯透明度入场，取代 .18s 的快速闪入。 */
+#app .page,
+#app .chat-page,
+#app .detail-page,
+#app .confirm-page,
+#app .publish-page,
+#app .login-page,
+#app .profile-page,
+#app .onboard-page,
+#app .page-state,
+#app .state-page {
+  animation: maison-reveal .64s cubic-bezier(.19, 1, .22, 1) both;
+}
+
+@keyframes maison-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 首页服务提示条沿用旧的全局揭示（含位移），改为纯透明度过场，保持版面静止。 */
+#app .home .service-alert,
+#app .home .service-note { animation-name: maison-reveal; }
+
+/* 通用可点对象：按压只做透明度，时长放慢。 */
+#app .card-press { transition: border-color .36s ease, background-color .36s ease, opacity .36s ease; }
+#app .card-press:active { opacity: .72; transform: none; }
+
+/* #ifdef H5 */
+/* 原生导航：文字加字距，去掉上浮感，只留一根发丝线。 */
+.uni-tabbar-bottom .uni-tabbar { border-top: 1px solid rgba(22, 25, 27, .1); background: #F7F4EE !important; }
+.uni-tabbar .uni-tabbar__label { letter-spacing: .14em; font-weight: 400; }
+.uni-page-head { border-bottom: 1px solid rgba(22, 25, 27, .08); }
+.uni-page-head .uni-page-head__title { font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-weight: 500 !important; letter-spacing: .12em; }
+
+/* 原生提示与对话框：直角、墨色、宽字距。 */
+uni-toast .uni-toast { border-radius: 2px; background: rgba(22, 25, 27, .9); letter-spacing: .06em; }
+uni-modal .uni-modal { border-radius: 2px; }
+uni-modal .uni-modal__title { font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-weight: 500; letter-spacing: .06em; }
+uni-modal .uni-modal__btn { letter-spacing: .14em; }
+uni-actionsheet .uni-actionsheet__menu,
+uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
+
+@media (min-width: 561px) {
+  body { background: #ECE7DE; }
+  #app { border-left: 1px solid rgba(22, 25, 27, .06); border-right: 1px solid rgba(22, 25, 27, .06); }
+}
+/* #endif */
+
+@media (prefers-reduced-motion: reduce) {
+  #app .page,
+  #app .chat-page,
+  #app .detail-page,
+  #app .confirm-page,
+  #app .publish-page,
+  #app .login-page,
+  #app .profile-page,
+  #app .onboard-page,
+  #app .page-state,
+  #app .state-page { animation: none !important; }
+  #app .maison-link::after { transition: none; }
+}
+
+/* Maison 字形：用发丝线绘制（不带 #app 前缀，小程序端同样生效），取代 → › ↗ ▾ ✕ ◎ ✦ 等 unicode 符号。 */
+.mm-chevron,
+.mm-caret,
+.mm-close,
+.mm-check,
+.mm-ring,
+.mm-mark {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: middle;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: inherit;
+  opacity: .72;
+}
+.mm-chevron { width: 12rpx; height: 12rpx; margin-left: 12rpx; border-top: 1.5rpx solid currentColor; border-right: 1.5rpx solid currentColor; transform: rotate(45deg); }
+.mm-caret { width: 9rpx; height: 9rpx; margin: -6rpx 0 0 12rpx; border-right: 1.5rpx solid currentColor; border-bottom: 1.5rpx solid currentColor; transform: rotate(45deg); }
+.mm-close { width: 24rpx; height: 24rpx; }
+.mm-close::before,
+.mm-close::after { position: absolute; top: 50%; left: 0; width: 100%; height: 1.5rpx; background: currentColor; content: ''; }
+.mm-close::before { transform: rotate(45deg); }
+.mm-close::after { transform: rotate(-45deg); }
+.mm-mark { width: 10rpx; height: 10rpx; border: 1.5rpx solid currentColor; transform: rotate(45deg); }
+/* 勾：短臂在左、长臂在右的 L 形旋转 45°，视觉重心略上移以对齐文字中线。 */
+.mm-check { width: 8rpx; height: 15rpx; margin-top: -4rpx; border-right: 2rpx solid currentColor; border-bottom: 2rpx solid currentColor; transform: rotate(45deg); opacity: 1; }
+/* 空心圆：单选项的未选中态，与 mm-check 成对出现。 */
+.mm-ring { width: 16rpx; height: 16rpx; border: 1.5rpx solid currentColor; border-radius: 50%; box-sizing: border-box; }
+/* 单选选中态：同一圆环内嵌实心点，取代 ● 。 */
+.mm-ring.is-on { opacity: 1; }
+.mm-ring.is-on::after { position: absolute; top: 50%; left: 50%; width: 8rpx; height: 8rpx; margin: -4rpx 0 0 -4rpx; border-radius: 50%; background: currentColor; content: ''; }
 </style>

@@ -32,7 +32,7 @@
       <text class="card-label">{{ t('mallDetail.benefits') }}</text>
       <view class="benefit-list">
         <view class="benefit-item" v-for="(b, i) in getBenefits(product.service_type)" :key="i">
-          <view class="benefit-check"><text>✓</text></view>
+          <view class="benefit-check"><text class="mm-check"></text></view>
           <text class="benefit-text">{{ b }}</text>
         </view>
       </view>
@@ -99,11 +99,11 @@ function getServiceIcon(type) {
 
 function getIconBg(type) {
   const map = {
-    member: 'linear-gradient(135deg, rgba(255,107,53,0.25), rgba(255,107,53,0.08))',
-    linker: 'linear-gradient(135deg, rgba(99,102,241,0.25), rgba(99,102,241,0.08))',
-    survey: 'linear-gradient(135deg, rgba(16,185,129,0.25), rgba(16,185,129,0.08))',
-    resource_pack: 'linear-gradient(135deg, rgba(245,158,11,0.25), rgba(245,158,11,0.08))',
-    certification: 'linear-gradient(135deg, rgba(236,72,153,0.25), rgba(236,72,153,0.08))'
+    member: 'rgba(90, 37, 48, 0.25)',
+    linker: 'rgba(31, 36, 39, 0.25)',
+    survey: 'rgba(94, 107, 78, 0.25)',
+    resource_pack: 'rgba(168, 138, 88, 0.25)',
+    certification: 'rgba(90, 37, 48, 0.25)'
   }
   return map[type] || map.resource_pack
 }

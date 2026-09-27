@@ -36,6 +36,7 @@ describe('内测资料表单契约', () => {
   it('切换身份会清除另一身份的隐藏字段', () => {
     const asCapital = pruneRoleSpecificFields({
       ...emptyIntakeForm('capital'),
+      enterprise_nature: 'central_state', listing_status: 'listed',
       annual_revenue_range: '10m_50m', project_stage: 'growth', financing_amount_range: '5m_20m',
       financing_purpose: '扩产', target_companies: [{ company_name: '旧目标企业' }]
     })
@@ -43,6 +44,8 @@ describe('内测资料表单契约', () => {
     expect(asCapital.project_stage).toBe('')
     expect(asCapital.financing_amount_range).toBe('')
     expect(asCapital.target_companies).toEqual([])
+    expect(asCapital.enterprise_nature).toBe('')
+    expect(asCapital.listing_status).toBe('')
 
     const asProject = pruneRoleSpecificFields({
       ...emptyIntakeForm('project'),
@@ -69,11 +72,11 @@ describe('内测资料表单契约', () => {
     })).toBe(false)
   })
 
-  it('档案保存后可以同步当前账号的身份摘要', () => {
+  it('档案保存后同步业务角色，但不覆盖机构类型', () => {
     const store = useUserStore(createPinia())
-    store.applySession({ token: 'test-token', user: { id: 'user-1', company: '旧企业', organization_type: 'project' } })
-    store.mergeProfileSnapshot({ company: '新机构', title: '投资总监', city: '上海', organization_type: 'capital' })
-    expect(store.userInfo).toMatchObject({ company: '新机构', title: '投资总监', city: '上海', organization_type: 'capital' })
+    store.applySession({ token: 'test-token', user: { id: 'user-1', company: '旧企业', organization_type: 'brand', workflow_role: 'service_provider' } })
+    store.mergeProfileSnapshot({ company: '新机构', title: '投资总监', city: '上海', workflow_role: 'demand_owner', organization_type: 'capital' })
+    expect(store.userInfo).toMatchObject({ company: '新机构', title: '投资总监', city: '上海', workflow_role: 'demand_owner', organization_type: 'brand' })
   })
 
   it('固定选项与筛选池标签可读', () => {
@@ -83,12 +86,20 @@ describe('内测资料表单契约', () => {
     expect(poolLabel('plan_period:year')).toContain('今年')
     expect(poolLabel('institution:fund')).toContain('基金')
     expect(poolLabel('investment_stage:pre_ipo')).toContain('Pre-IPO')
+    expect(poolLabel('enterprise:central_state')).toContain('中央企业')
+    expect(poolLabel('listing:listed')).toContain('已上市')
+    expect(INTAKE_OPTIONS.capitalRanges).toEqual(expect.arrayContaining([expect.objectContaining({ value: 'gte_5b' })]))
   })
 
-  it('圈层补充输入保留可交互高度，补充区和匹配选项存在', () => {
+  it('档案按屏翻页，敏感资料主动展开，圈层仍可补充', () => {
     const source = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/intake/index.vue'), 'utf8')
     expect(source).toMatch(/\.circle-detail \.field-input\s*\{[^}]*min-height:\s*40rpx/)
-    expect(source).toContain('补充匹配信息')
+    expect(source).toContain('wizardStep === \'matching\'')
+    expect(source).toContain('wizardStep === \'details-private\'')
+    expect(source).toContain('financialExpanded')
+    expect(source).toContain('跳过这页')
+    expect(source).toContain('enterprise_nature')
+    expect(source).toContain('listing_status')
     expect(source).toContain('matching_opt_in')
     expect(source).toContain('bridge.intake.publicMine()')
     expect(source).not.toContain("requirePageLogin(userStore, '登录后才能填写内测资料')")
@@ -98,15 +109,13 @@ describe('内测资料表单契约', () => {
     expect(source).toContain('双方可以不同')
     expect(source).toContain('setInviteReward')
     expect(source).toContain('我收到的权益')
-    expect(source).toContain('甲方是资金方')
-    expect(source).toContain('乙方是有融资或合作需求的项目企业')
     expect(source).toContain('financing_amount_range')
     expect(source).toContain('investment_stages')
     expect(source).toContain('credential_no')
     expect(source).toContain('每位新用户只能绑定一个邀请码')
     expect(source).toMatch(/max-width:\s*960px/)
     expect(source).not.toMatch(/<text[^>]*class="(?:choice-chip|choice-row|soft-tag|inline-add|add-target|scope-row)/)
-    expect(source).toContain('class="intake-action-bar"')
+    expect(source).toContain('class="wizard-actions"')
     expect(source).toContain('class="status-actions"')
     expect(source).toContain('function enterPlatform()')
     expect(source).toContain("uni.switchTab({ url: '/pages/index/index' })")

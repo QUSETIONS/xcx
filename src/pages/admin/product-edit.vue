@@ -7,12 +7,12 @@
 
     <view class="form-card">
       <text class="form-label">服务类型</text>
-      <view class="select-row" @tap="pickType"><text>{{ serviceTypes[form.service_type] || form.service_type }}</text><text>›</text></view>
+      <view class="select-row" @tap="pickType"><text>{{ serviceTypes[form.service_type] || form.service_type }}</text><text class="mm-chevron"></text></view>
     </view>
 
     <view class="form-card">
       <text class="form-label">商品分类</text>
-      <view class="select-row" @tap="pickCategory"><text>{{ selectedCategory?.name || '选择分类' }}</text><text>›</text></view>
+      <view class="select-row" @tap="pickCategory"><text>{{ selectedCategory?.name || '选择分类' }}</text><text class="mm-chevron"></text></view>
     </view>
 
     <view class="form-card two-col">
@@ -22,7 +22,7 @@
 
     <view class="form-card two-col">
       <view class="field-col"><text class="form-label">计价单位</text><input class="form-input" v-model="form.unit" placeholder="次 / 年 / 套" /></view>
-      <view class="field-col"><text class="form-label">状态</text><view class="select-row" @tap="toggleStatus"><text>{{ form.status === 'on_sale' ? '上架' : '下架' }}</text><text>›</text></view></view>
+      <view class="field-col"><text class="form-label">状态</text><view class="select-row" @tap="toggleStatus"><text>{{ form.status === 'on_sale' ? '上架' : '下架' }}</text><text class="mm-chevron"></text></view></view>
     </view>
 
     <view class="form-card switch-card">
@@ -111,11 +111,11 @@ async function save() {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding: 24rpx 24rpx 150rpx; background: #F5F6FA; }
-.form-card { margin-bottom: 14rpx; padding: 22rpx; border-radius: 18rpx; background: #FFFFFF; box-shadow: 0 2rpx 8rpx rgba(0,0,0,.04); }
+.page { min-height: 100vh; padding: 24rpx 24rpx 150rpx; background: #f6f3ec; }
+.form-card { margin-bottom: 14rpx; padding: 22rpx; border-radius: 6rpx; background: #FFFFFF; box-shadow: none; }
 .form-label { display: block; margin-bottom: 12rpx; color: rgba(0,0,0,.82); font-size: 27rpx; font-weight: 700; }
 .form-help { color: rgba(0,0,0,.42); font-size: 22rpx; }
-.form-input, .form-textarea { width: 100%; box-sizing: border-box; padding: 12rpx 0; color: rgba(0,0,0,.8); font-size: 28rpx; border-bottom: 1rpx solid #F0F1F5; }
+.form-input, .form-textarea { width: 100%; box-sizing: border-box; padding: 12rpx 0; color: rgba(0,0,0,.8); font-size: 28rpx; border-bottom: 1rpx solid #f0ebe1; }
 .form-textarea { min-height: 180rpx; border: 0; }
 .select-row { display: flex; justify-content: space-between; align-items: center; padding: 12rpx 0; color: rgba(0,0,0,.7); font-size: 28rpx; }
 .select-row text:last-child { color: rgba(0,0,0,.28); font-size: 38rpx; }
@@ -123,8 +123,8 @@ async function save() {
 .field-col { flex: 1; min-width: 0; }
 .switch-card { display: flex; justify-content: space-between; align-items: center; }
 .switch-card .form-label { margin-bottom: 6rpx; }
-.bottom-bar { position: fixed; right: 0; bottom: 0; left: 0; padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom)); background: #FFFFFF; box-shadow: 0 -4rpx 14rpx rgba(0,0,0,.05); }
-.save-btn { padding: 22rpx; border-radius: 24rpx; color: #FFFFFF; text-align: center; background: linear-gradient(135deg, #FF6B35, #FF9A5C); font-size: 28rpx; font-weight: 700; }
+.bottom-bar { position: fixed; right: 0; bottom: 0; left: 0; padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom)); background: #FFFFFF; box-shadow: none; }
+.save-btn { padding: 22rpx; border-radius: 8rpx; color: #FFFFFF; text-align: center; background: #5A2530; font-size: 28rpx; font-weight: 700; }
 /* Overflow guard: admin forms stay inside the H5 shell and preserve the switch/arrow columns. */
 .page,
 .form-card,

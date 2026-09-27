@@ -53,7 +53,7 @@ describe('合作生态目录', () => {
     expect(recruiting).toHaveLength(snapshot.summary.open)
     expect(recruiting.every((entry) => entry.status === 'open')).toBe(true)
     expect(all).toHaveLength(snapshot.summary.total)
-    expect(all.some((entry) => entry.id === 'project-concert-investment' && entry.status === 'pending')).toBe(true)
+    expect(all.some((entry) => entry.id === 'project-cross-industry' && entry.status === 'pending')).toBe(true)
     expect(capital.map((entry) => entry.title)).toEqual(['金融俱乐部', '私募机构入驻位置', '投资公司合作'])
     expect(groups).toHaveLength(1)
     expect(groups[0].id).toBe('capital')

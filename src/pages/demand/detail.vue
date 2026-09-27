@@ -21,11 +21,16 @@
       <view class="hero-company">
         <text class="hero-name">{{ companyName(demand.company_name) }}</text>
         <text class="hero-region">{{ regionName(demand.region) }}</text>
-        <text v-if="demand.created_by" class="publisher-link" @tap="goPublisher">查看发布者 →</text>
+        <text v-if="demand.created_by && !isShowcaseDemand(demand)" class="publisher-link" @tap="goPublisher">查看发布者</text>
       </view>
     </view>
 
-    <view class="decision-stage-line">
+    <view v-if="isShowcaseDemand(demand)" class="showcase-detail-notice">
+      <text class="showcase-detail-title">这是体验样例，不是真实委托</text>
+      <text>机构名称与需求内容用于展示筛选和 AI 对话流程。AI 回复仅供体验，不代表实际甲方的意向或承诺；请勿据此投标、付款或联系项目方。</text>
+    </view>
+
+    <view v-if="!isShowcaseDemand(demand)" class="decision-stage-line">
       <view v-for="stage in decisionStages" :key="stage.id" class="decision-stage" :class="{ complete: stage.index < decisionStageIndex, active: stage.index === decisionStageIndex }">
         <text class="decision-stage-index">{{ stage.index + 1 }}</text>
         <view><text>{{ stage.title }}</text><text>{{ stage.copy }}</text></view>
@@ -45,7 +50,7 @@
         <view><text>有效期至</text><text>{{ formatDate(demand.expire_time) || '长期有效' }}</text></view>
       </view>
       <text class="decision-description">{{ displayDemandDescription(demand) }}</text>
-      <view class="decision-evidence">
+      <view v-if="!isShowcaseDemand(demand)" class="decision-evidence">
         <view><text>{{ demand.view_count }}</text><text>{{ t('demandDetail.views') }}</text></view>
         <view><text>{{ demand.lead_count }}</text><text>{{ t('demandDetail.leads') }}</text></view>
         <view><text>{{ demand.favorite_count }}</text><text>{{ t('demandDetail.favorites') }}</text></view>
@@ -59,9 +64,9 @@
         <view><text class="demand-agent-kicker">DEMAND AGENT</text><text class="demand-agent-title">先和需求 Agent 交流</text></view>
         <text class="demand-agent-status">在线</text>
       </view>
-      <text class="demand-agent-desc">围绕公开的项目背景、合作地区和边界继续提问，甲方的需求上下文会保留在这段对话里。</text>
+      <text class="demand-agent-desc">{{ isShowcaseDemand(demand) ? '体验 AI 如何基于样例项目资料回答问题；回复不代表真实甲方，也不产生合作承诺。' : '围绕公开的项目背景、合作地区和边界继续提问，甲方的需求上下文会保留在这段对话里。' }}</text>
       <view class="demand-agent-context"><text>公开上下文</text><text>{{ regionName(demand.region) || '目标地区待沟通' }} · {{ categoryName(demand.category_id, demand.category_name) }}</text></view>
-      <view class="demand-agent-button" @tap="goDemandAgent">进入需求对话 <text>→</text></view>
+      <view class="demand-agent-button" @tap="goDemandAgent">{{ isShowcaseDemand(demand) ? '体验 AI 对话' : '进入需求对话' }} <text class="mm-chevron"></text></view>
     </view>
 
     <!-- 相似需求 -->
@@ -70,13 +75,13 @@
       <view class="similar-list">
         <view class="similar-item card-press" v-for="item in similarDemands" :key="item._id" @tap="goDetail(item._id)">
           <text class="similar-title">{{ item.title }}</text>
-          <text class="similar-company">{{ companyName(item.company_name) }}</text>
+          <text class="similar-company">{{ isShowcaseDemand(item) ? '示例需求 · ' : '' }}{{ companyName(item.company_name) }}</text>
         </view>
       </view>
     </view>
 
     <!-- 匹配到的服务方 -->
-    <view class="card provider-directory" v-if="!isServiceProvider && matchedProviders.length">
+    <view class="card provider-directory" v-if="!isShowcaseDemand(demand) && !isServiceProvider && matchedProviders.length">
       <view class="directory-head"><view><text class="card-label">MATCHED PARTNERS</text><text class="directory-title">可进一步了解的合作方</text></view><text>{{ matchedProviders.length }} 个结果</text></view>
       <view class="provider-list">
         <view class="provider-item card-press" v-for="(item, idx) in matchedProviders" :key="item._id" @tap="openProvider(item)">
@@ -93,7 +98,7 @@
             <view class="provider-tags">
               <text class="provider-tag" v-for="(tag, i) in item.tags" :key="i">{{ tag }}</text>
             </view>
-            <view class="provider-action"><text>查看服务方主页</text><text>→</text></view>
+            <view class="provider-action"><text>查看服务方主页</text><text class="mm-chevron"></text></view>
           </view>
         </view>
       </view>
@@ -110,7 +115,7 @@
       </view>
       <view v-if="quotedProposals.length" class="proposal-compare-toggle" @tap="showProposalCompare = !showProposalCompare">
         <view><text class="proposal-compare-kicker">DECISION VIEW</text><text>{{ showProposalCompare ? '收起横向比较' : `横向比较 ${quotedProposals.length} 份已报价方案` }}</text></view>
-        <text class="proposal-compare-arrow">{{ showProposalCompare ? '−' : '→' }}</text>
+        <text class="proposal-compare-arrow" :class="showProposalCompare ? 'mm-close' : 'mm-chevron'"></text>
       </view>
       <scroll-view v-if="showProposalCompare" class="proposal-compare-scroll" scroll-x>
         <view class="proposal-compare-table" :style="{ width: `${190 + quotedProposals.length * 250}rpx` }">
@@ -159,7 +164,7 @@
     </view>
 
     <!-- 用户评价 -->
-    <view class="card review-section">
+    <view v-if="!isShowcaseDemand(demand)" class="card review-section">
       <view class="review-header">
         <text class="card-label">{{ t('demandDetail.reviews') }}</text>
         <view class="review-summary">
@@ -190,7 +195,7 @@
         <view class="action-btn" @tap="toggleFavorite"><image class="action-icon" src="/static/icons/heart.svg" mode="aspectFit" /><text class="action-text">{{ isFavorited ? '已收藏' : t('demandDetail.favorite') }}</text></view>
         <view class="action-btn" @tap="share"><image class="action-icon" src="/static/icons/handshake.svg" mode="aspectFit" /><text class="action-text">{{ t('demandDetail.share') }}</text></view>
       </view>
-      <button v-if="isShowcaseDemand(demand)" class="primary-btn" @tap="goDemandAgent"><text>与需求 AI 对接</text></button>
+      <button v-if="isShowcaseDemand(demand)" class="primary-btn" @tap="goDemandAgent"><text>体验 AI 对话</text></button>
       <button v-else-if="demand.status === 'published'" class="primary-btn" @tap="showLeadModal = true"><text>{{ t('demandDetail.connectNow') }}</text></button>
       <button v-else class="secondary-btn" @tap="goMyDemands"><text>查看我的需求</text></button>
     </view>
@@ -302,23 +307,24 @@ const { data: demand, state: detailState, run: loadRequest } = useRequest(loadDe
 async function loadDetail(id) {
   const detail = await bridge.demand.detail(id)
   if (!detail) return null
+  const showcase = isShowcaseDemand(detail)
   bridge.smart.trackBrowse('demand', id, detail)
-  const proposalRequest = isOwner(detail) && detail.status === 'published'
+  const proposalRequest = !showcase && isOwner(detail) && detail.status === 'published'
     ? bridge.proposal.list(id).catch((error) => { console.warn('[demand-detail] proposal pool unavailable:', error); return null })
     : Promise.resolve(null)
   const currentUserId = getCurrentUserId()
   const favoriteRequest = currentUserId || hasStoredAccessToken()
     ? bridge.favorite.check({ userId: currentUserId, targetType: 'demand', targetId: id }).catch(() => false)
     : Promise.resolve(false)
-  const providerRequest = isServiceProvider.value
+  const providerRequest = showcase || isServiceProvider.value
     ? Promise.resolve([])
     : bridge.match.providers(detail)
   const [favoriteState, all, providers, reviewRes, average, proposals] = await Promise.all([
     favoriteRequest,
     bridge.demand.list({ pageSize: 100 }),
     providerRequest,
-    bridge.review.list({ target_id: id, pageSize: 5 }),
-    bridge.review.avgRating(id),
+    showcase ? Promise.resolve({ list: [] }) : bridge.review.list({ target_id: id, pageSize: 5 }),
+    showcase ? Promise.resolve({ avg: 0, count: 0 }) : bridge.review.avgRating(id),
     proposalRequest
   ])
   isFavorited.value = favoriteState
@@ -466,12 +472,12 @@ function share() {
 }
 
 onShareAppMessage(() => ({
-  title: demand.value?.title || '媒合智联：找到合适的合作伙伴',
+  title: `${isShowcaseDemand(demand.value) ? '体验样例｜' : ''}${demand.value?.title || '媒合智联：找到合适的合作伙伴'}`,
   path: `/pages/demand/detail?id=${encodeURIComponent(demandId.value)}`
 }))
 
 onShareTimeline(() => ({
-  title: demand.value?.title || '媒合智联：找到合适的合作伙伴',
+  title: `${isShowcaseDemand(demand.value) ? '体验样例｜' : ''}${demand.value?.title || '媒合智联：找到合适的合作伙伴'}`,
   query: `id=${encodeURIComponent(demandId.value)}`
 }))
 
@@ -508,27 +514,29 @@ onLoad(async (q) => {
 </script>
 
 <style lang="scss" scoped>
+.showcase-detail-notice { display: flex; flex-direction: column; gap: 8rpx; margin: 0 0 18rpx; padding: 22rpx 24rpx; border-left: 5rpx solid #9a7c57; border-radius: 6rpx; color: #65553e; background: #eee9e0; font-size: 21rpx; line-height: 1.55; }
+.showcase-detail-title { color: #5c2828; font-size: 24rpx; font-weight: 700; }
 .publisher-link { color: #5c2828; font-size: 14px; padding: 8px 0; }.hero-company { flex-wrap: wrap; gap: 10px; }
-.page { min-height: 100vh; background: #F5F6FA; padding: 24rpx; padding-bottom: 180rpx; }
+.page { min-height: 100vh; background: #f6f3ec; padding: 24rpx; padding-bottom: 180rpx; }
 
-.hero-card { background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 20rpx; padding: 24rpx; margin-bottom: 12rpx; }
+.hero-card { background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 8rpx; padding: 24rpx; margin-bottom: 12rpx; }
 .hero-tags { display: flex; margin-bottom: 12rpx; }
 .tag-cat { font-size: 20rpx; color: #FF9A5C; background: rgba(255,107,53,0.15); padding: 4rpx 12rpx; border-radius: 8rpx; }
 .tag-quote { font-size: 20rpx; color: #F472B6; background: rgba(236,72,153,0.15); padding: 4rpx 12rpx; border-radius: 8rpx; }
 .tag-status { margin-left: 8rpx; font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 8rpx; }
 .status-pending { color: #B7791F; background: #FFF5DF; }
-.status-offline { color: #A0AABD; background: #F2F4F8; }
+.status-offline { color: #b3ab9c; background: #f4f0e8; }
 .tag-hot { font-size: 18rpx; color: #EF4444; }
 .hero-title { font-size: 36rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 12rpx; line-height: 1.4; }
 .hero-company { display: flex; justify-content: space-between; }
 .hero-name { font-size: 26rpx; color: rgba(0,0,0,0.6); }
 .hero-region { font-size: 24rpx; color: rgba(0,0,0,0.5); }
 
-.review-notice { display: flex; flex-direction: column; gap: 8rpx; margin-bottom: 12rpx; padding: 18rpx 20rpx; border: 1rpx solid #F6D98B; border-radius: 16rpx; background: #FFF9E9; }
+.review-notice { display: flex; flex-direction: column; gap: 8rpx; margin-bottom: 12rpx; padding: 18rpx 20rpx; border: 1rpx solid #F6D98B; border-radius: 6rpx; background: #FFF9E9; }
 .review-notice-title { color: #9A6B18; font-size: 25rpx; font-weight: 700; }
 .review-notice-text { color: #A47B35; font-size: 22rpx; line-height: 1.45; }
 
-.card { background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 20rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.card { background: #FFFFFF; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 8rpx; padding: 20rpx; margin-bottom: 12rpx; }
 .card-label { font-size: 26rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 12rpx; }
 .budget-value { font-size: 40rpx; font-weight: bold; color: #FF6B35; }
 
@@ -539,7 +547,7 @@ onLoad(async (q) => {
 .heat-row { display: flex; align-items: center; }
 .heat-label { font-size: 24rpx; color: rgba(0,0,0,0.6); }
 .heat-track { flex: 1; height: 8rpx; background: rgba(0,0,0,0.06); border-radius: 4rpx; }
-.heat-fill { height: 100%; background: linear-gradient(90deg, #FF6B35, #FF9A5C); border-radius: 4rpx; transition: width 0.6s ease-out; }
+.heat-fill { height: 100%; background: #5A2530; border-radius: 4rpx; transition: width 0.6s ease-out; }
 .heat-value { font-size: 24rpx; color: #FF6B35; font-weight: bold; }
 
 .desc-text { font-size: 28rpx; color: rgba(0,0,0,0.68); line-height: 1.7; }
@@ -548,13 +556,13 @@ onLoad(async (q) => {
 .time-value { font-size: 24rpx; color: rgba(0,0,0,0.68); }
 
 .similar-list { display: flex; flex-direction: column; }
-.similar-item { background: rgba(255,255,255,0.04); border: 1rpx solid rgba(0,0,0,0.06); border-radius: 12rpx; padding: 16rpx; }
+.similar-item { background: rgba(255,255,255,0.04); border: 1rpx solid rgba(0,0,0,0.06); border-radius: 6rpx; padding: 16rpx; }
 .similar-title { font-size: 26rpx; font-weight: bold; color: rgba(0,0,0,0.7); display: block; margin-bottom: 4rpx; }
 .similar-company { font-size: 22rpx; color: rgba(0,0,0,0.5); }
 
 /* AI匹配服务商 */
 .provider-list { display: flex; flex-direction: column; }
-.provider-item { display: flex; margin-bottom: 12rpx; background: #F8F9FC; border-radius: 12rpx; padding: 16rpx; transition: background .18s ease, transform .18s ease; }
+.provider-item { display: flex; margin-bottom: 12rpx; background: #f7f4ee; border-radius: 6rpx; padding: 16rpx; transition: background .18s ease, transform .18s ease; }
 .provider-item:active { background: #F0F2FA; transform: scale(.995); }
 .provider-rank { width: 40rpx; height: 40rpx; border-radius: 8rpx; background: #FF6B35; color: #fff; font-size: 24rpx; font-weight: bold; display: flex; align-items: center; justify-content: center; margin-right: 12rpx; flex-shrink: 0; }
 .provider-info { flex: 1; }
@@ -566,13 +574,13 @@ onLoad(async (q) => {
 .provider-reason { font-size: 19rpx; color: #0F8A61; background: rgba(16,185,129,0.1); padding: 4rpx 10rpx; border-radius: 8rpx; margin-right: 8rpx; margin-bottom: 4rpx; }
 .provider-tags { display: flex; flex-wrap: wrap; }
 .provider-tag { font-size: 20rpx; color: #6366F1; background: rgba(99,102,241,0.1); padding: 4rpx 12rpx; border-radius: 8rpx; margin-right: 8rpx; margin-bottom: 4rpx; }
-.provider-action { display: flex; align-items: center; justify-content: space-between; margin-top: 10rpx; padding-top: 9rpx; border-top: 1rpx solid rgba(99,102,241,.1); color: #5968D8; font-size: 19rpx; }
+.provider-action { display: flex; align-items: center; justify-content: space-between; margin-top: 10rpx; padding-top: 9rpx; border-top: 1rpx solid rgba(99,102,241,.1); color: #5a2530; font-size: 19rpx; }
 
 /* 多团队提案比较池 */
-.proposal-card { border-color: #E1E5FA; background: linear-gradient(180deg, #FCFCFF, #FFFFFF); }
+.proposal-card { border-color: #e3dcd0; background: #FCFCFF; }
 .proposal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12rpx; }
-.proposal-subtitle { display: block; margin-top: -6rpx; color: #8D99AC; font-size: 20rpx; }
-.proposal-pending { flex: 0 0 auto; padding: 6rpx 10rpx; border-radius: 10rpx; color: #5D6BD2; background: #EEF0FF; font-size: 19rpx; }
+.proposal-subtitle { display: block; margin-top: -6rpx; color: #999488; font-size: 20rpx; }
+.proposal-pending { flex: 0 0 auto; padding: 6rpx 10rpx; border-radius: 10rpx; color: #5D6BD2; background: #f5f0e8; font-size: 19rpx; }
 .proposal-compare-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-top: 18rpx; padding: 15rpx 16rpx; border: 1rpx solid rgba(92,40,40,.16); border-radius: 10rpx; color: #3B322C; background: #FCFBF8; }
 .proposal-compare-toggle > view { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 5rpx; font-size: 22rpx; font-weight: 680; }
 .proposal-compare-kicker { color: #8A8177; font: 700 15rpx/1.2 monospace; letter-spacing: .11em; }
@@ -590,26 +598,26 @@ onLoad(async (q) => {
 .compare-delivery { align-items: flex-start; color: #69574A; font-size: 18rpx; }
 .compare-table-action { min-height: 70rpx; background: #FAF9F6; }
 .compare-accept { width: 100%; margin: 0; padding: 9rpx 8rpx; border-radius: 6rpx; color: #F7F6F2; background: #5C2828; font-size: 18rpx; line-height: 1.35; }
-.proposal-loading,.proposal-empty { padding: 28rpx 0 18rpx; color: #8D99AC; font-size: 23rpx; text-align: center; }
-.proposal-item { margin-top: 14rpx; padding: 16rpx; border: 1rpx solid #E7EAF5; border-radius: 16rpx; background: #FFFFFF; }
+.proposal-loading,.proposal-empty { padding: 28rpx 0 18rpx; color: #999488; font-size: 23rpx; text-align: center; }
+.proposal-item { margin-top: 14rpx; padding: 16rpx; border: 1rpx solid #E7EAF5; border-radius: 6rpx; background: #FFFFFF; }
 .proposal-item-head { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
 .proposal-provider { display: flex; align-items: center; min-width: 0; }
-.proposal-avatar { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; margin-right: 12rpx; border-radius: 17rpx; color: #FFFFFF; background: linear-gradient(145deg, #6573DC, #8B91E8); font-size: 24rpx; font-weight: 800; }
+.proposal-avatar { display: flex; align-items: center; justify-content: center; width: 58rpx; height: 58rpx; margin-right: 12rpx; border-radius: 6rpx; color: #FFFFFF; background: #1F2427; font-size: 24rpx; font-weight: 600; }
 .proposal-provider-copy { display: flex; flex-direction: column; min-width: 0; }
-.proposal-provider-name { overflow: hidden; color: #303B57; font-size: 26rpx; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
-.proposal-provider-meta { margin-top: 4rpx; color: #8D99AC; font-size: 20rpx; }
+.proposal-provider-name { overflow: hidden; color: #303B57; font-size: 26rpx; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.proposal-provider-meta { margin-top: 4rpx; color: #999488; font-size: 20rpx; }
 .proposal-score { display: flex; flex-direction: column; align-items: flex-end; color: #FF6B35; }
-.proposal-score text:first-child { font-size: 34rpx; font-weight: 800; line-height: 1; }.proposal-score text:last-child { margin-top: 4rpx; color: #A0AABD; font-size: 17rpx; }
+.proposal-score text:first-child { font-size: 34rpx; font-weight: 600; line-height: 1; }.proposal-score text:last-child { margin-top: 4rpx; color: #b3ab9c; font-size: 17rpx; }
 .proposal-reasons { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 12rpx; }.proposal-reasons text { padding: 5rpx 9rpx; border-radius: 8rpx; color: #0F8A61; background: #ECF9F3; font-size: 18rpx; }
-.proposal-quote { display: flex; align-items: baseline; gap: 12rpx; margin-top: 12rpx; color: #8D99AC; font-size: 21rpx; }.proposal-quote-price { color: #FF6B35; font-size: 29rpx; font-weight: 800; }
+.proposal-quote { display: flex; align-items: baseline; gap: 12rpx; margin-top: 12rpx; color: #999488; font-size: 21rpx; }.proposal-quote-price { color: #FF6B35; font-size: 29rpx; font-weight: 600; }
 .proposal-message { display: block; margin-top: 10rpx; color: #66738A; font-size: 22rpx; line-height: 1.5; }
 .proposal-milestones { margin-top: 14rpx; padding-top: 12rpx; border-top: 1rpx solid rgba(38,35,31,.09); }
 .proposal-milestones-label { display: block; margin-bottom: 7rpx; color: #8A8177; font-size: 18rpx; letter-spacing: .08em; }
 .proposal-milestone { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; padding: 7rpx 0; color: #4D4841; font-size: 20rpx; }
 .proposal-milestone-index { display: inline-flex; align-items: center; justify-content: center; width: 30rpx; height: 30rpx; margin-right: 9rpx; color: #6A3D37; background: #F1EBE3; font-size: 16rpx; }
 .proposal-milestone-amount { flex: 0 0 auto; color: #6A3D37; font-variant-numeric: tabular-nums; }
-.proposal-actions-row { display: flex; align-items: center; gap: 10rpx; margin-top: 13rpx; }.proposal-actions-row button { margin: 0; padding: 8rpx 12rpx; border-radius: 9rpx; font-size: 20rpx; line-height: 1.4; }.proposal-accept { color: #FFFFFF; background: #6573DC; }.proposal-workspace { color: #F8F5EE; background: #342F29; }.proposal-close { color: #7E8A9D; background: #F4F5F8; }.proposal-waiting { color: #A0AABD; font-size: 19rpx; }
-.proposal-footer-actions { display: flex; gap: 10rpx; margin-top: 16rpx; }.proposal-footer-actions button { flex: 1; margin: 0; padding: 13rpx 8rpx; border-radius: 12rpx; font-size: 21rpx; line-height: 1.4; }.proposal-invite { color: #FFFFFF; background: linear-gradient(135deg, #6573DC, #7C76D8); }.proposal-edit { border: 1rpx solid #DDE2F4; color: #5D6BD2; background: #F8F9FF; }
+.proposal-actions-row { display: flex; align-items: center; gap: 10rpx; margin-top: 13rpx; }.proposal-actions-row button { margin: 0; padding: 8rpx 12rpx; border-radius: 9rpx; font-size: 20rpx; line-height: 1.4; }.proposal-accept { color: #FFFFFF; background: #5a2530; }.proposal-workspace { color: #F8F5EE; background: #342F29; }.proposal-close { color: #7E8A9D; background: #f5f2eb; }.proposal-waiting { color: #b3ab9c; font-size: 19rpx; }
+.proposal-footer-actions { display: flex; gap: 10rpx; margin-top: 16rpx; }.proposal-footer-actions button { flex: 1; margin: 0; padding: 13rpx 8rpx; border-radius: 6rpx; font-size: 21rpx; line-height: 1.4; }.proposal-invite { color: #FFFFFF; background: #1F2427; }.proposal-edit { border: 1rpx solid #DDE2F4; color: #5D6BD2; background: #f7f4ee; }
 
 /* 评价 */
 .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16rpx; }
@@ -618,7 +626,7 @@ onLoad(async (q) => {
 .review-stars { font-size: 20rpx; margin-right: 8rpx; }
 .review-count { font-size: 22rpx; color: rgba(0,0,0,0.4); }
 .review-list { display: flex; flex-direction: column; }
-.review-item { background: #F8F9FC; border-radius: 12rpx; padding: 16rpx; margin-bottom: 12rpx; }
+.review-item { background: #f7f4ee; border-radius: 6rpx; padding: 16rpx; margin-bottom: 12rpx; }
 .review-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
 .reviewer-name { font-size: 26rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
 .review-content { font-size: 26rpx; color: rgba(0,0,0,0.7); line-height: 1.6; display: block; margin-bottom: 8rpx; }
@@ -632,17 +640,17 @@ onLoad(async (q) => {
 .action-btn { display: flex; flex-direction: column; align-items: center; margin-right: 24rpx; }
 .action-icon { width: 34rpx; height: 34rpx; }
 .action-text { font-size: 20rpx; color: rgba(0,0,0,0.5); }
-.primary-btn { flex: 1; background: linear-gradient(135deg, #FF6B35, #FF9A5C); color: #FFFFFF; border-radius: 32rpx; padding: 20rpx; font-size: 28rpx; font-weight: bold; border: none; }
-.secondary-btn { flex: 1; margin: 0; border: 1rpx solid #D9DDF5; border-radius: 32rpx; padding: 20rpx; color: #5D6BD2; background: #F3F4FF; font-size: 28rpx; font-weight: bold; }
+.primary-btn { flex: 1; background: #5A2530; color: #FFFFFF; border-radius: 8rpx; padding: 20rpx; font-size: 28rpx; font-weight: bold; border: none; }
+.secondary-btn { flex: 1; margin: 0; border: 1rpx solid #D9DDF5; border-radius: 8rpx; padding: 20rpx; color: #5D6BD2; background: #F3F4FF; font-size: 28rpx; font-weight: bold; }
 
 .modal-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1200; display: flex; align-items: flex-end; }
-.modal-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; }
+.modal-panel { width: 100%; padding: 32rpx; background: #FFFFFF; border-radius: 8rpx 8rpx 0 0; }
 .modal-title { font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 24rpx; }
 .modal-body { display: flex; flex-direction: column; margin-bottom: 24rpx; }
 .form-row { display: flex; flex-direction: column; margin-bottom: 16rpx; }
 .form-label { font-size: 24rpx; color: rgba(0,0,0,0.6); margin-bottom: 8rpx; }
-.form-input { height: 72rpx; background: #F5F6FA; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 16rpx; padding: 16rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); }
-.form-area { height: 120rpx; background: #F5F6FA; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 16rpx; padding: 16rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); }
+.form-input { height: 72rpx; background: #f6f3ec; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 6rpx; padding: 16rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); }
+.form-area { height: 120rpx; background: #f6f3ec; border: 1rpx solid rgba(0,0,0,0.06); border-radius: 6rpx; padding: 16rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); }
 
 .empty { text-align: center; padding: 64rpx; }
 .empty-icon { width: 80rpx; height: 80rpx; display: block; margin: 0 auto 16rpx; }
@@ -651,24 +659,24 @@ onLoad(async (q) => {
 .error-state { color: #FF6B35; }
 
 /* Enterprise workflow pass: keep the detail page focused on status, facts and next action. */
-.page { background: #F5F6F8; color: #1F2329; }
-.hero-card, .card { border-color: #E5E6EB; border-radius: 12rpx; box-shadow: 0 2rpx 8rpx rgba(31,35,41,.03); }
-.tag-cat, .tag-quote, .provider-tag { color: #0958D9; background: #E8F3FF; border-radius: 6rpx; }
+.page { background: #f6f3ec; color: #1F2329; }
+.hero-card, .card { border-color: #E5E6EB; border-radius: 6rpx; box-shadow: none; }
+.tag-cat, .tag-quote, .provider-tag { color: #0958D9; background: #f5f0e8; border-radius: 6rpx; }
 .tag-hot { color: #D4380D; }
 .hero-title, .card-label, .provider-name, .similar-title, .reviewer-name { color: #1F2329; }
 .hero-name, .hero-region, .provider-desc, .similar-company, .time-label, .review-count { color: #86909C; }
-.budget-value, .provider-match, .proposal-score, .proposal-quote-price, .review-avg { color: #1677FF; }
-.heat-fill { background: #1677FF; }
+.budget-value, .provider-match, .proposal-score, .proposal-quote-price, .review-avg { color: #5a2530; }
+.heat-fill { background: #5a2530; }
 .provider-item, .similar-item, .proposal-item, .review-item { border: 1rpx solid #E5E6EB; border-radius: 10rpx; background: #FFF; }
 .provider-item:active { background: #F2F8FF; }
-.provider-rank, .proposal-avatar { background: #1677FF; border-radius: 8rpx; }
+.provider-rank, .proposal-avatar { background: #5a2530; border-radius: 8rpx; }
 .provider-reason, .proposal-reasons text, .review-tag { color: #087F5B; background: #E8F8F2; border-radius: 6rpx; }
 .provider-action { border-top-color: #E5E6EB; color: #0958D9; }
-.proposal-card { border-color: #D9E7F7; background: #F7FBFF; }
-.proposal-pending { color: #0958D9; background: #E8F3FF; border-radius: 6rpx; }
+.proposal-card { border-color: #e3dcd0; background: #faf7f1; }
+.proposal-pending { color: #0958D9; background: #f5f0e8; border-radius: 6rpx; }
 .proposal-compare-toggle { border-color: #D9DDE3; color: #1F2329; background: #FFF; }
 .proposal-compare-kicker, .compare-label { color: #86909C; }
-.proposal-compare-arrow { color: #0958D9; }
+.proposal-compare-arrow { color: #5A2530; }
 .proposal-compare-scroll { border-color: #E5E6EB; background: #FFF; }
 .compare-table-row { border-color: #E5E6EB; color: #4E5969; }
 .compare-table-header { color: #1F2329; background: #F7F8FA; }
@@ -678,13 +686,13 @@ onLoad(async (q) => {
 .compare-team-name { color: #1F2329; }
 .compare-delivery { color: #4E5969; }
 .compare-table-action { background: #F7F8FA; }
-.compare-accept { color: #FFF; background: #1677FF; border-radius: 6rpx; }
+.compare-accept { color: #FFF; background: #5a2530; border-radius: 6rpx; }
 .proposal-provider-name { color: #1F2329; }
-.proposal-accept, .proposal-invite, .primary-btn { color: #FFF; background: #1677FF; border-radius: 8rpx; }
+.proposal-accept, .proposal-invite, .primary-btn { color: #FFF; background: #5a2530; border-radius: 8rpx; }
 .proposal-close, .proposal-edit, .secondary-btn { border: 1rpx solid #D9DDE3; color: #646A73; background: #FFF; border-radius: 8rpx; }
-.action-bar { border-top-color: #E5E6EB; box-shadow: 0 -4rpx 14rpx rgba(31,35,41,.04); }
+.action-bar { border-top-color: #E5E6EB; box-shadow: none; }
 .action-text { color: #86909C; }
-.modal-panel { border-radius: 16rpx 16rpx 0 0; }
+.modal-panel { border-radius: 8rpx 8rpx 0 0; }
 .form-input, .form-area { border-color: #D9DDE3; border-radius: 8rpx; background: #FFF; }
 
 /* Decision desk: one readable path from a published need to a working project. */
@@ -699,7 +707,7 @@ onLoad(async (q) => {
 .provider-directory,.proposal-card,.review-section { margin-bottom: 34rpx; padding: 26rpx 4rpx 0; border: 0; border-radius: 0; border-top: 1rpx solid rgba(42,37,31,.13); background: transparent; }.directory-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18rpx; padding-bottom: 14rpx; }.directory-head .card-label,.proposal-header .card-label { margin: 0; color: #8A8177; font: 600 15rpx/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }.directory-title { display: block; margin-top: 8rpx; color: #39332C; font-family: Georgia, 'Times New Roman', serif; font-size: 29rpx; font-weight: 500; }.directory-head > text { color: #8B8379; font-size: 18rpx; }
 .provider-item,.similar-item,.proposal-item,.review-item { border-color: rgba(42,37,31,.10); border-radius: 5rpx; background: #FCFBF8; }.provider-item { margin-bottom: 9rpx; padding: 17rpx; }.provider-item:active { background: #F3EEE6; transform: none; }.provider-rank,.proposal-avatar { border-radius: 3rpx; background: #69574A; }.provider-name,.similar-title,.reviewer-name { color: #3C352E; font-family: Georgia, 'Times New Roman', serif; font-weight: 500; }.provider-match,.proposal-score,.proposal-quote-price,.review-avg { color: #5C2828; }.provider-desc,.similar-company,.review-count { color: #91897E; }.provider-reason,.proposal-reasons text,.review-tag { color: #56624C; background: #E8EEE5; border-radius: 3rpx; }.provider-tag { color: #69574A; background: #EEE9E1; border-radius: 3rpx; }.provider-action { border-top-color: rgba(42,37,31,.09); color: #5C2828; }
 .proposal-card { padding-top: 27rpx; }.proposal-header { padding-bottom: 16rpx; }.proposal-subtitle { margin-top: 8rpx; color: #817A70; font-size: 19rpx; line-height: 1.5; }.proposal-pending { padding: 5rpx 8rpx; border: 1rpx solid #D8C9BC; border-radius: 3rpx; color: #5C2828; background: transparent; font-size: 17rpx; }.proposal-compare-toggle { margin-top: 6rpx; border-color: rgba(92,40,40,.22); border-radius: 4rpx; color: #443B32; background: #F6F1E9; }.proposal-compare-kicker,.compare-label { color: #8A8177; }.proposal-compare-arrow { color: #5C2828; }.proposal-compare-scroll { border-color: rgba(42,37,31,.12); border-radius: 4rpx; background: #FCFBF8; }.compare-table-row { border-color: rgba(42,37,31,.09); color: #675F56; }.compare-table-header,.compare-table-action { color: #302B26; background: #F2EEE6; }.compare-table-header .compare-label,.compare-label { color: #786F64; }.compare-label,.compare-value { border-color: rgba(42,37,31,.09); }.compare-team { color: #8A8177; }.compare-team-name { color: #332D27; }.compare-delivery { color: #69574A; }.compare-accept,.proposal-accept,.proposal-invite,.primary-btn { color: #F8F5EE; background: #342F29; border-radius: 4rpx; }.proposal-item { margin-top: 11rpx; padding: 17rpx; }.proposal-provider-name { color: #39332C; }.proposal-avatar { border-radius: 50%; }.proposal-close,.proposal-edit,.secondary-btn { border-color: #D9D1C6; color: #665D52; background: #FAF8F3; border-radius: 4rpx; }.proposal-footer-actions button,.proposal-actions-row button { border-radius: 4rpx; }.proposal-message { color: #716960; }.proposal-milestones { border-top-color: rgba(42,37,31,.09); }.proposal-milestone-index { color: #5C2828; background: #F1E9E3; }
-.review-section { padding-bottom: 24rpx; border-bottom: 1rpx solid rgba(42,37,31,.13); }.review-section .card-label { color: #4A433A; font-family: Georgia, 'Times New Roman', serif; font-size: 29rpx; font-weight: 500; }.action-bar { border-top-color: rgba(42,37,31,.12); background: #FCFBF8; box-shadow: 0 -8rpx 24rpx rgba(42,37,31,.05); }.action-text { color: #817A70; }.modal-mask { background: rgba(32,28,24,.45); }.modal-panel { border-radius: 10rpx 10rpx 0 0; background: #FCFBF8; }.form-label { color: #766D62; }.form-input,.form-area { border-color: #DDD5CA; border-radius: 4rpx; background: #FAF8F3; }
+.review-section { padding-bottom: 24rpx; border-bottom: 1rpx solid rgba(42,37,31,.13); }.review-section .card-label { color: #4A433A; font-family: Georgia, 'Times New Roman', serif; font-size: 29rpx; font-weight: 500; }.action-bar { border-top-color: rgba(42,37,31,.12); background: #FCFBF8; box-shadow: none; }.action-text { color: #817A70; }.modal-mask { background: rgba(32,28,24,.45); }.modal-panel { border-radius: 10rpx 10rpx 0 0; background: #FCFBF8; }.form-label { color: #766D62; }.form-input,.form-area { border-color: #DDD5CA; border-radius: 4rpx; background: #FAF8F3; }
 @media (max-width: 360px) { .decision-stage-line { grid-template-columns: repeat(2, minmax(0, 1fr)); }.decision-stage:nth-child(3) { border-left: 0; }.decision-stage:nth-child(-n + 2) { border-bottom: 1rpx solid rgba(42,37,31,.08); }.decision-fact-grid { grid-template-columns: 1fr; }.decision-fact-grid view + view { border-top: 1rpx solid rgba(42,37,31,.08); border-left: 0; }.decision-evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14rpx 0; } }
 
 /* Detail safety: long titles, provider names and comparison values must stay

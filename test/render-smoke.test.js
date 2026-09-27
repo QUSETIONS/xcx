@@ -199,8 +199,12 @@ describe('交互：筛选 / 搜索路径', () => {
       const IntakePage = (await import('@/pages/intake/index.vue')).default
       const wrapper = mountPage(IntakePage)
       await flushLoads()
-      await wrapper.findAll('.role-card').at(1).trigger('tap')
+      if (wrapper.findAll('.role-card').length) {
+        await wrapper.findAll('.role-card').at(1).trigger('tap')
+        await wrapper.find('.wizard-next').trigger('tap')
+      }
       const inputs = wrapper.findAll('input.field-input')
+      expect(inputs.length).toBeGreaterThanOrEqual(3)
       await inputs.at(0).setValue('第一版企业名')
       await inputs.at(1).setValue('测试联系人')
       await inputs.at(2).setValue('负责人')
@@ -234,8 +238,8 @@ describe('渲染冒烟：开屏动效', () => {
 
     expect(wrapper.find('.opening-ritual').exists(), '开屏应在首次渲染时存在').toBe(true)
     expect(wrapper.find('.opening-ritual').classes()).toContain('opening-ritual--calibrating')
-    expect(document.documentElement.style.overflow).toBe('hidden')
-    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.documentElement.style.overflow).not.toBe('hidden')
+    expect(document.body.style.overflow).not.toBe('hidden')
 
     await vi.advanceTimersByTimeAsync(140)
     expect(wrapper.find('.opening-ritual').classes()).toContain('opening-ritual--drawing')

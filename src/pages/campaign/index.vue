@@ -212,17 +212,17 @@ function doTask(i) {
 </script>
 
 <style scoped>
-.page { min-height: 100vh; background: #F5F6FA; padding-bottom: 40rpx; }
+.page { min-height: 100vh; background: #f6f3ec; padding-bottom: 40rpx; }
 .page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }
 .page-state-action { font-size: 24rpx; color: rgba(0,0,0,0.45); }
 
-.hero { background: linear-gradient(135deg, #FF6B35, #FF9A5C); padding: 40rpx 32rpx; }
+.hero { background: #5A2530; padding: 40rpx 32rpx; }
 .hero-title { font-size: 40rpx; font-weight: bold; color: #FFFFFF; display: block; }
 .hero-desc { font-size: 26rpx; color: rgba(255,255,255,0.9); }
 
-.countdown-banner { display: flex; align-items: center; background: #2C2C2C; margin: 16rpx 24rpx; border-radius: 16rpx; padding: 20rpx 24rpx; }
+.countdown-banner { display: flex; align-items: center; background: #2C2C2C; margin: 16rpx 24rpx; border-radius: 6rpx; padding: 20rpx 24rpx; }
 .cb-icon { width: 32rpx; height: 32rpx; margin-right: 12rpx; }
 .cb-text { flex: 1; font-size: 26rpx; color: #FFFFFF; font-weight: bold; }
 .cb-time { display: flex; align-items: center; }
@@ -230,8 +230,8 @@ function doTask(i) {
 .time-sep { color: #FFFFFF; font-size: 24rpx; margin: 0 4rpx; }
 
 .campaign-list { padding: 8rpx 24rpx; }
-.campaign-card { display: flex; background: #FFFFFF; border-radius: 16rpx; padding: 16rpx; margin-bottom: 16rpx; overflow: hidden; }
-.cc-cover { width: 160rpx; height: 160rpx; border-radius: 12rpx; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; position: relative; flex-shrink: 0; }
+.campaign-card { display: flex; background: #FFFFFF; border-radius: 6rpx; padding: 16rpx; margin-bottom: 16rpx; overflow: hidden; }
+.cc-cover { width: 160rpx; height: 160rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; position: relative; flex-shrink: 0; }
 .cc-emoji { width: 64rpx; height: 64rpx; }
 .cc-tag { position: absolute; top: 8rpx; left: 8rpx; background: rgba(255,255,255,0.9); padding: 2rpx 12rpx; border-radius: 8rpx; }
 .cc-tag text { font-size: 18rpx; color: rgba(0,0,0,0.7); font-weight: bold; }
@@ -240,21 +240,21 @@ function doTask(i) {
 .cc-desc { font-size: 24rpx; color: rgba(0,0,0,0.5); flex: 1; }
 .cc-bottom { display: flex; justify-content: space-between; align-items: center; }
 .cc-end text { font-size: 22rpx; color: rgba(0,0,0,0.4); }
-.cc-btn { background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 24rpx; padding: 10rpx 24rpx; }
+.cc-btn { background: #5A2530; border-radius: 8rpx; padding: 10rpx 24rpx; }
 .cc-btn text { font-size: 24rpx; color: #FFFFFF; font-weight: bold; }
 
 .task-section { padding: 24rpx; }
 .section-title { font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 16rpx; }
-.task-card { display: flex; align-items: center; background: #FFFFFF; border-radius: 16rpx; padding: 20rpx; margin-bottom: 12rpx; }
-.task-icon { width: 72rpx; height: 72rpx; border-radius: 16rpx; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
+.task-card { display: flex; align-items: center; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.task-icon { width: 72rpx; height: 72rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
 .task-icon image { width: 34rpx; height: 34rpx; }
 .task-info { flex: 1; }
 .task-name { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 4rpx; }
 .task-desc { font-size: 22rpx; color: rgba(0,0,0,0.4); }
 .task-action { display: flex; flex-direction: column; align-items: flex-end; }
 .task-reward { font-size: 24rpx; color: #FF6B35; font-weight: bold; margin-bottom: 8rpx; }
-.task-btn { background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 24rpx; padding: 10rpx 24rpx; }
-.task-btn.done { background: #F5F6FA; }
+.task-btn { background: #5A2530; border-radius: 8rpx; padding: 10rpx 24rpx; }
+.task-btn.done { background: #f6f3ec; }
 .task-btn text { font-size: 24rpx; color: #FFFFFF; font-weight: bold; }
 .task-btn.done text { color: rgba(0,0,0,0.4); font-weight: normal; }
 

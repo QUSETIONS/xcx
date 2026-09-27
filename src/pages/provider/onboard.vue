@@ -42,7 +42,7 @@
         <view class="field">
           <text class="field-label">主要服务类别</text>
           <picker mode="selector" :range="categories" range-key="name" :value="categoryIndex" @change="selectCategory">
-            <view class="picker-input"><text :class="{ placeholder: !selectedCategory }">{{ selectedCategory || '请选择一个服务类别' }}</text><text class="picker-arrow">⌄</text></view>
+            <view class="picker-input"><text :class="{ placeholder: !selectedCategory }">{{ selectedCategory || '请选择一个服务类别' }}</text><text class="picker-arrow mm-caret"></text></view>
           </picker>
         </view>
         <view class="field">
@@ -60,7 +60,7 @@
         <textarea v-model="form.intro" class="textarea" maxlength="500" placeholder="说清楚服务范围、擅长行业、交付方式或合作经验" />
         <view class="field">
           <text class="field-label">服务标签</text>
-          <input v-model="form.tagsText" class="field-input" maxlength="120" placeholder="用逗号分隔，例如：品牌定位，公关传播，年度策略" />
+          <input v-model="form.tagsText" class="field-input" maxlength="120" placeholder="用逗号分隔，例如：产业研究，产品研发，项目交付" />
         </view>
       </view>
 
@@ -193,25 +193,25 @@ onMounted(load)
 </script>
 
 <style lang="scss" scoped>
-.onboard-scroll { min-height: 100vh; background: #F5F7FB; }
-.onboard-page { min-height: 100vh; padding: 28rpx 28rpx 0; color: #303B57; background: #F5F7FB; }
+.onboard-scroll { min-height: 100vh; background: #f6f3ec; }
+.onboard-page { min-height: 100vh; padding: 28rpx 28rpx 0; color: #303B57; background: #f6f3ec; }
 .hero { display: flex; align-items: center; padding: 8rpx 4rpx 25rpx; }
-.hero-mark { display: flex; align-items: center; justify-content: center; flex: 0 0 86rpx; width: 86rpx; height: 86rpx; border-radius: 27rpx; background: #EEF0FF; }
+.hero-mark { display: flex; align-items: center; justify-content: center; flex: 0 0 86rpx; width: 86rpx; height: 86rpx; border-radius: 8rpx; background: #f5f0e8; }
 .hero-mark image { width: 47rpx; height: 47rpx; }
 .hero-copy { margin-left: 18rpx; }
-.eyebrow { display: block; color: #6573DC; font-size: 18rpx; letter-spacing: .12em; }
-.hero-title { display: block; margin-top: 7rpx; color: #2D3A5A; font-size: 34rpx; font-weight: 850; }
+.eyebrow { display: block; color: #5a2530; font-size: 18rpx; letter-spacing: .12em; }
+.hero-title { display: block; margin-top: 7rpx; color: #16191b; font-size: 34rpx; font-weight: 500; }
 .hero-desc { display: block; max-width: 560rpx; margin-top: 8rpx; color: #8B97AE; font-size: 20rpx; line-height: 1.55; }
-.status-banner { display: flex; align-items: center; margin-bottom: 18rpx; padding: 18rpx 20rpx; border: 1rpx solid #E5E9F1; border-radius: 19rpx; background: #FFF; }
+.status-banner { display: flex; align-items: center; margin-bottom: 18rpx; padding: 18rpx 20rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; background: #FFF; }
 .status-dot { width: 15rpx; height: 15rpx; margin-right: 14rpx; border-radius: 50%; background: #F0A33B; }
 .status-verified .status-dot { background: #2CA879; }.status-rejected .status-dot { background: #D76565; }
-.status-copy { min-width: 0; }.status-title, .status-desc { display: block; }.status-title { color: #34415F; font-size: 23rpx; font-weight: 800; }.status-desc { margin-top: 4rpx; color: #8D99AC; font-size: 19rpx; }
-.section-card { margin-bottom: 18rpx; padding: 23rpx 22rpx 25rpx; border: 1rpx solid #E5E9F1; border-radius: 23rpx; background: #FFF; box-shadow: 0 9rpx 24rpx rgba(70,87,123,.035); }
-.section-heading { display: flex; justify-content: space-between; align-items: baseline; }.section-heading text:first-child { color: #34415F; font-size: 27rpx; font-weight: 800; }.section-heading text:last-child { color: #A0ABBD; font-size: 18rpx; }
-.field { margin-top: 18rpx; }.field-row { display: flex; gap: 16rpx; }.half { flex: 1; min-width: 0; }.field-label { display: block; margin-bottom: 8rpx; color: #69758B; font-size: 20rpx; font-weight: 700; }.field-input, .picker-input { width: 100%; height: 76rpx; box-sizing: border-box; padding: 0 18rpx; border: 1rpx solid #E6EAF2; border-radius: 15rpx; color: #34415F; background: #FAFBFD; font-size: 23rpx; }.picker-input { display: flex; align-items: center; justify-content: space-between; }.picker-input .placeholder { color: #A3ADBC; }.picker-arrow { color: #8D99AC; font-size: 28rpx; }.textarea { width: 100%; min-height: 180rpx; box-sizing: border-box; margin-top: 18rpx; padding: 17rpx; border: 1rpx solid #E6EAF2; border-radius: 15rpx; color: #34415F; background: #FAFBFD; font-size: 23rpx; line-height: 1.55; }
-.notice { display: flex; align-items: flex-start; margin: 5rpx 5rpx 18rpx; color: #8D99AC; font-size: 19rpx; line-height: 1.55; }.notice-mark { display: flex; align-items: center; justify-content: center; flex: 0 0 27rpx; width: 27rpx; height: 27rpx; margin: 2rpx 9rpx 0 0; border: 1rpx solid #B8C1D3; border-radius: 50%; font-size: 17rpx; }
-.review-note { display: flex; flex-direction: column; margin: -4rpx 0 18rpx; padding: 16rpx 18rpx; border: 1rpx solid #F0DCC4; border-radius: 15rpx; background: #FFF8EE; }.review-note-label { color: #A8702C; font-size: 19rpx; font-weight: 800; }.review-note-copy { margin-top: 5rpx; color: #8B7357; font-size: 20rpx; line-height: 1.55; }
-.error-message { margin: 0 4rpx 12rpx; color: #D76565; font-size: 20rpx; }.submit-button { width: 100%; height: 84rpx; border-radius: 17rpx; color: #FFF; background: linear-gradient(105deg, #6573DC, #818CE8); box-shadow: 0 13rpx 24rpx rgba(101,115,220,.22); font-size: 27rpx; font-weight: 800; line-height: 84rpx; }.submit-button[disabled] { opacity: .55; box-shadow: none; }.bottom-space { height: 70rpx; }
+.status-copy { min-width: 0; }.status-title, .status-desc { display: block; }.status-title { color: #16191b; font-size: 23rpx; font-weight: 600; }.status-desc { margin-top: 4rpx; color: #999488; font-size: 19rpx; }
+.section-card { margin-bottom: 18rpx; padding: 23rpx 22rpx 25rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; background: #FFF; box-shadow: none; }
+.section-heading { display: flex; justify-content: space-between; align-items: baseline; }.section-heading text:first-child { color: #16191b; font-size: 27rpx; font-weight: 600; }.section-heading text:last-child { color: #b3ab9c; font-size: 18rpx; }
+.field { margin-top: 18rpx; }.field-row { display: flex; gap: 16rpx; }.half { flex: 1; min-width: 0; }.field-label { display: block; margin-bottom: 8rpx; color: #69758B; font-size: 20rpx; font-weight: 700; }.field-input, .picker-input { width: 100%; height: 76rpx; box-sizing: border-box; padding: 0 18rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; color: #16191b; background: #faf8f3; font-size: 23rpx; }.picker-input { display: flex; align-items: center; justify-content: space-between; }.picker-input .placeholder { color: #A3ADBC; }.picker-arrow { color: #999488; font-size: 28rpx; }.textarea { width: 100%; min-height: 180rpx; box-sizing: border-box; margin-top: 18rpx; padding: 17rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; color: #16191b; background: #faf8f3; font-size: 23rpx; line-height: 1.55; }
+.notice { display: flex; align-items: flex-start; margin: 5rpx 5rpx 18rpx; color: #999488; font-size: 19rpx; line-height: 1.55; }.notice-mark { display: flex; align-items: center; justify-content: center; flex: 0 0 27rpx; width: 27rpx; height: 27rpx; margin: 2rpx 9rpx 0 0; border: 1rpx solid #B8C1D3; border-radius: 50%; font-size: 17rpx; }
+.review-note { display: flex; flex-direction: column; margin: -4rpx 0 18rpx; padding: 16rpx 18rpx; border: 1rpx solid #F0DCC4; border-radius: 6rpx; background: #FFF8EE; }.review-note-label { color: #A8702C; font-size: 19rpx; font-weight: 600; }.review-note-copy { margin-top: 5rpx; color: #8B7357; font-size: 20rpx; line-height: 1.55; }
+.error-message { margin: 0 4rpx 12rpx; color: #D76565; font-size: 20rpx; }.submit-button { width: 100%; height: 84rpx; border-radius: 6rpx; color: #FFF; background: #1F2427; box-shadow: none; font-size: 27rpx; font-weight: 600; line-height: 84rpx; }.submit-button[disabled] { opacity: .55; box-shadow: none; }.bottom-space { height: 70rpx; }
 
 /* 入驻表单的固定图标/按钮保留尺寸，所有说明和输入内容在可变列内收缩。 */
 .onboard-scroll, .onboard-page, .hero, .hero-copy, .status-banner, .status-copy, .section-card, .section-heading, .field-row, .half, .picker-input, .notice { min-width: 0; }

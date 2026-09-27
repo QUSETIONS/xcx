@@ -80,7 +80,7 @@ describe('bridge mock 分支 (USE_MOCK=true)', () => {
     ENV.USE_MOCK = true
     const { bridge } = await import('@/api/bridge')
     const result = await bridge.agent.organize({ text: '找一支有社区运营经验的内容团队' })
-    expect(result.summary).toContain('内容运营')
+    expect(result.summary).toContain('运营服务')
     expect(result.tags.length).toBeGreaterThan(0)
     expect(result.confidence).toBeGreaterThan(0)
     expect(result.schema_version).toBe(1)
@@ -159,7 +159,7 @@ describe('bridge mock 分支 (USE_MOCK=true)', () => {
     const { ENV } = await import('@/utils/env')
     ENV.USE_MOCK = true
     const { bridge } = await import('@/api/bridge')
-    const saved = await bridge.search.save({ name: '短视频机会', keyword: '短视频' })
+    const saved = await bridge.search.save({ name: '供应链机会', keyword: '供应链' })
     expect(saved._id).toBeTruthy()
     expect((await bridge.search.saved()).length).toBe(1)
     const checked = await bridge.search.checkSaved(saved._id)

@@ -147,9 +147,9 @@ describe('i18n 完整性：枚举映射 helper', () => {
 
   it('categoryName 按 id 解析并随语言切换', () => {
     setLocale('zh-CN')
-    expect(categoryName('cat_01')).toBe('品牌公关')
+    expect(categoryName('cat_01')).toBe('企业战略')
     setLocale('en-US')
-    expect(categoryName('cat_01')).toBe('Brand & PR')
+    expect(categoryName('cat_01')).toBe('Enterprise Strategy')
     // 未知 id 回退到 fallback
     expect(categoryName('cat_99', '默认名')).toBe('默认名')
     setLocale('zh-CN')

@@ -325,7 +325,7 @@
             ><view class="application-copy"
               ><text class="app-name">{{ item.nickname }}</text
               ><text class="app-meta">{{
-                item.company || item.title || "媒合智联成员"
+                item.company || item.title || "平台成员"
               }}</text
               ><text class="app-intent"
                 >想加入：{{ item.join_intent || "认识同行" }}</text
@@ -361,7 +361,7 @@
           ><text
             >动态
             {{ group.activity_count ?? group.activityCount ?? 0 }} 条</text
-          ><text @tap="openDetail">查看社群 →</text></view
+          ><text @tap="openDetail">查看社群</text></view
         ></view
       >
 
@@ -743,7 +743,8 @@ async function showEventSignups(event) {
       event.id || event._id,
     );
     const names = (result?.list || [])
-      .map((item) => `${item.checked_in ? "✓" : "○"} ${item.nickname}`)
+      // 名单进入原生 showModal 纯文本，无法渲染 CSS 字形，用文字标注签到状态。
+      .map((item) => `${item.nickname}（${item.checked_in ? "已签到" : "未签到"}）`)
       .filter(Boolean);
     const suffix =
       result?.total > names.length
@@ -790,7 +791,7 @@ function transferOwnership(member) {
     title: "交接群主？",
     content: `确认把「${group.value?.name || "这个社群"}」交给 ${member.nickname || "这位成员"} 吗？交接后你仍是管理员。`,
     confirmText: "确认交接",
-    confirmColor: "#6573dc",
+    confirmColor: "#5a2530",
     success: async ({ confirm }) => {
       if (!confirm) return;
       transferringUserId.value = member.id;
@@ -855,8 +856,8 @@ onShow(() => {
 .page {
   min-height: 100vh;
   padding: 28rpx 24rpx 120rpx;
-  color: #27334f;
-  background: #f5f7fb;
+  color: #16191b;
+  background: #f6f3ec;
   box-sizing: border-box;
 }
 .topbar {
@@ -867,7 +868,7 @@ onShow(() => {
 }
 .eyebrow {
   display: block;
-  color: #a0aabd;
+  color: #b3ab9c;
   font: 700 16rpx/1.2 monospace;
   letter-spacing: 0.1em;
 }
@@ -876,29 +877,29 @@ onShow(() => {
   margin-top: 8rpx;
   color: #303b57;
   font-size: 40rpx;
-  font-weight: 760;
+  font-weight: 600;
   letter-spacing: -0.05em;
 }
 .subtitle {
   display: block;
   margin-top: 8rpx;
-  color: #8f9bb0;
+  color: #999488;
   font-size: 20rpx;
 }
 .chat-link {
   padding: 12rpx 17rpx;
-  border-radius: 17rpx;
-  color: #6573dc;
-  background: #eef0ff;
+  border-radius: 6rpx;
+  color: #5a2530;
+  background: #f5f0e8;
   font-size: 20rpx;
 }
 .section-card {
   margin-bottom: 14rpx;
   padding: 20rpx;
-  border: 1rpx solid #e8ebf2;
-  border-radius: 22rpx;
+  border: 1rpx solid #e9e3d8;
+  border-radius: 8rpx;
   background: #fff;
-  box-shadow: 0 8rpx 20rpx rgba(70, 87, 123, 0.03);
+  box-shadow: none;
 }
 .section-card.compact {
   margin-bottom: 0;
@@ -917,16 +918,16 @@ onShow(() => {
 .section-title {
   color: #4a5670;
   font-size: 25rpx;
-  font-weight: 750;
+  font-weight: 600;
 }
 .section-desc {
   margin-top: 5rpx;
-  color: #a0aabd;
+  color: #b3ab9c;
   font-size: 17rpx;
 }
 .status {
   flex: 0 0 auto;
-  color: #6573dc;
+  color: #5a2530;
   font-size: 18rpx;
 }
 .status.accent {
@@ -953,10 +954,10 @@ onShow(() => {
 .textarea {
   width: 100%;
   padding: 12rpx 13rpx;
-  border: 1rpx solid #e7ebf2;
-  border-radius: 13rpx;
+  border: 1rpx solid #e9e3d8;
+  border-radius: 6rpx;
   color: #4b5872;
-  background: #fbfcfe;
+  background: #fbf9f4;
   font-size: 20rpx;
   box-sizing: border-box;
 }
@@ -970,23 +971,23 @@ onShow(() => {
 }
 .chip {
   padding: 9rpx 16rpx;
-  border: 1rpx solid #e7ebf2;
-  border-radius: 18rpx;
-  color: #8d99ac;
+  border: 1rpx solid #e9e3d8;
+  border-radius: 6rpx;
+  color: #999488;
   font-size: 18rpx;
 }
 .chip.active {
-  border-color: #8b96e7;
-  color: #5968d8;
-  background: #eef0ff;
+  border-color: #5a2530;
+  color: #5a2530;
+  background: #f5f0e8;
   font-weight: 700;
 }
 .save {
   margin-top: 16rpx;
   padding: 13rpx;
-  border-radius: 16rpx;
+  border-radius: 6rpx;
   color: #fff;
-  background: #6573dc;
+  background: #5a2530;
   font-size: 20rpx;
   font-weight: 700;
   text-align: center;
@@ -1012,8 +1013,8 @@ onShow(() => {
   align-items: center;
   gap: 10rpx;
   padding: 13rpx;
-  border-radius: 16rpx;
-  background: #f8f9fc;
+  border-radius: 6rpx;
+  background: #f7f4ee;
 }
 .branch-mark {
   display: flex;
@@ -1021,9 +1022,9 @@ onShow(() => {
   justify-content: center;
   width: 43rpx;
   height: 43rpx;
-  border-radius: 13rpx;
-  color: #6573dc;
-  background: #eef0ff;
+  border-radius: 6rpx;
+  color: #5a2530;
+  background: #f5f0e8;
   font-size: 24rpx;
 }
 .branch-copy {
@@ -1042,13 +1043,13 @@ onShow(() => {
 }
 .branch-meta {
   margin-top: 4rpx;
-  color: #9aa5b6;
+  color: #999488;
   font-size: 16rpx;
 }
 .branch-intro {
   margin-top: 4rpx;
   overflow: hidden;
-  color: #a0aabd;
+  color: #b3ab9c;
   font-size: 16rpx;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1058,7 +1059,7 @@ onShow(() => {
   flex-direction: column;
   align-items: flex-end;
   gap: 7rpx;
-  color: #6573dc;
+  color: #5a2530;
   font-size: 16rpx;
 }
 .branch-actions .danger {
@@ -1066,14 +1067,14 @@ onShow(() => {
 }
 .empty-line {
   padding: 18rpx 0;
-  color: #a0aabd;
+  color: #b3ab9c;
   font-size: 18rpx;
   text-align: center;
 }
 .branch-form {
   margin-top: 17rpx;
   padding-top: 15rpx;
-  border-top: 1rpx solid #f0f2f6;
+  border-top: 1rpx solid #efe9df;
 }
 .form-caption {
   display: block;
@@ -1096,7 +1097,7 @@ onShow(() => {
   margin-top: 12rpx;
 }
 .cancel {
-  color: #a0aabd;
+  color: #b3ab9c;
   font-size: 18rpx;
 }
 .application-list {
@@ -1110,7 +1111,7 @@ onShow(() => {
   gap: 10rpx;
   padding: 12rpx;
   border: 1rpx solid #f0e7dc;
-  border-radius: 16rpx;
+  border-radius: 6rpx;
   background: #fffaf5;
 }
 .avatar {
@@ -1119,9 +1120,9 @@ onShow(() => {
   justify-content: center;
   width: 48rpx;
   height: 48rpx;
-  border-radius: 15rpx;
+  border-radius: 6rpx;
   color: #fff;
-  background: linear-gradient(135deg, #d86b59, #f3a487);
+  background: #8A3A36;
   font-size: 20rpx;
   font-weight: 700;
 }
@@ -1135,7 +1136,7 @@ onShow(() => {
   display: block;
 }
 .app-name {
-  color: #56627d;
+  color: #3a3531;
   font-size: 20rpx;
   font-weight: 700;
 }
@@ -1143,7 +1144,7 @@ onShow(() => {
 .app-intent {
   margin-top: 3rpx;
   overflow: hidden;
-  color: #a0aabd;
+  color: #b3ab9c;
   font-size: 16rpx;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1169,19 +1170,19 @@ onShow(() => {
   display: flex;
   align-items: center;
   gap: 12rpx;
-  color: #8d99ac;
+  color: #999488;
   font-size: 18rpx;
 }
 .member-summary text:last-child {
   margin-left: auto;
-  color: #6573dc;
+  color: #5a2530;
 }
 .state {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 60vh;
-  color: #9aa5b6;
+  color: #999488;
   font-size: 21rpx;
 }
 .event-list {
@@ -1194,8 +1195,8 @@ onShow(() => {
   align-items: center;
   gap: 10rpx;
   padding: 13rpx;
-  border-radius: 16rpx;
-  background: #f8f9fc;
+  border-radius: 6rpx;
+  background: #f7f4ee;
 }
 .event-copy {
   min-width: 0;
@@ -1215,7 +1216,7 @@ onShow(() => {
 }
 .event-meta {
   margin-top: 5rpx;
-  color: #9aa5b6;
+  color: #999488;
   font-size: 16rpx;
 }
 .event-actions {
@@ -1224,7 +1225,7 @@ onShow(() => {
   align-items: flex-end;
   gap: 7rpx;
   flex: 0 0 auto;
-  color: #6573dc;
+  color: #5a2530;
   font-size: 16rpx;
 }
 .event-actions .danger {
@@ -1233,7 +1234,7 @@ onShow(() => {
 .event-form {
   margin-top: 17rpx;
   padding-top: 15rpx;
-  border-top: 1rpx solid #f0f2f6;
+  border-top: 1rpx solid #efe9df;
 }
 .event-intro-input {
   margin-top: 9rpx;
@@ -1246,14 +1247,14 @@ onShow(() => {
 }
 .lifecycle-block {
   padding: 14rpx;
-  border-radius: 16rpx;
+  border-radius: 6rpx;
   background: #faf8ff;
 }
 .lifecycle-hint,
 .danger-desc {
   display: block;
   margin-top: 6rpx;
-  color: #a0aabd;
+  color: #b3ab9c;
   font-size: 16rpx;
   line-height: 1.55;
 }
@@ -1269,19 +1270,19 @@ onShow(() => {
   gap: 10rpx;
   padding: 11rpx;
   border: 1rpx solid #eceafb;
-  border-radius: 14rpx;
+  border-radius: 6rpx;
   background: #fff;
 }
 .transfer-avatar {
   flex: 0 0 auto;
   width: 43rpx;
   height: 43rpx;
-  border-radius: 13rpx;
-  background: linear-gradient(135deg, #6573dc, #9c8de8);
+  border-radius: 6rpx;
+  background: #1F2427;
 }
 .transfer-action {
   flex: 0 0 auto;
-  color: #6573dc;
+  color: #5a2530;
   font-size: 17rpx;
   font-weight: 700;
 }
@@ -1293,7 +1294,7 @@ onShow(() => {
   margin-top: 14rpx;
   padding: 14rpx;
   border: 1rpx solid #f2dfda;
-  border-radius: 16rpx;
+  border-radius: 6rpx;
   background: #fffaf8;
 }
 .danger-title {
@@ -1305,7 +1306,7 @@ onShow(() => {
 .dissolve-action {
   flex: 0 0 auto;
   padding: 9rpx 13rpx;
-  border-radius: 13rpx;
+  border-radius: 6rpx;
   color: #fff;
   background: #d86b59;
   font-size: 17rpx;
@@ -1318,9 +1319,9 @@ onShow(() => {
 .checkin-panel,
 .recap-panel {
   padding: 13rpx;
-  border: 1rpx solid #e8ebf2;
-  border-radius: 15rpx;
-  background: #fbfcff;
+  border: 1rpx solid #e9e3d8;
+  border-radius: 6rpx;
+  background: #fbf9f4;
 }
 .panel-caption {
   display: flex;
@@ -1332,7 +1333,7 @@ onShow(() => {
   font-weight: 700;
 }
 .panel-caption text:last-child {
-  color: #9aa5b6;
+  color: #999488;
   font-size: 15rpx;
   font-weight: 400;
 }
@@ -1348,7 +1349,7 @@ onShow(() => {
   justify-content: space-between;
   gap: 10rpx;
   padding: 9rpx 10rpx;
-  border-radius: 12rpx;
+  border-radius: 6rpx;
   background: #fff;
 }
 .checkin-copy {
@@ -1359,12 +1360,12 @@ onShow(() => {
   padding: 7rpx 10rpx;
   border-radius: 11rpx;
   color: #fff;
-  background: #6573dc;
+  background: #5a2530;
   font-size: 15rpx;
 }
 .checkin-action.checked {
   color: #2f9b82;
-  background: #e8f7f2;
+  background: #eef2ec;
 }
 .recap-panel .textarea {
   margin-top: 10rpx;

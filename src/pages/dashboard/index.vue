@@ -98,19 +98,19 @@
         <view class="todo-icon todo-icon-order"><image src="/static/icons/package.svg" mode="aspectFit" /></view>
         <text class="todo-text">{{ t('dashboard.todoOrder') }}</text>
         <text class="todo-badge" v-if="overview.todo_orders">{{ overview.todo_orders }}</text>
-        <text class="todo-arrow">›</text>
+        <text class="todo-arrow mm-chevron"></text>
       </view>
       <view class="todo-item" @tap="goDeals">
         <view class="todo-icon todo-icon-lead"><image src="/static/icons/handshake.svg" mode="aspectFit" /></view>
         <text class="todo-text">{{ t('dashboard.todoLead') }}</text>
         <text class="todo-badge" v-if="overview.todo_leads">{{ overview.todo_leads }}</text>
-        <text class="todo-arrow">›</text>
+        <text class="todo-arrow mm-chevron"></text>
       </view>
       <view class="todo-item" @tap="goMessage">
         <view class="todo-icon todo-icon-message"><image src="/static/icons/chat.svg" mode="aspectFit" /></view>
         <text class="todo-text">{{ t('dashboard.todoMessage') }}</text>
         <text class="todo-badge" v-if="overview.todo_messages">{{ overview.todo_messages }}</text>
-        <text class="todo-arrow">›</text>
+        <text class="todo-arrow mm-chevron"></text>
       </view>
     </view>
 
@@ -196,13 +196,13 @@ function goMessage() { uni.navigateTo({ url: '/pages/message/index' }) }
 </script>
 
 <style scoped>
-.page { background: #F5F6FA; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
+.page { background: #f6f3ec; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
 .page-state { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }
 .page-state-action { font-size: 24rpx; color: rgba(0,0,0,0.45); }
 
-.overview-card { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 16rpx; }
+.overview-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; margin-bottom: 16rpx; }
 .overview-title { font-size: 30rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 20rpx; }
 .overview-grid { display: flex; flex-wrap: wrap; }
 .ov-item { width: 50%; padding: 12rpx 0; box-sizing: border-box; }
@@ -212,10 +212,10 @@ function goMessage() { uni.navigateTo({ url: '/pages/message/index' }) }
 .ov-trend.up { color: #10B981; }
 .ov-trend.down { color: #EF4444; }
 
-.chart-card { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 16rpx; }
+.chart-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; margin-bottom: 16rpx; }
 .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20rpx; }
 .chart-title { font-size: 30rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
-.chart-tabs { display: flex; background: #F5F6FA; border-radius: 12rpx; padding: 4rpx; }
+.chart-tabs { display: flex; background: #f6f3ec; border-radius: 6rpx; padding: 4rpx; }
 .chart-tab { font-size: 24rpx; color: rgba(0,0,0,0.5); padding: 8rpx 20rpx; border-radius: 8rpx; }
 .chart-tab.active { background: #FFFFFF; color: #FF6B35; font-weight: bold; }
 
@@ -223,10 +223,10 @@ function goMessage() { uni.navigateTo({ url: '/pages/message/index' }) }
 .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; }
 .bar-wrap { flex: 1; display: flex; align-items: flex-end; margin-bottom: 8rpx; width: 100%; justify-content: center; }
 .bar { width: 60%; border-radius: 6rpx 6rpx 0 0; transition: height 0.3s; }
-.bar-views { background: linear-gradient(180deg, #FF6B35, #FF9A5C); }
+.bar-views { background: #5A2530; }
 .bar-label { font-size: 18rpx; color: rgba(0,0,0,0.4); }
 
-.chart-legend { display: flex; padding-top: 12rpx; border-top: 1rpx solid #F5F6FA; }
+.chart-legend { display: flex; padding-top: 12rpx; border-top: 1rpx solid #f6f3ec; }
 .legend-item { display: flex; align-items: center; margin-right: 24rpx; }
 .legend-dot { width: 16rpx; height: 16rpx; border-radius: 4rpx; margin-right: 8rpx; }
 .dot-views { background: #FF6B35; }
@@ -238,25 +238,25 @@ function goMessage() { uni.navigateTo({ url: '/pages/message/index' }) }
 .cat-bar-header { display: flex; justify-content: space-between; margin-bottom: 8rpx; }
 .cat-bar-name { font-size: 24rpx; color: rgba(0,0,0,0.7); }
 .cat-bar-count { font-size: 22rpx; color: rgba(0,0,0,0.4); }
-.cat-bar-track { height: 12rpx; background: #F5F6FA; border-radius: 6rpx; overflow: hidden; }
+.cat-bar-track { height: 12rpx; background: #f6f3ec; border-radius: 6rpx; overflow: hidden; }
 .cat-bar-fill { height: 100%; border-radius: 6rpx; transition: width 0.5s; }
 
-.metrics-card { background: #FFFFFF; border-radius: 20rpx; padding: 24rpx; }
-.metric-item { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #F5F6FA; }
+.metrics-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; }
+.metric-item { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #f6f3ec; }
 .metric-item:last-child { border-bottom: none; }
 .metric-label { font-size: 28rpx; color: rgba(0,0,0,0.6); }
 .metric-value { font-size: 30rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
 .metric-value.credit { color: #FF6B35; }
 
-.todo-item { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #F5F6FA; }
+.todo-item { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #f6f3ec; }
 .todo-item:last-child { border-bottom: none; }
-.todo-icon { display: flex; align-items: center; justify-content: center; width: 48rpx; height: 48rpx; flex: 0 0 48rpx; margin-right: 16rpx; border-radius: 14rpx; font-size: 26rpx; line-height: 1; }
+.todo-icon { display: flex; align-items: center; justify-content: center; width: 48rpx; height: 48rpx; flex: 0 0 48rpx; margin-right: 16rpx; border-radius: 6rpx; font-size: 26rpx; line-height: 1; }
 .todo-icon image { display: block; width: 28rpx; height: 28rpx; }
 .todo-icon-order { background: #FFF5DF; }
-.todo-icon-lead { background: #EEF0FF; }
+.todo-icon-lead { background: #f5f0e8; }
 .todo-icon-message { background: #E7F8F0; }
 .todo-text { flex: 1; font-size: 28rpx; color: rgba(0,0,0,0.85); }
-.todo-badge { font-size: 24rpx; color: #FFFFFF; background: #FF6B35; border-radius: 20rpx; padding: 2rpx 16rpx; min-width: 36rpx; text-align: center; }
+.todo-badge { font-size: 24rpx; color: #FFFFFF; background: #FF6B35; border-radius: 8rpx; padding: 2rpx 16rpx; min-width: 36rpx; text-align: center; }
 .todo-arrow { font-size: 32rpx; color: rgba(0,0,0,0.2); margin-left: 12rpx; }
 
 /* 看板的指标、筛选和待办行在窄屏保持可收缩，图表只在卡片内部压缩。 */

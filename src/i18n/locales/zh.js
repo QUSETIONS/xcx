@@ -4,7 +4,7 @@
 export default {
   // 页面标题（用于动态导航栏标题）
   titles: {
-    home: '媒合智联 MediaMatch',
+    home: 'MediaMatch',
     information: '资讯',
     demandHall: '需求大厅',
     demandDetail: '需求详情',
@@ -65,7 +65,7 @@ export default {
 
   // 通用
   app: {
-    name: '媒合智联 MediaMatch',
+    name: 'MediaMatch',
     slogan: '找项目、找伙伴、找服务'
   },
   common: {
@@ -739,7 +739,7 @@ export default {
     priceUpdated: '价格已更新',
     onSale: '已上架',
     offSale: '已下架',
-    screenTitle: '媒合智联 MediaMatch · 运营数据中心',
+    screenTitle: 'MediaMatch · 运营数据中心',
     live: '实时',
     trendTitle: '交易趋势（近7天）',
     categoryTitle: '需求分类占比',
@@ -756,14 +756,14 @@ export default {
   },
   // 需求分类（按 id 解析）
   category: {
-    cat_01: '品牌公关',
-    cat_02: '直播与电商',
+    cat_01: '企业战略',
+    cat_02: '商业增长',
     cat_03: '企业服务',
     cat_04: '数字渠道',
     cat_05: '线下渠道',
     cat_06: '运营服务',
-    cat_07: '创作者合作',
-    cat_08: '视频制作',
+    cat_07: '人才与组织',
+    cat_08: '产品与研发',
     cat_09: '活动会展',
     cat_10: '渠道资源',
     cat_11: '投融资与资本',
@@ -779,7 +779,7 @@ export default {
     demand: { draft: '草稿', pending: '待审核', published: '已发布', offline: '已下架' },
     order: { created: '待确认', paid: '已支付', confirmed: '已确认', serving: '服务中', completed: '已完成', cancelled: '已取消' },
     lead: { new: '新对接', contacted: '已联系', deal: '已成交', invalid: '无效' },
-    quote: { self: '自报价', negotiate: '面议', byDaren: '看达人' },
+    quote: { self: '自报价', negotiate: '面议', byDaren: '按实际方案' },
     service: { member: '会员服务', linker: '链接官', survey: '调研卡', resourcePack: '资源包', certification: '认证服务' }
   },
   // 设置
@@ -809,7 +809,7 @@ export default {
     feedback: '意见反馈',
     about: '关于我们',
     logout: '退出登录',
-    appVersion: '媒合智联 MediaMatch v1.0.0',
+    appVersion: 'MediaMatch v1.0.0',
     verifyNone: '未认证',
     verifyPending: '审核中',
     verifyVerified: '已认证',

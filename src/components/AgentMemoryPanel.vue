@@ -11,7 +11,7 @@
         <textarea v-model="draft.preferences_text" maxlength="3000" placeholder="例如：只接上海或杭州，不接巡展，预算至少10万元。取消限制可写：城市不限、预算不限、可以接巡展。" />
         <text v-if="summary" class="memory-summary">已识别硬条件：{{ summary }}</text>
         <button class="memory-toggle" :disabled="busy" @tap="reload">重新读取已保存档案</button>
-        <button class="memory-toggle" @tap="draft.auto_remember = !draft.auto_remember">{{ draft.auto_remember ? '✓' : '○' }} 自动记住我在找单对话中明确介绍的信息（保存后生效）</button>
+        <button class="memory-toggle" @tap="draft.auto_remember = !draft.auto_remember"><text class="memory-toggle-mark" :class="draft.auto_remember ? 'mm-check' : 'mm-ring'"></text> 自动记住我在找单对话中明确介绍的信息（保存后生效）</button>
         <text v-if="data.authorized_intake" class="memory-help">另已接入你授权 AI 匹配的入驻资料，包括业务介绍、案例及目标城市。授权可在入驻档案中撤回。</text>
         <text v-if="data.service_profile" class="memory-help">另已接入你的服务商档案；资料有变化请同步更新。</text>
         <view class="memory-actions"><button :disabled="busy" @tap="save">{{ busy ? '保存中…' : '保存能力与偏好' }}</button><button :disabled="busy" @tap="forget">清空并停止记忆</button><button @tap="goIntake">查看入驻授权</button></view>
@@ -71,6 +71,7 @@ onMounted(load)
 .memory-label { font-size: 15px; font-weight: 600; }
 .memory-editor textarea { box-sizing: border-box; width: 100%; height: 100px; background: white; border: 1px solid #b7aaa0; padding: 10px; font-size: 14px; line-height: 1.6; }
 .memory-toggle { background: transparent; padding: 8px 0; margin: 0; font-size: 13px; color: #5c2828; text-align: left; line-height: 1.7; }
+.memory-toggle-mark { margin: 0 6px 0 2px; }
 .memory-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .memory-actions button,.memory-error button { background: #5c2828; color: white; margin: 0; padding: 8px 12px; font-size: 13px; line-height: 1.8; }
 .memory-actions button:not(:first-child) { background: #ede6dd; color: #493e35; }

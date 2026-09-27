@@ -42,7 +42,7 @@ const demandData = Array.from({ length: 50 }, (_, i) => ({
   _id: `demand_${i + 1}`,
   title: [
     '寻找新品上市整合服务团队', '招募华东区域渠道合作伙伴', '企业官网与客户门户升级',
-    '年度品牌策略与市场调研', '线下发布会策划与执行', '短视频与直播运营合作',
+    '企业发展规划与市场调研', '线下项目活动策划与执行', '供应链与区域渠道合作',
     '工业品海外市场拓展', '用户研究与产品定位咨询', '经销商体系搭建',
     '企业客户线索增长项目', '寻找天使轮产业投资人', 'A轮融资材料与路演辅导',
     '新能源项目寻找联合投资方', '并购标的行业研究支持', '产业基金合作渠道对接',
@@ -196,7 +196,7 @@ const categoryData = [
 
 // ========== 系统配置 Mock ==========
 const systemConfigData = {
-  site_name: '媒合智联 MediaMatch',
+  site_name: 'MediaMatch',
   site_slogan: '找项目、找伙伴、找服务',
   contact_phone: '400-800-1234',
   service_wechat: 'qiyeku_service',
@@ -248,7 +248,7 @@ const adminData = {
     nickname: '管理员',
     avatar_url: '',
     phone: '13900009999',
-    company: '媒合智联运营团队',
+    company: 'MediaMatch 运营团队',
     role: 'admin'
   },
   token: 'admin_token_' + Date.now()
@@ -786,7 +786,7 @@ export const leadService = {
 // ========== 成交记录 Mock ==========
 const dealData = [
   { _id: 'deal_1', lead_id: 'lead_1', demand_id: 'demand_1', demand_title: '寻找活动供应商', provider_name: '李经理', provider_phone: '139****9999', owner_id: 'demo_user_001', requester_id: 'demo_user_001', provider_user_id: 'demo_provider_001', counterparty_user_id: 'demo_provider_001', status: 'completed', amount: 50000, can_review: false, has_review: true, milestones: [{ _id: 'dm_1', title: '方案确认', amount: 10000, status: 'completed' }, { _id: 'dm_2', title: '活动执行', amount: 30000, status: 'completed' }, { _id: 'dm_3', title: '复盘验收', amount: 10000, status: 'completed' }], created_at: new Date(Date.now() - 10 * 86400000).toISOString() },
-  { _id: 'deal_2', lead_id: 'lead_2', demand_id: 'demand_3', demand_title: '品牌发布会全案策划', provider_name: '王总监', provider_phone: '138****8888', owner_id: 'demo_user_001', requester_id: 'demo_user_001', provider_user_id: 'demo_provider_001', counterparty_user_id: 'demo_provider_001', status: 'in_progress', amount: 80000, can_review: false, has_review: false, milestones: [{ _id: 'dm_4', title: '传播策略与排期', amount: 16000, status: 'completed' }, { _id: 'dm_5', title: '物料制作与媒体执行', amount: 48000, status: 'in_progress' }, { _id: 'dm_6', title: '数据复盘与验收', amount: 16000, status: 'pending' }], created_at: new Date(Date.now() - 5 * 86400000).toISOString() },
+  { _id: 'deal_2', lead_id: 'lead_2', demand_id: 'demand_3', demand_title: '企业区域拓展项目', provider_name: '王总监', provider_phone: '138****8888', owner_id: 'demo_user_001', requester_id: 'demo_user_001', provider_user_id: 'demo_provider_001', counterparty_user_id: 'demo_provider_001', status: 'in_progress', amount: 80000, can_review: false, has_review: false, milestones: [{ _id: 'dm_4', title: '市场调研与排期', amount: 16000, status: 'completed' }, { _id: 'dm_5', title: '渠道梳理与试点执行', amount: 48000, status: 'in_progress' }, { _id: 'dm_6', title: '数据复盘与验收', amount: 16000, status: 'pending' }], created_at: new Date(Date.now() - 5 * 86400000).toISOString() },
 ]
 
 function workspacePerson(userId, fallbackName = '项目成员') {
@@ -806,7 +806,7 @@ function ensureMockWorkspace(deal) {
   }
   if (!Array.isArray(deal.tasks)) deal.tasks = deal._id === 'deal_2'
     ? [
-        { _id: 'task_demo_1', title: '确认首轮传播策略与排期', description: '核对目标人群、核心内容和审批节点。', status: 'done', assignee_id: deal.requester_id, assignee_name: '张经理', due_at: '', created_at: new Date(Date.now() - 86400000 * 3).toISOString() },
+        { _id: 'task_demo_1', title: '确认首轮实施方案与排期', description: '核对目标客户、交付范围和审批节点。', status: 'done', assignee_id: deal.requester_id, assignee_name: '张经理', due_at: '', created_at: new Date(Date.now() - 86400000 * 3).toISOString() },
         { _id: 'task_demo_2', title: '提交物料制作清单', description: '同步尺寸、规格、数量和交付时间。', status: 'in_progress', assignee_id: deal.provider_user_id, assignee_name: deal.provider_name, due_at: '', created_at: new Date(Date.now() - 86400000).toISOString() }
       ] : []
   if (!Array.isArray(deal.files)) deal.files = []
@@ -1709,7 +1709,7 @@ const reviewsData = Array.from({ length: 30 }, (_, i) => ({
 // ========== 服务商 Mock ==========
 const providersData = Array.from({ length: 20 }, (_, i) => ({
   _id: `provider_${i + 1}`,
-  name: ['创想营销', '新媒动力', '品牌工场', '增长黑客', '内容星球', '流量引擎', '视觉前线', '活动大师', '传播矩阵', '社交流', '数字脉搏', '创艺空间', '营销智库', '品牌导航', '增长实验室', '内容工厂', '视觉风暴', '活动策划邦', '传播工坊', '社群研究院'][i],
+  name: ['产业伙伴', '协同动力', '企业工场', '增长研究院', '创新团队', '资源网络', '技术前线', '项目伙伴', '合作矩阵', '城市社群', '数字脉搏', '创研空间', '产业智库', '企业导航', '增长实验室', '交付工厂', '产品工作室', '活动协作组', '项目工坊', '社群研究院'][i],
   avatar: '',
   category_id: DEMAND_CATEGORIES[i % 10].id,
   category_name: DEMAND_CATEGORIES[i % 10].name,
@@ -1856,7 +1856,7 @@ const networkPeopleData = usersData.map((user, index) => ({
 const networkGroupsData = [
   {
     _id: 'network_circle_founder', id: 'network_circle_founder', name: '创始人·人脉圈', short_name: '创始人圈', type: 'circle', group_type: 'circle',
-    description: '连接企业主、投资人和长期合作伙伴，让一次认识变成持续往来。', city: '全国', industry: '企业服务', cover_color: '#5968D8', member_count: 0, activity_count: 96, joined: true, joined_branch_id: 'branch_shanghai', join_intent: '项目合作',
+    description: '连接企业主、投资人和长期合作伙伴，让一次认识变成持续往来。', city: '全国', industry: '企业服务', cover_color: '#5a2530', member_count: 0, activity_count: 96, joined: true, joined_branch_id: 'branch_shanghai', join_intent: '项目合作',
     branches: networkBranchesData, posts: [
       { _id: 'network_post_1', post_type: 'collab', content: '本周有一个消费品牌项目在找华东渠道伙伴，欢迎在群内留下你的城市和资源方向。', author: networkPeopleData[1], like_count: 26, comment_count: 8, liked: false, comments: [{ _id: 'network_comment_1', content: '上海这边有渠道资源，方便的话我来补充具体行业。', author: networkPeopleData[0], created_at: new Date(Date.now() - 1800000).toISOString() }], created_at: new Date(Date.now() - 3600000).toISOString() },
       { _id: 'network_post_2', post_type: 'event', content: '上海分会本月闭门会开放 6 个席位，主题是“项目合作如何长期化”。', author: networkPeopleData[2], like_count: 18, comment_count: 5, liked: false, comments: [{ _id: 'network_comment_2', content: '已报名，期待现场认识更多长期合作伙伴。', author: networkPeopleData[1], created_at: new Date(Date.now() - 7200000).toISOString() }], created_at: new Date(Date.now() - 86400000).toISOString() }
@@ -1878,9 +1878,9 @@ const networkGroupsData = [
     members: networkPeopleData.slice(0, 3)
   },
   {
-    _id: 'network_branch_brand', id: 'network_branch_brand', name: '品牌传播分会', short_name: '品牌传播', type: 'branch', group_type: 'branch',
-    description: '品牌、公关、媒体与内容伙伴的城市分会，适合找资源、找搭档。', city: '深圳', industry: '品牌传播', cover_color: '#CC8A38', member_count: 0, activity_count: 31, joined: false,
-    branches: [{ id: 'branch_shenzhen_brand', name: '深圳品牌分会', city: '深圳', intro: '品牌与媒体资源的城市连接站', member_count: 0 }],
+    _id: 'network_branch_brand', id: 'network_branch_brand', name: '产业协作分会', short_name: '产业协作', type: 'branch', group_type: 'branch',
+    description: '企业、技术与服务伙伴的城市分会，适合找资源、找搭档。', city: '深圳', industry: '产业协作', cover_color: '#CC8A38', member_count: 0, activity_count: 31, joined: false,
+    branches: [{ id: 'branch_shenzhen_brand', name: '深圳产业分会', city: '深圳', intro: '企业与产业资源的城市连接站', member_count: 0 }],
     posts: [], members: networkPeopleData.slice(2, 5)
   },
   {
@@ -2406,7 +2406,7 @@ export const networkService = {
   },
   createGroup(data = {}) {
     const id = uid()
-    const group = { _id: id, id, name: data.name || '新社群', short_name: data.name || '新社群', type: data.group_type || 'community', group_type: data.group_type || 'community', description: data.description || '', city: data.city || '', industry: data.industry || '', cover_color: data.cover_color || '#5968D8', join_mode: data.join_mode || 'open', status: 'active', created_by: mockCurrentUserId, owner_id: mockCurrentUserId, member_count: 0, activity_count: 0, joined: true, can_manage: true, can_transfer: false, can_dissolve: true, branches: [], posts: [], events: [], members: [mockCurrentMember()] }
+    const group = { _id: id, id, name: data.name || '新社群', short_name: data.name || '新社群', type: data.group_type || 'community', group_type: data.group_type || 'community', description: data.description || '', city: data.city || '', industry: data.industry || '', cover_color: data.cover_color || '#5a2530', join_mode: data.join_mode || 'open', status: 'active', created_by: mockCurrentUserId, owner_id: mockCurrentUserId, member_count: 0, activity_count: 0, joined: true, can_manage: true, can_transfer: false, can_dissolve: true, branches: [], posts: [], events: [], members: [mockCurrentMember()] }
     syncMockNetworkCounts(group)
     networkGroupsData.unshift(group)
     return cloneNetwork(group)
@@ -2745,7 +2745,7 @@ export const agentService = {
 }
 
 function detectCategory(text) {
-  if (/内容|运营|短视频|小红书|直播|达人/.test(text)) return '内容运营'
+  if (/运营|业务流程|客户服务|项目交付/.test(text)) return '运营服务'
   if (/设计|品牌|视觉|VI|logo|标识/i.test(text)) return '品牌设计'
   if (/活动|展会|发布会|线下/.test(text)) return '活动策划'
   if (/融资|投资|基金|资本|路演/.test(text)) return '资本对接'
@@ -2760,7 +2760,7 @@ function detectCategory(text) {
 }
 
 function getMockAgentCategoryId(category) {
-  if (category === '内容运营') return 'cat_06'
+  if (category === '运营服务') return 'cat_06'
   if (category === '品牌设计') return 'cat_01'
   if (category === '活动策划') return 'cat_09'
   if (category === '资本对接') return 'cat_11'
@@ -2945,7 +2945,7 @@ export const memberService = {
 
 // ========== 客服IM Mock ==========
 const seedMessages = [
-  { id: 'm1', from: 'service', content: '您好，欢迎来到媒合智联 MediaMatch，我是您的专属客服，有什么可以帮您？', time: '10:00' },
+  { id: 'm1', from: 'service', content: '您好，欢迎来到 MediaMatch，我是您的专属客服，有什么可以帮您？', time: '10:00' },
   { id: 'm2', from: 'user', content: '我想了解一下专业版会员的权益', time: '10:02' },
   { id: 'm3', from: 'service', content: '专业版年费299元，包含无限发布需求、优先推荐、数据看板等6大权益，现在开通还赠送100积分哦～', time: '10:03' }
 ]
@@ -3007,7 +3007,7 @@ export const campaignService = {
 }
 
 const adminNewsData = [
-  { _id: 'news_demo_1', id: 'news_demo_1', title: '平台上线公告', summary: '媒合智联企业服务对接平台正式上线', content: '', source_name: '媒合智联', source_url: '', published_at: '2026-09-01 10:00:00', status: 'published' }
+  { _id: 'news_demo_1', id: 'news_demo_1', title: '平台上线公告', summary: 'MediaMatch 企业服务对接平台正式上线', content: '', source_name: 'MediaMatch', source_url: '', published_at: '2026-09-01 10:00:00', status: 'published' }
 ]
 
 

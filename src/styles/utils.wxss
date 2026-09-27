@@ -48,7 +48,7 @@
 
 /* 骨架屏通用样式 */
 .skeleton-block {
-  background: linear-gradient(90deg, #F0F1F5 25%, #E8E9ED 50%, #F0F1F5 75%);
+  background: #F0F1F5;
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: 8rpx;
@@ -80,7 +80,7 @@
   color: #FF6B35;
   background: rgba(255,107,53,0.1);
   padding: 14rpx 40rpx;
-  border-radius: 32rpx;
+  border-radius: 8rpx;
 }
 
 /* 通用加载 */
@@ -102,7 +102,7 @@
 
 /* 渐变文字 */
 .text-gradient {
-  background: linear-gradient(135deg, #FF6B35, #FF9A5C);
+  background: #5A2530;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -110,9 +110,9 @@
 
 /* 通用渐变按钮 */
 .btn-gradient {
-  background: linear-gradient(135deg, #FF6B35, #FF9A5C);
+  background: #5A2530;
   color: #FFFFFF;
-  border-radius: 32rpx;
+  border-radius: 8rpx;
   padding: 20rpx 48rpx;
   font-size: 28rpx;
   font-weight: bold;

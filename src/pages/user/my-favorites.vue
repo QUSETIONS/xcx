@@ -14,7 +14,7 @@
             <text class="fav-title">{{ item.title }}</text>
             <text class="fav-type">{{ getTypeName(item.targetType) }}</text>
           </view>
-          <view class="fav-remove" @tap.stop="removeFav(item)"><text>✕</text></view>
+          <view class="fav-remove" @tap.stop="removeFav(item)"><text class="mm-close"></text></view>
         </view>
       </view>
       <view v-if="loading && favList.length" class="loading"><text>{{ t('common.loading') }}</text></view>
@@ -99,7 +99,7 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-.page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; background: #F5F6FA; padding-bottom: 120rpx; box-sizing: border-box; }
+.page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; background: #f6f3ec; padding-bottom: 120rpx; box-sizing: border-box; }
 /* #ifdef H5 */
 .page { height: calc(100vh - 44px); }
 /* #endif */
@@ -109,10 +109,10 @@ onMounted(async () => {
 .list-scroll { flex: 1; min-height: 0; height: auto; padding: 0 24rpx; }
 .fav-list { display: flex; flex-direction: column; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.fav-item { margin-bottom: 12rpx; display: flex; align-items: center; background: #FFFFFF; border-radius: 16rpx; padding: 20rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); opacity: 0; }
+.fav-item { margin-bottom: 12rpx; display: flex; align-items: center; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 
-.fav-icon-box { width: 60rpx; height: 60rpx; border-radius: 15rpx; display: flex; align-items: center; justify-content: center; }
+.fav-icon-box { width: 60rpx; height: 60rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; }
 .type-demand { background: rgba(255,107,53,0.1); }
 .type-product { background: rgba(99,102,241,0.1); }
 .type-post { background: rgba(16,185,129,0.1); }

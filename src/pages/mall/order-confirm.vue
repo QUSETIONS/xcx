@@ -29,7 +29,7 @@
         <text v-if="selectedCoupon" class="coupon-selected">-¥{{ (selectedCoupon.amount / 100).toFixed(0) }}</text>
         <text v-else-if="availableCoupons.length" class="coupon-available">{{ availableCoupons.length }}{{ t('orderConfirm.couponCountSuffix') }}</text>
         <text v-else class="coupon-none">{{ t('orderConfirm.couponNone') }}</text>
-        <text class="arrow">›</text>
+        <text class="arrow mm-chevron"></text>
       </view>
     </view>
 
@@ -78,7 +78,7 @@
       <view class="modal-panel" @tap.stop>
         <view class="modal-header">
           <text class="modal-title">{{ t('orderConfirm.selectCoupon') }}</text>
-          <text class="modal-close" @tap="showCouponPicker = false">✕</text>
+          <text class="modal-close mm-close" @tap="showCouponPicker = false"></text>
         </view>
         <view class="coupon-option" v-for="c in availableCoupons" :key="c._id" :class="{ active: selectedCoupon?._id === c._id }" @tap="selectCoupon(c)">
           <view class="co-left">
@@ -90,7 +90,7 @@
             <text class="co-desc">{{ c.desc }}</text>
             <text class="co-expire">{{ t('orderConfirm.validUntil') }}{{ c.expire }}</text>
           </view>
-          <view class="co-check" v-if="selectedCoupon?._id === c._id">✓</view>
+          <view class="co-check" v-if="selectedCoupon?._id === c._id"><text class="mm-check"></text></view>
         </view>
         <view class="coupon-option" :class="{ active: !selectedCoupon }" @tap="selectCoupon(null)">
           <text class="co-none-text">{{ t('orderConfirm.noCoupon') }}</text>
@@ -230,18 +230,18 @@ const submitOrder = guardClick(doSubmit, 1500)
 </script>
 
 <style scoped>
-.confirm-page { min-height: 100vh; background: #F5F6FA; padding: 24rpx; padding-bottom: 40rpx; }
+.confirm-page { min-height: 100vh; background: #f6f3ec; padding: 24rpx; padding-bottom: 40rpx; }
 .detail-state { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20rpx; color: rgba(0,0,0,0.5); font-size: 28rpx; }
 .detail-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }
 .empty { text-align: center; padding: 160rpx 64rpx; color: rgba(0,0,0,0.5); }
 .empty-icon { width: 80rpx; height: 80rpx; display: block; margin: 0 auto 16rpx; }
 
-.goods-card, .contact-card, .summary-card { background: #FFFFFF; border-radius: 16rpx; padding: 24rpx; margin-bottom: 12rpx; }
+.goods-card, .contact-card, .summary-card { background: #FFFFFF; border-radius: 6rpx; padding: 24rpx; margin-bottom: 12rpx; }
 .card-label { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.6); display: block; margin-bottom: 16rpx; }
 
 .goods-item { display: flex; align-items: center; }
-.goods-icon-box { width: 72rpx; height: 72rpx; border-radius: 18rpx; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
+.goods-icon-box { width: 72rpx; height: 72rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
 .type-member { background: rgba(255,107,53,0.1); }
 .type-linker { background: rgba(99,102,241,0.1); }
 .type-survey { background: rgba(16,185,129,0.1); }
@@ -254,7 +254,7 @@ const submitOrder = guardClick(doSubmit, 1500)
 .goods-price { font-size: 36rpx; font-weight: bold; color: #FF6B35; }
 
 /* 优惠券卡片 */
-.coupon-card { display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 16rpx; padding: 20rpx 24rpx; margin-bottom: 12rpx; }
+.coupon-card { display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx 24rpx; margin-bottom: 12rpx; }
 .coupon-label { display: flex; align-items: center; gap: 10rpx; font-size: 28rpx; color: rgba(0,0,0,0.7); }
 .coupon-label image { width: 30rpx; height: 30rpx; }
 .coupon-right { display: flex; align-items: center; }
@@ -264,7 +264,7 @@ const submitOrder = guardClick(doSubmit, 1500)
 .arrow { font-size: 32rpx; color: rgba(0,0,0,0.2); margin-left: 8rpx; }
 
 /* 积分卡片 */
-.points-card { display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 16rpx; padding: 20rpx 24rpx; margin-bottom: 12rpx; }
+.points-card { display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx 24rpx; margin-bottom: 12rpx; }
 .points-left { display: flex; align-items: center; }
 .points-icon { width: 36rpx; height: 36rpx; margin-right: 12rpx; }
 .points-title { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.7); display: block; }
@@ -272,15 +272,15 @@ const submitOrder = guardClick(doSubmit, 1500)
 
 .contact-row { display: flex; flex-direction: column; margin-bottom: 16rpx; }
 .contact-label { font-size: 24rpx; color: rgba(0,0,0,0.5); margin-bottom: 8rpx; }
-.contact-input { height: 72rpx; background: #F5F6FA; border-radius: 12rpx; padding: 0 20rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); }
-.contact-area { height: 100rpx; background: #F5F6FA; border-radius: 12rpx; padding: 16rpx 20rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); }
+.contact-input { height: 72rpx; background: #f6f3ec; border-radius: 6rpx; padding: 0 20rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); }
+.contact-area { height: 100rpx; background: #f6f3ec; border-radius: 6rpx; padding: 16rpx 20rpx; font-size: 28rpx; color: rgba(0,0,0,0.85); }
 
-.summary-card { background: #FFFFFF; border-radius: 16rpx; padding: 24rpx; margin-bottom: 12rpx; }
+.summary-card { background: #FFFFFF; border-radius: 6rpx; padding: 24rpx; margin-bottom: 12rpx; }
 .summary-row { display: flex; justify-content: space-between; padding: 8rpx 0; }
 .summary-label { font-size: 26rpx; color: rgba(0,0,0,0.5); }
 .summary-value { font-size: 26rpx; color: rgba(0,0,0,0.8); }
 .summary-discount { font-size: 26rpx; color: #10B981; }
-.summary-row.total { padding-top: 16rpx; border-top: 1rpx solid #F5F6FA; margin-top: 8rpx; }
+.summary-row.total { padding-top: 16rpx; border-top: 1rpx solid #f6f3ec; margin-top: 8rpx; }
 .summary-total { font-size: 40rpx; font-weight: bold; color: #FF6B35; }
 .summary-tip { font-size: 20rpx; color: rgba(0,0,0,0.3); text-align: center; display: block; margin-top: 12rpx; }
 
@@ -289,17 +289,17 @@ const submitOrder = guardClick(doSubmit, 1500)
 .submit-left { flex: 1; }
 .submit-amount-label { font-size: 24rpx; color: rgba(0,0,0,0.5); }
 .submit-amount { font-size: 40rpx; font-weight: bold; color: #FF6B35; }
-.submit-btn { background: linear-gradient(135deg, #FF6B35, #FF9A5C); border-radius: 32rpx; padding: 24rpx 56rpx; }
+.submit-btn { background: #5A2530; border-radius: 8rpx; padding: 24rpx 56rpx; }
 .submit-btn text { font-size: 30rpx; color: #FFFFFF; font-weight: bold; }
 
 /* 优惠券弹窗 */
 .modal-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1200; display: flex; align-items: flex-end; }
-.modal-panel { width: 100%; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; padding: 24rpx; max-height: 80vh; overflow-y: auto; }
+.modal-panel { width: 100%; background: #FFFFFF; border-radius: 8rpx 8rpx 0 0; padding: 24rpx; max-height: 80vh; overflow-y: auto; }
 .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20rpx; }
 .modal-title { font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
 .modal-close { font-size: 36rpx; color: rgba(0,0,0,0.3); padding: 4rpx; }
 
-.coupon-option { display: flex; align-items: center; background: #F8F9FC; border-radius: 12rpx; padding: 16rpx; margin-bottom: 12rpx; border: 2rpx solid transparent; }
+.coupon-option { display: flex; align-items: center; background: #f7f4ee; border-radius: 6rpx; padding: 16rpx; margin-bottom: 12rpx; border: 2rpx solid transparent; }
 .coupon-option.active { border-color: #FF6B35; background: rgba(255,107,53,0.04); }
 .co-left { display: flex; flex-direction: column; align-items: center; min-width: 100rpx; margin-right: 16rpx; }
 .co-amount { font-size: 40rpx; font-weight: bold; color: #FF6B35; }
@@ -308,7 +308,7 @@ const submitOrder = guardClick(doSubmit, 1500)
 .co-name { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 4rpx; }
 .co-desc { font-size: 24rpx; color: rgba(0,0,0,0.5); display: block; margin-bottom: 4rpx; }
 .co-expire { font-size: 20rpx; color: rgba(0,0,0,0.35); }
-.co-check { width: 40rpx; height: 40rpx; background: #FF6B35; border-radius: 50%; color: #FFFFFF; font-size: 24rpx; display: flex; align-items: center; justify-content: center; }
+.co-check { width: 40rpx; height: 40rpx; background: #5A2530; border-radius: 50%; color: #FCFBF8; display: flex; align-items: center; justify-content: center; }
 .co-none-text { font-size: 28rpx; color: rgba(0,0,0,0.5); text-align: center; flex: 1; }
 
 /* Overflow guard: checkout rows keep their labels readable and let long coupon text wrap. */

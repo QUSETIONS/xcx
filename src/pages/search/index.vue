@@ -13,7 +13,7 @@
       <view class="search-input-wrap">
         <image class="search-icon" src="/static/icons/search.svg" mode="aspectFit" />
         <input class="search-input" v-model="keyword" :placeholder="placeholder" confirm-type="search" @confirm="doSearch" :focus="true" />
-        <text class="clear-btn" v-if="keyword" @tap="clearKeyword">✕</text>
+        <text class="clear-btn mm-close" v-if="keyword" @tap="clearKeyword"></text>
       </view>
       <text class="search-btn" @tap="doSearch">{{ t('common.search') }}</text>
     </view>
@@ -192,7 +192,7 @@ function goPost(id) { uni.navigateTo({ url: '/pages/community/detail?id=' + id }
 </script>
 
 <style scoped>
-.page { min-height: 100vh; background: #F5F6FA; }
+.page { min-height: 100vh; background: #f6f3ec; }
 .page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
 .page-state-icon { font-size: 72rpx; }
 .error-state { color: #FF6B35; }
@@ -200,7 +200,7 @@ function goPost(id) { uni.navigateTo({ url: '/pages/community/detail?id=' + id }
 .searching-state { padding: 24rpx 0; text-align: center; color: rgba(0,0,0,0.45); }
 
 .search-bar { display: flex; align-items: center; padding: 16rpx 24rpx; background: #FFFFFF; }
-.search-input-wrap { flex: 1; display: flex; align-items: center; background: #F5F6FA; border-radius: 32rpx; padding: 12rpx 24rpx; }
+.search-input-wrap { flex: 1; display: flex; align-items: center; background: #f6f3ec; border-radius: 8rpx; padding: 12rpx 24rpx; }
 .search-icon { display: inline-flex; align-items: center; justify-content: center; width: 30rpx; height: 30rpx; flex: 0 0 30rpx; margin-right: 12rpx; font-size: 24rpx; line-height: 1; text-align: center; }
 .search-input { flex: 1; font-size: 28rpx; color: rgba(0,0,0,0.85); }
 .clear-btn { font-size: 28rpx; color: rgba(0,0,0,0.3); padding: 4rpx 8rpx; }
@@ -210,7 +210,7 @@ function goPost(id) { uni.navigateTo({ url: '/pages/community/detail?id=' + id }
 .result-summary { font-size: 24rpx; color: rgba(0,0,0,0.4); margin-bottom: 16rpx; }
 .result-group { margin-bottom: 24rpx; }
 .group-title { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 12rpx; }
-.result-item { background: #FFFFFF; border-radius: 12rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.result-item { background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
 .ri-title { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 8rpx; }
 .ri-content { font-size: 26rpx; color: rgba(0,0,0,0.7); display: block; margin-bottom: 8rpx; line-height: 1.5; }
 .ri-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
@@ -229,11 +229,11 @@ function goPost(id) { uni.navigateTo({ url: '/pages/community/detail?id=' + id }
 .suggest-clear { font-size: 24rpx; color: rgba(0,0,0,0.4); }
 
 .tag-list { display: flex; flex-wrap: wrap; }
-.tag-item { background: #FFFFFF; border-radius: 24rpx; padding: 12rpx 24rpx; margin: 0 12rpx 12rpx 0; }
+.tag-item { background: #FFFFFF; border-radius: 8rpx; padding: 12rpx 24rpx; margin: 0 12rpx 12rpx 0; }
 .tag-item text { font-size: 26rpx; color: rgba(0,0,0,0.7); }
 
 .hot-list { display: flex; flex-direction: column; }
-.hot-item { display: flex; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #F0F1F5; }
+.hot-item { display: flex; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #f0ebe1; }
 .hot-item:last-child { border-bottom: none; }
 .hot-rank { width: 40rpx; font-size: 28rpx; font-weight: bold; text-align: center; }
 .hot-rank.r1 { color: #FF6B35; }

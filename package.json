@@ -1,7 +1,7 @@
 {
   "name": "qiye-ku",
   "version": "1.0.0",
-  "description": "媒合智联 MediaMatch - 企业需求、人脉与资源对接平台",
+  "description": "MediaMatch - 企业需求、人脉与资源对接平台",
   "private": true,
   "scripts": {
     "dev:h5": "uni --host ::",

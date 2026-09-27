@@ -5,7 +5,7 @@
         <text class="topbar-eyebrow">PARTNERSHIP BOARD</text>
         <text class="topbar-title">合作生态</text>
       </view>
-      <view class="topbar-action" @tap="goPublish()"><text>发起合作</text><text class="topbar-arrow">→</text></view>
+      <view class="topbar-action" @tap="goPublish()"><text>发起合作</text><text class="topbar-arrow mm-chevron"></text></view>
     </view>
 
     <scroll-view class="cooperation-scroll" scroll-y>
@@ -15,13 +15,13 @@
           <view class="hero-orbit hero-orbit-inner" />
           <image class="hero-seal" src="/static/images/opening-seal.png" mode="aspectFit" />
           <view class="hero-copy">
-            <text class="hero-eyebrow">MEDIA / MATCH · 01</text>
+            <text class="hero-eyebrow">媒合智联 · 01</text>
             <text class="hero-title">把资源写进合作，<text class="hero-title-accent">让关系真正发生。</text></text>
             <text class="hero-desc">金融、品牌、场景、健康、组织与项目合作，先从一个清晰的方向开始。</text>
           </view>
           <view class="hero-actions">
-            <view class="hero-primary" @tap="goPublish()"><text>发布合作意向</text><text>→</text></view>
-            <view class="hero-secondary" @tap="showNoticePanel = true"><text>查看说明</text><text>⌄</text></view>
+            <view class="hero-primary" @tap="goPublish()"><text>发布合作意向</text><text class="mm-chevron"></text></view>
+            <view class="hero-secondary" @tap="showNoticePanel = true"><text>查看说明</text><text class="mm-caret"></text></view>
           </view>
         </view>
 
@@ -77,7 +77,7 @@
                 </view>
                 <view class="opportunity-foot">
                   <view class="location-line"><text class="location-mark">⌖</text><text>{{ entry.locations.join(' · ') }}</text></view>
-                  <text class="opportunity-cta">{{ entry.status === 'open' ? '提交意向' : '补充线索' }} →</text>
+                  <text class="opportunity-cta">{{ entry.status === 'open' ? '提交意向' : '补充线索' }}</text>
                 </view>
               </view>
             </view>
@@ -88,7 +88,7 @@
           <view class="note-mark">i</view>
           <view class="note-copy"><text class="note-title">先提交方向，再由平台协助核验</text><text class="note-text">{{ notice }}</text></view>
         </view>
-        <view class="catalog-foot">MEDIA / MATCH · PARTNERSHIP BOARD · 2026</view>
+        <view class="catalog-foot">媒合智联 · 合作目录 · 2026</view>
       </view>
     </scroll-view>
 
@@ -150,7 +150,7 @@ function goPublish(entry = null) {
   const title = entry ? `寻找「${entry.title}」合作伙伴` : '发布合作生态合作意向'
   const prompt = entry
     ? `合作方向：${entry.title}\n我可以提供的资源：\n希望的合作方式：\n补充信息：`
-    : '我希望参与媒合智联的合作生态建设。\n合作方向：\n我可以提供的资源：\n希望的合作方式：\n补充信息：'
+    : '我希望参与 MediaMatch 的合作生态建设。\n合作方向：\n我可以提供的资源：\n希望的合作方式：\n补充信息：'
   const category = entry?.category_id === 'capital' ? 'cat_11' : entry?.category_id === 'health' ? 'cat_14' : entry?.category_id === 'project' ? 'cat_09' : 'cat_10'
   const query = `?cooperation_title=${encodeURIComponent(title)}&cooperation_prompt=${encodeURIComponent(prompt)}&cooperation_category=${encodeURIComponent(category)}`
   uni.navigateTo({ url: `/pages/demand/publish${query}` })
@@ -169,7 +169,7 @@ onMounted(reload)
 .topbar-arrow, .hero-primary text:last-child, .opportunity-cta { font-size: 26rpx; }
 .cooperation-scroll { flex: 1; min-height: 0; width: 100%; }
 .cooperation-content { min-width: 0; padding: 28rpx 28rpx 54rpx; }
-.cooperation-hero { position: relative; min-height: 390rpx; overflow: hidden; padding: 31rpx 28rpx 25rpx; border-radius: 7rpx; color: #f7f1e7; background: linear-gradient(132deg, #1e2526 0%, #2c3b38 55%, #66503d 100%); box-shadow: 0 20rpx 36rpx rgba(47, 43, 35, .16); }
+.cooperation-hero { position: relative; min-height: 390rpx; overflow: hidden; padding: 31rpx 28rpx 25rpx; border-radius: 7rpx; color: #f7f1e7; background: #1e2526; box-shadow: none; }
 .cooperation-hero::after { position: absolute; right: -90rpx; bottom: -170rpx; width: 410rpx; height: 410rpx; border: 1rpx solid rgba(222, 195, 151, .22); border-radius: 50%; content: ''; box-shadow: 0 0 0 32rpx rgba(222, 195, 151, .05), 0 0 0 69rpx rgba(222, 195, 151, .035); pointer-events: none; }
 .hero-orbit { position: absolute; border: 1rpx solid rgba(225, 200, 157, .19); border-radius: 50%; transform: rotate(-23deg) scaleY(.48); pointer-events: none; }
 .hero-orbit-outer { top: -50rpx; right: 20rpx; width: 230rpx; height: 230rpx; }
@@ -233,7 +233,7 @@ onMounted(reload)
 .note-title, .note-text { display: block; }.note-title { color: #604b35; font-size: 20rpx; font-weight: 600; }.note-text { margin-top: 5rpx; color: #9b896e; font-size: 17rpx; line-height: 1.55; }
 .catalog-foot { margin-top: 25rpx; color: #b1a99f; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13rpx; letter-spacing: .1em; text-align: center; }
 .notice-mask { position: fixed; z-index: 20; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: rgba(28, 24, 20, .35); }
-.notice-panel { width: 100%; max-width: 720rpx; padding: 25rpx 28rpx calc(29rpx + env(safe-area-inset-bottom)); border-radius: 15rpx 15rpx 0 0; background: #f7f6f2; box-shadow: 0 -12rpx 30rpx rgba(25, 20, 15, .14); }
+.notice-panel { width: 100%; max-width: 720rpx; padding: 25rpx 28rpx calc(29rpx + env(safe-area-inset-bottom)); border-radius: 15rpx 15rpx 0 0; background: #f7f6f2; box-shadow: none; }
 .notice-panel-head { justify-content: space-between; margin-bottom: 22rpx; }.notice-panel-title { display: block; margin-top: 7rpx; font-family: 'Songti SC', 'STSong', Georgia, serif; font-size: 30rpx; }.notice-close { padding: 0 5rpx; color: #8a847b; font-size: 37rpx; line-height: 1; }
 .notice-step { align-items: flex-start; gap: 13rpx; padding: 14rpx 0; border-top: 1rpx solid rgba(37, 35, 31, .09); }.step-no { flex: 0 0 auto; color: #b49460; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14rpx; }.step-title, .step-copy { display: block; }.step-title { color: #4a2929; font-size: 21rpx; font-weight: 600; }.step-copy { margin-top: 4rpx; color: #8a847b; font-size: 18rpx; line-height: 1.55; }.notice-disclaimer { display: block; margin-top: 13rpx; padding-top: 13rpx; border-top: 1rpx solid rgba(37, 35, 31, .09); color: #9b896e; font-size: 17rpx; line-height: 1.55; }
 @keyframes spin { to { transform: rotate(360deg); } }

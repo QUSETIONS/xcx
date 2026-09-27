@@ -10,9 +10,11 @@ describe('information content boundaries', () => {
     expect(newsTime('')).toBe('时间待更新')
     expect(newsTime('invalid')).toBe('时间待更新')
   })
-  it('recognises only labelled preview entries', () => {
+  it('recognises preview entries without depending on one seed batch', () => {
     expect(isActivityPreview({ id: 'activity_preview_20260921_chips', tag: '主题预览' })).toBe(true)
-    expect(isActivityPreview({ id: 'real-event', tag: '主题预览' })).toBe(false)
+    expect(isActivityPreview({ id: 'real-event', tag: '主题预览' })).toBe(true)
+    expect(isActivityPreview({ id: 'activity_preview_next', tag: '活动' })).toBe(true)
+    expect(isActivityPreview({ id: 'real-event', tag: '报名中' })).toBe(false)
     expect(isActivityPreview(null)).toBe(false)
   })
   it('ships three local, distinct, licensed tier icons without external requests', () => {

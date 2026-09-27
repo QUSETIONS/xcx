@@ -6,7 +6,7 @@ export const PAGE_SIZES = [10, 20, 50]
 export const QUOTE_TYPES = [
   { value: 'self', label: '自报价' },
   { value: 'negotiate', label: '面议' },
-  { value: 'by_daren', label: '看达人' }
+  { value: 'by_daren', label: '按实际方案' }
 ]
 
 // 需求状态
@@ -37,14 +37,14 @@ export const LEAD_STATUS = {
 
 // 需求分类
 export const DEMAND_CATEGORIES = [
-  { id: 'cat_01', name: '品牌公关', icon: '/static/icons/cat/cat_01.svg' },
-  { id: 'cat_02', name: '直播与电商', icon: '/static/icons/cat/cat_02.svg' },
+  { id: 'cat_01', name: '企业战略', icon: '/static/icons/cat/cat_01.svg' },
+  { id: 'cat_02', name: '商业增长', icon: '/static/icons/cat/cat_02.svg' },
   { id: 'cat_03', name: '企业服务', icon: '/static/icons/cat/cat_03.svg' },
   { id: 'cat_04', name: '数字渠道', icon: '/static/icons/cat/cat_04.svg' },
   { id: 'cat_05', name: '线下渠道', icon: '/static/icons/cat/cat_05.svg' },
   { id: 'cat_06', name: '运营服务', icon: '/static/icons/cat/cat_06.svg' },
-  { id: 'cat_07', name: '创作者合作', icon: '/static/icons/cat/cat_07.svg' },
-  { id: 'cat_08', name: '视频制作', icon: '/static/icons/cat/cat_08.svg' },
+  { id: 'cat_07', name: '人才与组织', icon: '/static/icons/cat/cat_07.svg' },
+  { id: 'cat_08', name: '产品与研发', icon: '/static/icons/cat/cat_08.svg' },
   { id: 'cat_09', name: '活动会展', icon: '/static/icons/cat/cat_09.svg' },
   { id: 'cat_10', name: '渠道资源', icon: '/static/icons/cat/cat_10.svg' },
   { id: 'cat_11', name: '投融资与资本', icon: '/static/icons/cat/cat_11.svg' },
@@ -105,18 +105,18 @@ export const THEME = {
   primary: '#FF6B35',
   primaryLight: '#FF9A5C',
   // 分类/图表配色
-  palette: ['#FF6B35', '#6366F1', '#10B981', '#F59E0B', '#3B82F6', '#EC4899'],
+  palette: ['#FF6B35', '#6366F1', '#10B981', '#F59E0B', '#5a2530', '#EC4899'],
   // 语义色
   success: '#10B981',
   warning: '#F59E0B',
   danger: '#EF4444',
-  info: '#3B82F6',
+  info: '#5a2530',
   // 头像渐变
   avatarGradients: [
-    'linear-gradient(135deg, #FF6B35, #FF9A5C)',
-    'linear-gradient(135deg, #6366F1, #8B5CF6)',
-    'linear-gradient(135deg, #10B981, #34D399)',
-    'linear-gradient(135deg, #EC4899, #F472B6)',
-    'linear-gradient(135deg, #3B82F6, #60A5FA)'
+    '#5A2530',
+    '#1F2427',
+    '#5E6B4E',
+    '#5A2530',
+    '#1F2427'
   ]
 }

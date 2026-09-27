@@ -66,11 +66,11 @@ async function reload() {
 onMounted(reload)
 
 const colors = [
-  'linear-gradient(135deg, #FF6B35, #FF9A5C)',
-  'linear-gradient(135deg, #6366F1, #8B5CF6)',
-  'linear-gradient(135deg, #10B981, #34D399)',
-  'linear-gradient(135deg, #EC4899, #F472B6)',
-  'linear-gradient(135deg, #3B82F6, #60A5FA)',
+  '#5A2530',
+  '#1F2427',
+  '#5E6B4E',
+  '#5A2530',
+  '#1F2427',
 ]
 
 function getAvatarColor(id) {
@@ -99,7 +99,7 @@ function goCommunity() { uni.navigateTo({ url: '/pages/community/index' }) }
 </script>
 
 <style scoped>
-.page { background: #F5F6FA; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
+.page { background: #f6f3ec; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
 .page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
 .error-state { color: #FF6B35; }
@@ -108,21 +108,21 @@ function goCommunity() { uni.navigateTo({ url: '/pages/community/index' }) }
 .header-title { font-size: 36rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
 
 .follow-list { display: flex; flex-direction: column; }
-.follow-item { display: flex; align-items: center; background: #FFFFFF; border-radius: 16rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.follow-item { display: flex; align-items: center; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
 .avatar-box { width: 80rpx; height: 80rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
 .avatar-text { font-size: 32rpx; color: #FFFFFF; font-weight: bold; }
 .user-info { flex: 1; }
 .user-name { font-size: 30rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 4rpx; }
 .user-company { font-size: 24rpx; color: rgba(0,0,0,0.5); display: block; margin-bottom: 4rpx; }
 .user-bio { font-size: 22rpx; color: rgba(0,0,0,0.4); }
-.follow-btn { padding: 12rpx 28rpx; border-radius: 24rpx; flex-shrink: 0; }
-.follow-btn.following { background: #F5F6FA; }
+.follow-btn { padding: 12rpx 28rpx; border-radius: 8rpx; flex-shrink: 0; }
+.follow-btn.following { background: #f6f3ec; }
 .follow-btn.following text { font-size: 24rpx; color: rgba(0,0,0,0.5); }
 
 .empty { text-align: center; padding: 64rpx; }
 .empty-icon { width: 64rpx; height: 64rpx; display: block; margin-bottom: 16rpx; }
 .empty-text { font-size: 28rpx; color: rgba(0,0,0,0.5); display: block; margin-bottom: 16rpx; }
-.empty-btn { font-size: 24rpx; color: #FF6B35; background: rgba(255,107,53,0.1); padding: 12rpx 32rpx; border-radius: 24rpx; display: inline-flex; }
+.empty-btn { font-size: 24rpx; color: #FF6B35; background: rgba(255,107,53,0.1); padding: 12rpx 32rpx; border-radius: 8rpx; display: inline-flex; }
 
 /* 关注列表的用户资料列可收缩，操作按钮始终留在卡片内。 */
 .page { width: 100%; max-width: 100%; overflow-x: hidden; box-sizing: border-box; }

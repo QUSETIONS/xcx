@@ -1,7 +1,5 @@
 <template>
   <view class="home" :style="a11yStyle">
-    <OpeningRitual v-if="showOpening" @complete="finishOpening" />
-
     <!-- 保留独立加载态契约，但不再用它阻塞首页入口；个人数据在后台补齐。 -->
     <view
       v-if="showHomeLoader"
@@ -17,7 +15,7 @@
         <view class="home-loading-orbit-ring home-loading-orbit-ring--inner" />
         <image class="home-loading-seal" src="/static/images/opening-seal.png" mode="aspectFit" />
       </view>
-      <text class="home-loading-kicker">MEDIA / MATCH</text>
+      <text class="home-loading-kicker">MEDIAMATCH</text>
       <text class="home-loading-title">正在准备你的对话</text>
       <text class="home-loading-status">{{ homeLoadingStatus }}</text>
     </view>
@@ -33,40 +31,38 @@
     </view>
 
     <view class="ai-home-stage">
-      <text class="stage-index">MEDIA / MATCH · AI CHAT</text>
-      <text class="stage-title">先问 AI，<br /><text class="stage-title-accent">再把事情往前推。</text></text>
+      <text class="stage-index">合作从一句话开始</text>
+      <text class="stage-title">把想做的事，<br /><text class="stage-title-accent">交给对的人。</text></text>
       <text class="stage-desc">{{ stageDescription }}</text>
       <image class="stage-seal" src="/static/images/opening-seal.png" mode="aspectFit" aria-hidden="true" />
 
-      <view class="brief-launcher" @tap="focusBriefLauncher">
+      <view class="brief-launcher">
         <view class="brief-launcher-heading">
           <view>
-            <text class="brief-launcher-kicker">START A CONVERSATION</text>
+            <text class="brief-launcher-kicker">写下你的需求</text>
             <text class="brief-launcher-title">{{ launcherTitle }}</text>
           </view>
-          <text class="brief-launcher-arrow">↗</text>
         </view>
-        <textarea
-          ref="briefInput"
+        <input
           v-model="briefText"
           class="brief-launcher-input"
-          auto-height
+          type="text"
           maxlength="180"
-          :focus="briefInputFocused"
+          confirm-type="send"
           :placeholder="launcherPlaceholder"
           placeholder-class="brief-launcher-placeholder"
           @confirm="openBriefConversation"
         />
         <view class="brief-launcher-foot">
           <text>{{ briefText.length }}/180</text>
-          <view class="brief-launcher-send" @tap.stop="openBriefConversation">进入 AI 对话 <text>→</text></view>
+          <view class="brief-launcher-send" @tap.stop="openBriefConversation">开始对话<text class="mm-chevron"></text></view>
         </view>
       </view>
 
       <view v-if="!briefText.trim()" class="brief-examples">
-        <text class="brief-examples-label">可以这样开始</text>
+        <text class="brief-examples-label">或从这里开始</text>
         <view v-for="example in briefExamples" :key="example" class="brief-example" @tap="useBriefExample(example)">
-          <text>{{ example }}</text><text>↗</text>
+          <text>{{ example }}</text><text class="mm-chevron"></text>
         </view>
       </view>
     </view>
@@ -76,13 +72,13 @@
       <text class="service-alert-action" @tap="loadHomeData">重新连接</text>
     </view>
     <view v-else-if="homeServiceState === 'partial'" class="service-note">
-      <text>个人待办还在同步，不影响先和 AI 对话。</text>
+      <text>个人待办还在同步，不影响先开始对话。</text>
       <text class="service-note-action" @tap="loadHomeData">刷新</text>
     </view>
 
     <view class="home-hint">
-      <text class="home-hint-mark">◎</text>
-      <text>甲方用 AI 理清并发布需求，乙方用 AI 找项目、聊合作。</text>
+      <text class="home-hint-mark"></text>
+      <text>发布需求的一方把事情说清楚，提供服务的一方找到值得投入的项目。</text>
     </view>
 
      <!-- 旧版合作生态深链仍可被历史分享链接调用；首页不再渲染该入口。
@@ -92,34 +88,20 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { bridge } from '@/api/bridge'
 import { a11yStyle } from '@/utils/accessibility'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { useUserStore } from '@/stores/user'
-import OpeningRitual from '@/components/OpeningRitual.vue'
 
 useNavTitle('titles.home')
 
 const userStore = useUserStore()
-const OPENING_SESSION_KEY = 'mediamatch:opening-seen:v2'
-
-function readOpeningSeen() {
-  if (typeof window === 'undefined') return false
-  try {
-    return window.sessionStorage?.getItem(OPENING_SESSION_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-const showOpening = ref(!readOpeningSeen())
 const homeFirstLoad = ref(true)
 // 首页只有一个首要入口，数据刷新不应再遮住这个入口。
 const showHomeLoader = computed(() => false)
 const homeLoadingStatus = ref('正在读取你的工作状态')
 const briefText = ref('')
-const briefInputFocused = ref(false)
 const homeServiceState = ref('ready')
 const homeServiceMessage = ref('个人数据暂时没有连上，请稍后再试。')
 const activeLeads = ref(0)
@@ -130,27 +112,22 @@ const homeTodos = ref([])
 const personalLoading = ref(false)
 const isServiceProvider = computed(() => userStore.userInfo?.workflow_role === 'service_provider')
 const stageDescription = computed(() => isServiceProvider.value
-  ? '说清楚你能提供什么、擅长哪些行业，以及想在哪些城市找项目。AI 会从已发布需求中筛选机会。'
-  : '说清楚你想找什么，或者正在推进什么。AI 会帮你整理需求、找到相关团队，并保留后续对话。')
-const launcherTitle = computed(() => isServiceProvider.value ? '你擅长解决什么？' : '你现在想解决什么？')
-const launcherPlaceholder = computed(() => isServiceProvider.value ? '例如：我们擅长品牌活动执行，想找上海项目' : '例如：想在深圳找一个内容运营团队')
+  ? '讲讲你能提供什么、擅长哪些行业、想在哪些城市落地。我们会从已发布的需求里，为你挑出值得一谈的机会。'
+  : '讲讲你想找什么，或正在推进什么。我们会替你把需求理清，引荐合适的团队，并完整保留之后的每一次沟通。')
+const launcherTitle = computed(() => isServiceProvider.value ? '你擅长解决什么' : '你想解决什么')
+const launcherPlaceholder = computed(() => isServiceProvider.value ? '例如：我们能提供企业数字化服务，想找上海项目' : '例如：想在深圳找一个产品研发团队')
 const briefExamples = computed(() => isServiceProvider.value
-  ? ['我们擅长品牌活动执行，想找上海项目', '可做短视频和内容运营，想接长期项目', '我们有医疗行业渠道资源，寻找合作需求']
-  : ['找上海的品牌内容合作团队', '帮我发布一个产业项目需求', '寻找愿意在华东落地的合作方'])
+  ? ['我们擅长企业数字化，想找上海项目', '可做供应链协同，想接长期项目', '我们有医疗行业渠道资源，寻找合作需求']
+  : ['找上海的产品研发合作团队', '帮我发布一个产业项目需求', '寻找愿意在华东落地的合作方'])
 
 // H5 tab 页可能在身份切换后复用首页实例，不能把上一个账号的需求草稿带给新账号。
 watch(() => userStore.userId, (nextUserId, previousUserId) => {
   if (previousUserId && nextUserId !== previousUserId) {
     briefText.value = ''
-    briefInputFocused.value = false
   }
 })
 
 const userInitial = computed(() => String(userStore.userInfo?.nickname || '我').trim().slice(0, 1) || '我')
-
-function finishOpening() {
-  showOpening.value = false
-}
 
 function blockHomeLoadingScroll(event) {
   event?.preventDefault?.()
@@ -213,19 +190,10 @@ function buildHomeTodos(inbox, myDemands, unread) {
 
 function useBriefExample(example) {
   briefText.value = example
-  focusBriefLauncher()
 }
 
 function openBriefConversation() {
   goAgentChat(briefText.value.trim())
-}
-
-function focusBriefLauncher() {
-  briefInputFocused.value = false
-  nextTick(() => {
-    briefInputFocused.value = true
-    setTimeout(() => { briefInputFocused.value = false }, 520)
-  })
 }
 
 function goAgentChat(prefill = '') {
@@ -265,77 +233,100 @@ function goPrimaryTask() {
  </script>
 
 <style scoped lang="scss">
-.home { display: flex; flex-direction: column; box-sizing: border-box; min-height: 100vh; padding: 18rpx 34rpx 24rpx; overflow-x: hidden; color: #25231f; background: #f7f6f2; }
+/* Maison 首页：象牙纸底、宋体大标题、发丝分隔、墨色直角按钮。
+ * 入场只做 opacity 揭示，遵守 App.vue 中首页输入区禁用 transform 的稳定补丁。 */
+.home { display: flex; flex-direction: column; box-sizing: border-box; min-height: 100vh; padding: 18rpx 40rpx 24rpx; overflow-x: hidden; color: #16191b; background: #f7f4ee; }
 /* H5 标题栏和底部导航由框架占位，页面不再重复撑出一整屏高度。 */
 /* #ifdef H5 */
 .home { min-height: calc(100vh - 44px - 50px - env(safe-area-inset-bottom)); }
 /* #endif */
-.home-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 24rpx; border-bottom: 1rpx solid rgba(30, 27, 22, .1); }
-.brand-lockup { display: flex; flex-direction: column; gap: 5rpx; }
-.brand-name { color: #25231f; font: 500 20rpx/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .18em; }
-.brand-caption { color: #8a847b; font-size: 17rpx; letter-spacing: .16em; }
-.home-header-action { display: flex; align-items: center; justify-content: center; width: 54rpx; height: 54rpx; border: 1rpx solid rgba(92, 40, 40, .18); border-radius: 50%; color: #5c2828; background: #f0e5df; font: 500 21rpx/1 Georgia, serif; }
-.ai-home-stage { position: relative; width: 100%; max-width: 680rpx; margin: auto; padding: 40rpx 0 0; }
-.stage-index, .brief-launcher-kicker, .brief-examples-label { display: block; color: #8a847b; font: 500 15rpx/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
-.stage-title { display: block; margin-top: 22rpx; color: #191816; font: 400 56rpx/1.13 'Songti SC', 'Noto Serif CJK SC', serif; letter-spacing: -.06em; }
-.stage-title-accent { color: #5c2828; }
-.stage-desc { display: block; max-width: 590rpx; margin-top: 24rpx; color: #6f6b63; font-size: 22rpx; line-height: 1.72; }
-.stage-seal { position: absolute; top: 52rpx; right: 10rpx; width: 112rpx; height: 112rpx; opacity: .17; }
-.brief-launcher { position: relative; z-index: 1; margin-top: 48rpx; padding: 24rpx; border: 1rpx solid rgba(30, 27, 22, .17); border-radius: 6rpx; background: #fcfbf8; box-shadow: 0 12rpx 32rpx rgba(42, 35, 28, .05); }
+.home-header { display: flex; align-items: center; justify-content: space-between; padding: 8rpx 0 26rpx; border-bottom: 1rpx solid rgba(22, 25, 27, .12); }
+.brand-lockup { display: flex; align-items: baseline; gap: 18rpx; }
+.brand-name { color: #16191b; font: 500 21rpx/1 'Didot', 'Bodoni 72', Georgia, serif; letter-spacing: .42em; }
+.brand-caption { color: #8c877e; font-size: 17rpx; letter-spacing: .32em; }
+.home-header-action { display: flex; align-items: center; justify-content: center; width: 54rpx; height: 54rpx; border: 1rpx solid rgba(22, 25, 27, .22); border-radius: 50%; color: #16191b; background: transparent; font: 400 21rpx/1 'Songti SC', Georgia, serif; transition: background-color .48s cubic-bezier(.19, 1, .22, 1), color .48s cubic-bezier(.19, 1, .22, 1); }
+.home-header-action:active { color: #fcfbf8; background: #16191b; }
+.ai-home-stage { position: relative; width: 100%; max-width: 680rpx; margin: 0 auto; padding: 72rpx 0 0; }
+.stage-index, .brief-launcher-kicker, .brief-examples-label { display: block; color: #8c877e; font: 400 17rpx/1.2 -apple-system, 'PingFang SC', sans-serif; letter-spacing: .32em; }
+.stage-index { display: flex; align-items: center; gap: 18rpx; }
+.stage-index::before { display: block; width: 44rpx; height: 1rpx; background: #a88a58; content: ''; }
+.stage-title { display: block; margin-top: 34rpx; color: #16191b; font: 400 60rpx/1.26 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; letter-spacing: .02em; }
+.stage-title-accent { color: #5a2530; }
+.stage-desc { display: block; max-width: 580rpx; margin-top: 30rpx; color: #5e6264; font-size: 25rpx; line-height: 1.9; letter-spacing: .02em; }
+.stage-seal { position: absolute; top: 60rpx; right: 0; width: 104rpx; height: 104rpx; opacity: .1; }
+.brief-launcher { position: relative; z-index: 1; margin-top: 56rpx; padding: 32rpx 0 0; border: 0; border-top: 1rpx solid #16191b; border-radius: 0; background: transparent; box-shadow: none; transition: border-color .48s cubic-bezier(.19, 1, .22, 1); }
+.brief-launcher:focus-within { border-color: #5a2530; box-shadow: none; }
 .brief-launcher-heading, .brief-launcher-foot { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
-.brief-launcher-title { display: block; margin-top: 9rpx; color: #25231f; font: 500 29rpx/1.3 'Songti SC', serif; }
-.brief-launcher-arrow { color: #5c2828; font-size: 36rpx; }
-.brief-launcher-input { display: block; width: 100%; min-height: 104rpx; box-sizing: border-box; margin-top: 24rpx; padding: 0; color: #25231f; font-size: 24rpx; line-height: 1.7; }
-.brief-launcher-placeholder { color: #aaa49a; }
-.brief-launcher-foot { margin-top: 18rpx; padding-top: 18rpx; border-top: 1rpx solid rgba(30, 27, 22, .1); color: #aaa49a; font-size: 17rpx; }
-.brief-launcher-send { padding: 11rpx 14rpx; color: #fcfbf8; background: #191816; font-size: 19rpx; }
-.brief-launcher-send text { margin-left: 9rpx; color: #d5b47d; }
-.brief-examples { margin-top: 34rpx; }
-.brief-example { display: flex; align-items: center; justify-content: space-between; padding: 19rpx 0; border-bottom: 1rpx solid rgba(30, 27, 22, .09); color: #6f6b63; font-size: 20rpx; }
-.brief-example text:last-child { color: #5c2828; }
-.service-alert, .service-note { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; margin-top: 28rpx; padding: 15rpx 16rpx; border: 1rpx solid #e5cfc3; color: #8a5146; background: #fff8f4; font-size: 18rpx; }
-.service-note { border-color: #ded5c3; color: #806744; background: #fffaf0; }
-.service-alert-action, .service-note-action { flex: 0 0 auto; color: #5c2828; font-weight: 600; }
-.home-hint { display: flex; width: 100%; max-width: 680rpx; gap: 12rpx; margin: 28rpx auto 0; padding-top: 20rpx; border-top: 1rpx solid rgba(30, 27, 22, .09); color: #8a847b; font-size: 18rpx; line-height: 1.6; }
-.home-hint-mark { flex: 0 0 auto; color: #b49460; font-size: 21rpx; }
-.home-loading-screen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #6f6b63; background: #f7f6f2; touch-action: none; overscroll-behavior: none; }
+.brief-launcher-title { display: block; margin-top: 16rpx; color: #16191b; font: 400 32rpx/1.35 'Songti SC', 'Noto Serif CJK SC', serif; letter-spacing: .04em; }
+.brief-launcher-input { display: block; width: 100%; height: 104rpx; box-sizing: border-box; margin-top: 18rpx; padding: 0; border: 0; border-bottom: 1rpx solid rgba(22, 25, 27, .16); outline: 0; color: #16191b; background: transparent; font-size: 25rpx; line-height: 104rpx; }
+/* #ifdef H5 */
+.brief-launcher-input { font-size: 16px; }
+/* #endif */
+.brief-launcher-placeholder { color: #a39e94; }
+.brief-launcher-foot { margin-top: 24rpx; color: #a39e94; font: 400 17rpx/1 -apple-system, sans-serif; letter-spacing: .14em; }
+.brief-launcher-send { display: flex; align-items: center; min-height: 84rpx; padding: 0 44rpx; border: 1rpx solid #16191b; border-radius: 0; color: #fcfbf8; background: #16191b; font-size: 23rpx; letter-spacing: .32em; transition: background-color .48s cubic-bezier(.19, 1, .22, 1), border-color .48s cubic-bezier(.19, 1, .22, 1); }
+.brief-launcher-send:active { border-color: #5a2530; background: #5a2530; }
+.brief-launcher-send .mm-chevron { margin-left: 18rpx; opacity: .9; }
+.brief-examples { margin-top: 64rpx; }
+.brief-examples-label { margin-bottom: 10rpx; }
+.brief-example { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; min-height: 88rpx; padding: 18rpx 0; border-bottom: 1rpx solid rgba(22, 25, 27, .1); color: #3a3531; font-size: 24rpx; line-height: 1.6; letter-spacing: .03em; transition: color .48s cubic-bezier(.19, 1, .22, 1), padding-left .48s cubic-bezier(.19, 1, .22, 1); }
+.brief-example:active { color: #5a2530; background: transparent; }
+.brief-example .mm-chevron { color: #8c877e; }
+.service-alert, .service-note { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; margin-top: 32rpx; padding: 18rpx 0; border: 0; border-top: 1rpx solid rgba(90, 37, 48, .3); border-bottom: 1rpx solid rgba(90, 37, 48, .3); color: #5a2530; background: transparent; font-size: 19rpx; letter-spacing: .04em; }
+.service-note { border-color: rgba(22, 25, 27, .14); color: #5e6264; }
+.service-alert-action, .service-note-action { flex: 0 0 auto; padding-bottom: 2rpx; border-bottom: 1rpx solid currentColor; color: #16191b; letter-spacing: .16em; }
+.home-hint { display: flex; align-items: center; width: 100%; max-width: 680rpx; gap: 18rpx; margin: 56rpx auto 0; padding-top: 0; border-top: 0; color: #8c877e; font-size: 19rpx; line-height: 1.7; letter-spacing: .04em; }
+.home-hint-mark { flex: 0 0 auto; width: 28rpx; height: 1rpx; background: #a88a58; }
+.home-loading-screen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #5e6264; background: #f7f4ee; touch-action: none; overscroll-behavior: none; }
 .home-loading-orbit { position: relative; width: 128rpx; height: 128rpx; }
-.home-loading-orbit-ring { position: absolute; inset: 0; border: 1rpx solid rgba(92, 40, 40, .2); border-radius: 50%; animation: home-loading-orbit 2s linear infinite; }
+.home-loading-orbit-ring { position: absolute; inset: 0; border: 1rpx solid rgba(22, 25, 27, .16); border-radius: 50%; animation: home-loading-orbit 6s linear infinite; }
 .home-loading-orbit-ring--inner { inset: 20rpx; animation-direction: reverse; }
 .home-loading-seal { position: absolute; inset: 30rpx; width: 68rpx; height: 68rpx; }
-.home-loading-kicker { margin-top: 28rpx; color: #8a847b; font: 500 14rpx/1 ui-monospace, monospace; letter-spacing: .13em; }
-.home-loading-title { margin-top: 18rpx; color: #25231f; font: 400 29rpx/1.3 'Songti SC', serif; }
-.home-loading-status { margin-top: 10rpx; color: #aaa49a; font-size: 17rpx; }
+.home-loading-kicker { margin-top: 32rpx; color: #8c877e; font: 400 15rpx/1 'Didot', Georgia, serif; letter-spacing: .42em; }
+.home-loading-title { margin-top: 18rpx; color: #16191b; font: 400 29rpx/1.3 'Songti SC', serif; letter-spacing: .06em; }
+.home-loading-status { margin-top: 12rpx; color: #a39e94; font-size: 17rpx; letter-spacing: .1em; }
 .quick-entry-network { grid-column: 1 / -1; }
 @keyframes home-loading-orbit { to { transform: rotate(360deg); } }
+
+/* 揭示序列：眉题、标题、正文、输入、示例依次浮现（仅 opacity）。 */
+.stage-index, .stage-title, .stage-desc, .brief-examples, .home-hint { animation: home-reveal 1.1s cubic-bezier(.19, 1, .22, 1) both; }
+.stage-title { animation-delay: .12s; }
+.stage-desc { animation-delay: .26s; }
+.brief-examples { animation-delay: .5s; }
+.home-hint { animation-delay: .64s; }
+@keyframes home-reveal { from { opacity: 0; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
   .home-loading-orbit-ring { animation: none; }
+  .stage-index, .stage-title, .stage-desc, .brief-examples, .home-hint { animation: none; }
 }
 @media (max-width: 420px) {
-  .home { padding-right: 28rpx; padding-left: 28rpx; }
-  .ai-home-stage { padding-top: 40rpx; }
-  .stage-title { font-size: 50rpx; }
-  .stage-seal { top: 42rpx; right: -8rpx; width: 90rpx; height: 90rpx; }
+  .home { padding-right: 32rpx; padding-left: 32rpx; }
+  .ai-home-stage { padding-top: 60rpx; }
+  .stage-title { font-size: 52rpx; }
+  .stage-seal { top: 48rpx; right: -8rpx; width: 88rpx; height: 88rpx; }
 }
 /* 宽屏不沿用375px画布的rpx字号，主入口与辅助说明统一对齐。 */
 @media (min-width: 561px) {
-  .home { padding: 16px 32px 20px; }
-  .home-header { padding-bottom: 16px; }
-  .brand-name { font-size: 12px; }
+  .home { padding: 16px 40px 24px; }
+  .home-header { padding-bottom: 18px; }
+  .brand-name { font-size: 13px; }
   .brand-caption { font-size: 11px; }
-  .home-header-action { width: 36px; height: 36px; font-size: 16px; }
-  .ai-home-stage { max-width: 680px; padding-top: 28px; padding-bottom: 12px; }
+  .home-header-action { width: 36px; height: 36px; font-size: 15px; }
+  .ai-home-stage { max-width: 680px; padding-top: 56px; padding-bottom: 12px; }
   .stage-index, .brief-launcher-kicker, .brief-examples-label { font-size: 11px; }
-  .stage-title { margin-top: 14px; font-size: clamp(30px, 3.4vw, 38px); }
-  .stage-desc { max-width: 600px; margin-top: 16px; font-size: 15px; line-height: 1.65; }
-  .stage-seal { top: 30px; right: 12px; width: 88px; height: 88px; }
-  .brief-launcher { margin-top: 20px; padding: 20px; }
-  .brief-launcher-title { font-size: 23px; }
-  .brief-launcher-input { min-height: 56px; margin-top: 18px; font-size: 16px; }
-  .brief-launcher-foot { font-size: 12px; }
-  .brief-launcher-send { padding: 10px 16px; font-size: 14px; }
-  .brief-examples { margin-top: 20px; }
-  .brief-example { padding: 10px 0; font-size: 14px; }
-  .home-hint { max-width: 680px; margin-top: 16px; padding-top: 12px; font-size: 12px; }
+  .stage-index::before { width: 32px; }
+  .stage-title { margin-top: 22px; font-size: clamp(34px, 3.8vw, 44px); }
+  .stage-desc { max-width: 560px; margin-top: 20px; font-size: 15px; line-height: 1.85; }
+  .stage-seal { top: 48px; right: 0; width: 84px; height: 84px; }
+  .brief-launcher { margin-top: 40px; padding-top: 22px; }
+  .brief-launcher-title { font-size: 22px; }
+  .brief-launcher-input { height: 56px; margin-top: 12px; font-size: 16px; line-height: 56px; }
+  .brief-launcher-foot { margin-top: 18px; font-size: 11px; }
+  .brief-launcher-send { min-height: 46px; padding: 0 28px; font-size: 13px; }
+  .brief-examples { margin-top: 40px; }
+  .brief-example { min-height: 48px; padding: 12px 0; font-size: 14px; }
+  .brief-example:hover { padding-left: 8px; color: #5a2530; }
+  .home-hint { max-width: 680px; margin-top: 36px; font-size: 12px; }
 }
 </style>

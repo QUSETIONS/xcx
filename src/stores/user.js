@@ -79,7 +79,7 @@ export const useUserStore = defineStore('user', {
     /** 合并由档案接口确认的账号摘要，避免身份切换后其他页面继续读取旧快照。 */
     mergeProfileSnapshot(payload = {}) {
       if (!this.userInfo) return null
-      const allowed = ['company', 'title', 'city', 'organization_type']
+      const allowed = ['company', 'title', 'city', 'workflow_role']
       const next = {}
       allowed.forEach((field) => {
         if (payload[field] !== undefined) next[field] = payload[field]

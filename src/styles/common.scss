@@ -390,6 +390,6 @@
   padding: $spacing-base $spacing-md;
   padding-bottom: calc(#{$spacing-base} + constant(safe-area-inset-bottom));
   padding-bottom: calc(#{$spacing-base} + env(safe-area-inset-bottom));
-  box-shadow: 0 -2rpx 8rpx rgba(0, 0, 0, 0.06);
+  box-shadow: none;
   z-index: $z-index-fixed;
 }
