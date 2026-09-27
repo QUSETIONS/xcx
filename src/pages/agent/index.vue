@@ -137,23 +137,9 @@
       <view v-for="prompt in quickPrompts" :key="prompt" class="quick-prompt" @tap="sendPrompt(prompt)"><text>{{ prompt }}</text></view>
     </scroll-view>
 
+    <view v-if="runtimeMenuOpen" class="runtime-menu-mask" @tap="closeRuntimeMenu" />
+
     <view class="composer">
-      <view class="agent-runtime-panel">
-        <view class="agent-runtime-heading"><view class="agent-runtime-title"><image src="/static/icons/settings.svg" mode="aspectFit" /><text>运行设置</text></view><text class="agent-runtime-status">{{ selectedModel?.label || '正在读取' }} · {{ selectedReasoningLabel }}</text></view>
-        <view class="agent-runtime-section agent-runtime-model-section">
-          <text class="agent-runtime-label">模型</text>
-          <view class="agent-runtime-models">
-            <view v-for="model in capabilities.models" :key="model.id" class="runtime-model-option" :class="{ selected: selectedModelId === model.id, unavailable: !model.available }" @tap="selectModel(model)">
-              <image class="runtime-model-icon" src="/static/icons/chat.svg" mode="aspectFit" />
-              <view class="runtime-model-copy"><text class="runtime-model-name">{{ model.label }}</text><text class="runtime-model-provider">{{ model.provider }}</text></view>
-              <text v-if="!model.available" class="runtime-model-status">{{ model.status_label || '待配置' }}</text>
-              <text v-else-if="selectedModelId === model.id" class="runtime-model-status active">使用中</text>
-            </view>
-          </view>
-        </view>
-        <view class="agent-runtime-section"><text class="agent-runtime-label">思考</text><view class="agent-runtime-options"><view v-for="option in reasoningOptions" :key="option.id" class="runtime-option compact" :class="{ selected: selectedReasoning === option.id }" @tap="selectReasoning(option.id)"><text>{{ option.label }}</text></view></view></view>
-        <text class="agent-runtime-note">模型密钥只保留在服务端；本次选择会随请求记录。</text>
-      </view>
       <view v-if="attachments.length" class="composer-attachments">
         <view v-for="attachment in attachments" :key="attachment.id || attachment.name" class="composer-attachment">
           <image v-if="attachment.kind === 'image' && attachment.preview" class="composer-attachment-preview" :src="attachment.preview" mode="aspectFill" />
@@ -182,8 +168,29 @@
       />
       <view class="composer-bottom">
         <text class="composer-hint">{{ inputText.length }}/500</text>
-        <view class="send-button" :class="{ active: (inputText.trim() || attachments.length) && !sending, disabled: sending }" @tap="send">
-        <text>{{ sending ? '处理中…' : '发送' }}</text><text class="send-arrow mm-chevron"></text>
+        <view class="composer-actions">
+          <view class="runtime-select" :class="{ open: runtimeMenuOpen, disabled: sending }" @tap="toggleRuntimeMenu">
+            <image class="runtime-select-icon" src="/static/icons/chat.svg" mode="aspectFit" />
+            <text class="runtime-select-model">{{ selectedModel?.label || '正在读取' }}</text>
+            <text class="runtime-select-effort">{{ selectedReasoningLabel }}</text>
+            <text class="runtime-select-caret mm-caret"></text>
+          </view>
+          <view class="send-button" :class="{ active: (inputText.trim() || attachments.length) && !sending, disabled: sending }" @tap="send">
+          <text>{{ sending ? '处理中…' : '发送' }}</text><text class="send-arrow mm-chevron"></text>
+          </view>
+          <view v-if="runtimeMenuOpen" class="runtime-menu">
+            <text class="runtime-menu-group">模型</text>
+            <view v-for="(model, index) in capabilities.models" :key="model.id" class="runtime-model-option" :class="{ selected: selectedModelId === model.id, unavailable: !model.available, 'is-last': index === capabilities.models.length - 1 }" @tap.stop="selectModel(model)">
+              <view class="runtime-model-copy"><text class="runtime-model-name">{{ model.label }}</text><text class="runtime-model-provider">{{ model.provider }}</text></view>
+              <text v-if="!model.available" class="runtime-model-status">{{ model.status_label || '待配置' }}</text>
+              <text v-else-if="selectedModelId === model.id" class="runtime-model-status active">使用中</text>
+            </view>
+            <text class="runtime-menu-group runtime-menu-group--divided">思考</text>
+            <view class="runtime-menu-efforts">
+              <view v-for="option in reasoningOptions" :key="option.id" class="runtime-option" :class="{ selected: selectedReasoning === option.id }" @tap.stop="selectReasoning(option.id)"><text>{{ option.label }}</text></view>
+            </view>
+            <text class="runtime-menu-note">模型密钥只保留在服务端；本次选择会随请求记录。</text>
+          </view>
         </view>
       </view>
     </view>
@@ -218,6 +225,8 @@ const attachmentBusy = ref(false)
 const capabilities = ref(FALLBACK_AGENT_CAPABILITIES)
 const selectedModelId = ref(FALLBACK_AGENT_CAPABILITIES.default_model)
 const selectedReasoning = ref('none')
+// 模型与思考强度收进一个下拉菜单，触发条常驻输入区底部。
+const runtimeMenuOpen = ref(false)
 const scrollTop = ref(0)
 const sending = ref(false)
 const lastFailedText = ref('')
@@ -296,6 +305,15 @@ async function loadAgentCapabilities() {
   applyAgentPreferences()
 }
 
+function toggleRuntimeMenu() {
+  if (sending.value) return
+  runtimeMenuOpen.value = !runtimeMenuOpen.value
+}
+
+function closeRuntimeMenu() {
+  runtimeMenuOpen.value = false
+}
+
 function selectModel(model) {
   if (!model?.available || sending.value) {
     if (model && !model.available) uni.showToast({ title: model.unavailable_message || `${model.label} 尚未配置`, icon: 'none' })
@@ -303,6 +321,8 @@ function selectModel(model) {
   }
   selectedModelId.value = model.id
   applyAgentPreferences()
+  // 换模型会换掉思考强度选项，选完就收起，避免停在过期列表上。
+  closeRuntimeMenu()
 }
 
 function selectReasoning(value) {
@@ -460,6 +480,7 @@ async function sendPrompt(prompt) {
 
 async function send({ retryAssistantId = '' } = {}) {
   if (sending.value) return
+  closeRuntimeMenu()
   const retry = retryAssistantId
     ? getRetryPayload(messages.value, retryAssistantId, {
       text: lastFailedText.value,
@@ -1140,42 +1161,42 @@ async function inviteMatchedTeams(message) {
   .result-ready-action { align-items: flex-start; flex-direction: column; }.result-ready-actions { width: 100%; align-items: center; flex-direction: row; justify-content: space-between; }.result-ready-primary { padding-right: 16rpx; padding-left: 16rpx; }
 }
 
-/* Agent runtime controls：把模型和思考设置收成一条可扫描的工具栏。 */
-.agent-page.brief-page .agent-runtime-panel {
-  margin-bottom: 16rpx;
-  padding: 14rpx 16rpx 12rpx;
-  border: 1rpx solid rgba(105, 87, 74, .14);
-  border-radius: 8rpx;
-  background: #f6f2ea;
-}
-.agent-runtime-heading,
-.agent-runtime-title,
-.agent-runtime-options { display: flex; align-items: center; }
-.agent-runtime-heading { justify-content: space-between; gap: 12rpx; }
-.agent-runtime-title { gap: 7rpx; color: #5c2828; font-size: 18rpx; font-weight: 700; }
-.agent-runtime-title image { width: 24rpx; height: 24rpx; opacity: .82; }
-.agent-runtime-status { overflow: hidden; color: #8a847b; font-size: 16rpx; text-overflow: ellipsis; white-space: nowrap; }
-.agent-runtime-section { display: flex; align-items: center; gap: 10rpx; margin-top: 10rpx; }
-.agent-runtime-label { width: 48rpx; flex: 0 0 48rpx; color: #9b948a; font: 700 15rpx/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
-.agent-runtime-options { min-width: 0; flex-wrap: wrap; gap: 7rpx; }
-.agent-runtime-model-section { align-items: flex-start; }
-.agent-runtime-models { display: grid; min-width: 0; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8rpx; }
-.runtime-model-option { position: relative; display: flex; min-width: 0; min-height: 66rpx; align-items: center; gap: 8rpx; box-sizing: border-box; padding: 9rpx 10rpx; overflow: hidden; border: 1rpx solid rgba(105, 87, 74, .16); border-radius: 6rpx; color: #69574a; background: #fcfbf8; }
-.runtime-model-option.selected { border-color: #5c2828; background: #f2e7df; box-shadow: inset 0 0 0 1rpx rgba(92, 40, 40, .08); }
-.runtime-model-option.unavailable { color: #948d84; background: #f1ede5; }
-.runtime-model-icon { width: 26rpx; height: 26rpx; flex: 0 0 26rpx; opacity: .72; }
+/* Agent runtime controls：模型与思考强度收进输入区底部的一个下拉，菜单向上展开。 */
+/* 底部行整体抬到遮罩之上，这样菜单展开时触发条和发送按钮仍然可点。 */
+.composer-bottom { position: relative; z-index: 70; }
+.composer-actions { position: relative; display: flex; align-items: center; gap: 10rpx; }
+.runtime-select { display: flex; align-items: center; gap: 7rpx; max-width: 300rpx; min-height: 52rpx; box-sizing: border-box; padding: 0 12rpx; border: 1rpx solid rgba(22, 25, 27, .16); border-radius: 4rpx; color: #5e6264; background: transparent; transition: border-color .32s cubic-bezier(.19, 1, .22, 1), color .32s cubic-bezier(.19, 1, .22, 1); }
+.runtime-select.open,
+.runtime-select:active { border-color: #5a2530; color: #5a2530; }
+.runtime-select.disabled { opacity: .5; }
+.runtime-select-icon { width: 24rpx; height: 24rpx; flex: 0 0 24rpx; opacity: .7; }
+.runtime-select-model { overflow: hidden; max-width: 170rpx; font-size: 19rpx; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+.runtime-select-effort { flex: 0 0 auto; padding-left: 8rpx; border-left: 1rpx solid rgba(22, 25, 27, .16); color: #8c877e; font-size: 17rpx; line-height: 1; }
+.runtime-select.open .runtime-select-effort { border-left-color: rgba(90, 37, 48, .32); }
+/* mm-caret 默认带 -6rpx 上边距给行内文本用，这里在 flex 行里居中对齐。 */
+.runtime-select-caret { flex: 0 0 auto; margin: 0 0 0 4rpx; color: #8c877e; }
+.runtime-select.open .runtime-select-caret { color: #5a2530; }
+
+/* 遮罩只负责收起菜单，层级低于菜单，避免盖住触发条与选项的点击。 */
+.runtime-menu-mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; background: transparent; }
+.runtime-menu { position: absolute; right: 0; bottom: calc(100% + 14rpx); z-index: 70; width: 470rpx; max-width: 80vw; box-sizing: border-box; padding: 18rpx 20rpx 16rpx; border: 1rpx solid rgba(22, 25, 27, .14); border-radius: 6rpx; background: #fcfbf8; }
+.runtime-menu-group { display: block; color: #8c877e; font-size: 15rpx; letter-spacing: .28em; }
+.runtime-menu-group--divided { margin-top: 20rpx; padding-top: 16rpx; border-top: 1rpx solid rgba(22, 25, 27, .1); }
+.runtime-menu-group + .runtime-model-option,
+.runtime-menu-group + .runtime-menu-efforts { margin-top: 10rpx; }
+.runtime-model-option { display: flex; min-width: 0; align-items: center; gap: 10rpx; min-height: 62rpx; box-sizing: border-box; padding: 9rpx 0; border-bottom: 1rpx solid rgba(22, 25, 27, .07); }
+.runtime-model-option.is-last { border-bottom: 0; }
+.runtime-model-option.unavailable { opacity: .52; }
 .runtime-model-copy { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 3rpx; }
-.runtime-model-name { overflow: hidden; font-size: 16rpx; font-weight: 700; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
-.runtime-model-provider { overflow: hidden; color: #9b948a; font-size: 13rpx; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
-.runtime-model-status { position: absolute; top: 5rpx; right: 5rpx; padding: 2rpx 5rpx; border-radius: 3rpx; color: #8a7565; background: rgba(255, 255, 255, .8); font-size: 11rpx; line-height: 1.2; }
-.runtime-model-status.active { color: #fcfbf8; background: #5c2828; }
-.runtime-option { display: inline-flex; align-items: center; gap: 5rpx; min-height: 42rpx; box-sizing: border-box; padding: 0 10rpx; border: 1rpx solid rgba(105, 87, 74, .16); border-radius: 5rpx; color: #69574a; background: #fcfbf8; font-size: 17rpx; }
-.runtime-option.compact { min-width: 72rpx; justify-content: center; }
-.runtime-option.selected { border-color: #5c2828; color: #fcfbf8; background: #5c2828; }
-.runtime-option.unavailable { opacity: .48; }
-.runtime-option-note { color: #a59d91; font-size: 14rpx; }
-.runtime-option.selected .runtime-option-note { color: rgba(252, 251, 248, .74); }
-.agent-runtime-note { display: block; margin-top: 10rpx; color: #9b948a; font-size: 14rpx; line-height: 1.4; }
+.runtime-model-name { overflow: hidden; color: #16191b; font-size: 20rpx; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.runtime-model-option.selected .runtime-model-name { color: #5a2530; }
+.runtime-model-provider { overflow: hidden; color: #8c877e; font-size: 15rpx; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.runtime-model-status { flex: 0 0 auto; padding: 3rpx 7rpx; border: 1rpx solid rgba(22, 25, 27, .14); border-radius: 3rpx; color: #8c877e; font-size: 14rpx; line-height: 1.2; }
+.runtime-model-status.active { border-color: #5a2530; color: #fcfbf8; background: #5a2530; }
+.runtime-menu-efforts { display: flex; flex-wrap: wrap; gap: 8rpx; }
+.runtime-option { display: inline-flex; align-items: center; justify-content: center; min-width: 84rpx; min-height: 46rpx; box-sizing: border-box; padding: 0 14rpx; border: 1rpx solid rgba(22, 25, 27, .16); border-radius: 4rpx; color: #5e6264; background: transparent; font-size: 18rpx; }
+.runtime-option.selected { border-color: #5a2530; color: #fcfbf8; background: #5a2530; }
+.runtime-menu-note { display: block; margin-top: 14rpx; color: #a39e94; font-size: 14rpx; line-height: 1.5; }
 .agent-page.brief-page .message-attachment-icon image,
 .agent-page.brief-page .composer-attachment-icon image { width: 24rpx; height: 24rpx; opacity: .72; }
 .agent-page.brief-page .attach-trigger-icon { width: 22rpx; height: 22rpx; }
@@ -1421,7 +1442,8 @@ async function inviteMatchedTeams(message) {
   .agent-page.brief-page .quick-prompts { padding-right: 28rpx; padding-left: 28rpx; }
   .agent-page.brief-page .composer-attachment-name { max-width: 190rpx; }
   .agent-page.brief-page .send-button { min-width: 116rpx; }
-  .agent-runtime-models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .runtime-model-option:last-child { grid-column: 1 / -1; }
+  .runtime-select { max-width: 236rpx; }
+  .runtime-select-model { max-width: 118rpx; }
+  .runtime-menu { width: 430rpx; }
 }
 </style>
