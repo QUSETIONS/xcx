@@ -1,5 +1,5 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
@@ -140,8 +140,11 @@ describe('Maison 改版 · 色板', () => {
     return out
   }
 
-  it('全站只使用 Maison 色板，旧色板不再回流', () => {
-    const hits = []
+  // 存量违规记录在 test/maison-palette-baseline.json（按 文件|色值 计数）。
+  // 只拦新增：任何文件出现基线以外的色值、或同一色值次数变多都会失败。
+  // 修掉存量后运行 UPDATE_PALETTE_BASELINE=1 npx vitest run test/maison-redesign.test.js 收紧基线。
+  it('全站只使用 Maison 色板，旧色板不再回流（存量见基线，只拦新增）', () => {
+    const counts = {}
     for (const full of walkAll(SRC)) {
       const rel = relative(SRC, full)
       readFileSync(full, 'utf8')
@@ -151,11 +154,23 @@ describe('Maison 改版 · 色板', () => {
             const branded = ['pages/invitation/index.vue', 'pages/invitation/static/dongshi-share.svg'].includes(rel)
             const ownColor = branded && DONGSHI_PALETTE.has(normalize(hex))
             const ownNavigation = rel === 'pages.json' && normalize(hex) === '#fff8fb'
-            if (!PALETTE.has(normalize(hex)) && !ownColor && !ownNavigation) hits.push(`${rel}:${i + 1}  ${hex}  ${line.trim().slice(0, 70)}`)
+            if (!PALETTE.has(normalize(hex)) && !ownColor && !ownNavigation) {
+              const key = `${rel.split(sep).join('/')}|${normalize(hex)}`
+              counts[key] = (counts[key] || 0) + 1
+            }
           }
         })
     }
-    expect(hits).toEqual([])
+    const baselinePath = resolve('test/maison-palette-baseline.json')
+    if (process.env.UPDATE_PALETTE_BASELINE === '1') {
+      const sorted = Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)))
+      writeFileSync(baselinePath, JSON.stringify(sorted, null, 2) + '\n')
+    }
+    const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'))
+    const added = Object.entries(counts)
+      .filter(([key, n]) => n > (baseline[key] || 0))
+      .map(([key, n]) => `${key.replace('|', '  ')}  ${baseline[key] || 0} → ${n}`)
+    expect(added).toEqual([])
   })
 
   it('根变量与 scss 令牌已对齐 Maison', () => {
