@@ -1,3 +1,7 @@
+# 前端仓库单独的 CI 只做代码检查。
+# 前端引用了主仓库的 ../Package/（会员等级、合作圈规则等共享逻辑），脱离主仓库无法运行
+# 类型检查、测试和构建；这些完整检查在主仓库的 .github/workflows/ci.yml 里进行。
+# 本地完整检查：在主仓库根目录运行 ./scripts/check.sh
 name: CI
 
 on:
@@ -7,10 +11,9 @@ on:
     branches: [main]
 
 jobs:
-  test:
-    name: 单元测试
+  lint:
+    name: 代码检查
     runs-on: ubuntu-latest
-
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -18,22 +21,11 @@ jobs:
       - name: 安装 Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: 安装依赖
         run: npm ci
 
-      - name: 类型检查
-        run: npm run typecheck
-
-      - name: 运行测试
-        run: npm test
-
-      - name: 上传覆盖率报告
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report
-          path: coverage/
-          retention-days: 7
+      - name: 代码检查
+        run: npm run lint
