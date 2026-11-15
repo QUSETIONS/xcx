@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { debounce, throttle, formatYuan, deepClone, formatDate, formatDateTime, formatDateFull, formatRelativeTime } from '@/utils/util'
+import { debounce, throttle, formatYuan, deepClone, formatDate, formatDateTime, formatDateFull, formatRelativeTime, toDate } from '@/utils/util'
 
 describe('debounce - 防抖', () => {
   it('应在延迟后执行', async () => {
@@ -99,6 +99,25 @@ describe('date 格式化', () => {
   })
   it('formatDateFull 返回 Y-M-D 并补零', () => {
     expect(formatDateFull('2026-06-16')).toBe('2026-06-16')
+  })
+  // 以下断言与运行环境时区无关（CI 为 UTC，本机可能是任意时区）。
+  it('纯日期不随时区偏移一天', () => {
+    expect(formatDate('2026-01-01')).toBe('1/1')
+    expect(formatDateFull('2026-12-31')).toBe('2026-12-31')
+  })
+  it('空格分隔的日期时间在各端都能解析（iOS / 小程序 JSC 不认 new Date 的空格写法）', () => {
+    expect(formatDateTime('2026-06-16 09:05:30')).toBe('2026-06-16 09:05')
+    expect(formatDateTime('2026-06-16T09:05')).toBe('2026-06-16 09:05')
+    expect(toDate('2026-06-16 09:05:30').getHours()).toBe(9)
+  })
+  it('无效或空输入返回空串而不是 NaN', () => {
+    for (const value of ['', null, undefined, 'not-a-date']) {
+      expect(formatDate(value)).toBe('')
+      expect(formatDateTime(value)).toBe('')
+      expect(formatDateFull(value)).toBe('')
+      expect(formatRelativeTime(value)).toBe('')
+    }
+    expect(toDate('not-a-date')).toBe(null)
   })
   it('formatRelativeTime 刚刚/小时前/天前', () => {
     const now = Date.now()

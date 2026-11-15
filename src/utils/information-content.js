@@ -6,7 +6,9 @@ export function newsTime(value) {
   const normalized = raw.replace(' ', 'T')
   const date = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized) ? normalized : normalized + 'Z')
   if (Number.isNaN(date.getTime())) return '时间待更新'
-  return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+  // 资讯按北京时间（UTC+8，无夏令时）显示，不随访问设备的时区变化。
+  const beijing = new Date(date.getTime() + 8 * 3600 * 1000)
+  return `${beijing.getUTCFullYear()}/${beijing.getUTCMonth() + 1}/${beijing.getUTCDate()} ${String(beijing.getUTCHours()).padStart(2, '0')}:${String(beijing.getUTCMinutes()).padStart(2, '0')}`
 }
 
 export function isActivityPreview(item) {
