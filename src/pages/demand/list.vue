@@ -54,6 +54,8 @@
     <!-- #ifdef MP-WEIXIN -->
     <button class="mp-filter-toggle" :aria-expanded="showAdvancedFilters" @tap="showAdvancedFilters = !showAdvancedFilters"><text>{{ showAdvancedFilters ? '收起更多筛选' : '更多筛选 · 合作目的 / 已保存' }}</text><text>{{ showAdvancedFilters ? '−' : '+' }}</text></button>
     <!-- #endif -->
+    <!-- #ifdef MP-WEIXIN -->
+    <!-- 小程序：主筛选在公开项目之前（2026-11-09 原生列表修复）。H5 版本在公开项目之后，见下方。 -->
     <view v-if="showAdvancedFilters" class="advanced-filters">
     <scroll-view class="intent-scroll" scroll-x show-scrollbar="false">
       <view class="intent-row">
@@ -77,12 +79,51 @@
     </view>
 
     </view>
+    <!-- #endif -->
 
     <view class="list-intro">
       <view><text class="intro-kicker">OPEN BRIEFS</text><text class="intro-title">找到项目下一步需要的资源</text><text class="intro-desc">资金、客户、渠道、供应链和专业服务，都从明确需求开始</text></view>
       <view class="intro-live"><text class="live-dot" />{{ demandList.length ? `本页 ${demandList.length} 条` : '按条件查找' }}</view>
     </view>
     <view class="project-entry" @tap="goProject"><view><text class="project-entry-title">录入合作项目</text><text class="project-entry-sub">分步填写 · 可选公开咨询 · 推荐交流社群</text></view><text>›</text></view>
+    <!-- #ifndef MP-WEIXIN -->
+    <!-- H5：与线上 2026-11-09 需求大厅一致——公开项目在前，筛选区在后并可独立滚动，展开项目不会把筛选挤走。 -->
+    <view v-if="publicProjects.length || publicProjectsError" class="public-projects">
+      <text class="public-heading">公开项目咨询{{ publicProjectsTotal ? ' · ' + publicProjectsTotal + ' 条' : '' }}</text>
+      <button v-if="publicProjectsError" type="button" class="public-compact-action" @tap="loadPublicProjects(retryPublicProjectsReset)">公开项目加载失败，重试</button>
+      <view :class="publicProjectsExpanded ? 'public-project-rows expanded' : 'public-project-rows'">
+        <view v-for="item in visiblePublicProjects" :key="item.id" class="public-row" @tap="goPublicProject(item.id)">
+          <text>{{ item.title }}</text><text class="public-meta">{{ item.industry }} · {{ item.city }}　›</text>
+        </view>
+      </view>
+      <button v-if="publicProjectsTotal > 3" type="button" class="public-compact-action" :aria-expanded="publicProjectsExpanded" @tap="publicProjectsExpanded = !publicProjectsExpanded">{{ publicProjectsExpanded ? '收起公开项目' : '查看全部公开项目（' + publicProjectsTotal + '）' }}</button>
+      <button v-if="publicProjectsExpanded && publicProjectsHasMore" type="button" class="public-compact-action" :disabled="publicProjectsLoading" @tap="loadPublicProjects(false)">{{ publicProjectsLoading ? '加载中…' : '加载更多项目' }}</button>
+    </view>
+    <scroll-view v-if="showAdvancedFilters" class="advanced-filters" scroll-y>
+    <scroll-view class="intent-scroll" scroll-x show-scrollbar="false">
+      <view class="intent-row">
+        <text class="intent-label">合作目的</text>
+        <text v-for="intent in collaborationIntents" :key="intent.keyword" class="intent-chip" :class="{ active: keyword === intent.keyword }" @tap="selectIntent(intent)">{{ intent.label }}</text>
+      </view>
+    </scroll-view>
+
+    <!-- 热门标签 -->
+    <view class="recommend-tags" v-if="!keyword && demandList.length && hotKeywords.length">
+      <text class="recommend-title">合作方向</text>
+      <view class="tags-wrap">
+        <text class="hot-tag" v-for="t in hotKeywords" :key="t" @tap="searchTag(t)">{{ t }}</text>
+      </view>
+    </view>
+
+    <view class="saved-toolbar">
+      <view class="saved-toolbar-copy"><text class="saved-toolbar-title">保存这组筛选</text><text class="saved-toolbar-desc">下次直接检查有没有新需求</text></view>
+      <text class="saved-toolbar-action" @tap="saveCurrentSearch">保存当前</text>
+      <text class="saved-toolbar-action muted" @tap="toggleSavedSearches">已保存 {{ savedSearches.length }}</text>
+    </view>
+
+    </scroll-view>
+    <!-- #endif -->
+    <!-- #ifdef MP-WEIXIN -->
     <view v-if="publicProjects.length || publicProjectsError" class="public-projects">
       <text class="public-heading">公开项目咨询{{ publicProjectsTotal ? ' · ' + publicProjectsTotal + ' 条' : '' }}</text>
       <view v-if="publicProjectsError" class="public-status"><text>公开项目加载失败</text><button @tap="loadPublicProjects(retryPublicProjectsReset)">重试</button></view>
@@ -96,6 +137,8 @@
         <button v-if="publicProjectsExpanded && publicProjectsHasMore" :disabled="publicProjectsLoading" @tap="loadPublicProjects(false)">{{ publicProjectsLoading ? '加载中…' : '加载更多项目' }}</button>
       </view>
     </view>
+
+    <!-- #endif -->
 
     <!-- #ifdef MP-WEIXIN -->
     <view class="native-demand-results">

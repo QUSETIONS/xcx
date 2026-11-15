@@ -38,32 +38,23 @@
           <input v-model="form.nickname" class="field-input" type="text" maxlength="20" placeholder="请输入姓名或常用称呼" confirm-type="next" />
         </view>
 
-        <view v-if="mode === 'login'" class="password-login-method">
-          <button :class="{ active: loginMethod === 'phone' }" :aria-pressed="loginMethod === 'phone'" @tap="switchLoginMethod('phone')">手机号密码</button>
-          <button :class="{ active: loginMethod === 'username' }" :aria-pressed="loginMethod === 'username'" @tap="switchLoginMethod('username')">用户名密码</button>
-          <button v-if="smsLoginEnabled" :class="{ active: loginMethod === 'sms' }" :aria-pressed="loginMethod === 'sms'" @tap="switchLoginMethod('sms')">短信验证码</button>
-        </view>
-        <view v-if="mode === 'login' && loginMethod === 'username'" class="field">
-          <text class="field-label">用户名</text>
-          <input v-model="form.username" class="field-input" type="text" maxlength="32" placeholder="请输入平台发放的用户名" confirm-type="next" />
-          <text class="username-hint">无需手机号。忘记密码请联系平台运营。</text>
-        </view>
-        <view v-if="mode === 'register' || (mode === 'login' && loginMethod !== 'username') || (mode === 'reset' && resetChannel === 'phone')" class="field">
-          <text class="field-label">手机号</text>
-          <input v-model="form.phone" class="field-input" type="number" maxlength="11" placeholder="请输入11位手机号" confirm-type="next" />
+        <view v-if="mode !== 'reset' || resetChannel === 'phone'" class="field">
+          <text class="field-label">{{ accountByPassword ? '手机号或用户名' : '手机号' }}</text>
+          <input v-model="form.phone" class="field-input" :type="accountByPassword ? 'text' : 'number'" :maxlength="accountByPassword ? 32 : 11" :placeholder="accountByPassword ? '请输入手机号或平台发放的用户名' : '请输入11位手机号'" confirm-type="next" />
         </view>
         <view v-if="mode === 'reset' && resetChannel === 'email'" class="field">
           <text class="field-label">邮箱地址</text>
           <input v-model="form.email" class="field-input" type="text" maxlength="160" placeholder="请输入已验证的邮箱" confirm-type="next" />
         </view>
 
+        <button v-if="mode === 'login' && smsLoginEnabled" type="button" class="sms-method-toggle" style="display:inline-block;vertical-align:top;letter-spacing:normal" :disabled="submitting || codeSending" @tap="toggleSmsLogin">{{ loginMethod === 'sms' ? '使用密码登录' : '使用短信验证码登录' }}</button>
         <view v-if="mode === 'login' && loginMethod === 'sms'" class="field">
           <text class="field-label">短信验证码</text>
           <view class="verification-wrap">
-            <input v-model="form.code" class="field-input verification-input" type="text" inputmode="numeric" maxlength="6" placeholder="请输入6位验证码" autocomplete="one-time-code" confirm-type="go" @confirm="submit" />
+            <input v-model="form.code" class="field-input verification-input" type="text" inputmode="numeric" maxlength="6" placeholder="请输入6位验证码" autocomplete="one-time-code" aria-label="6位短信验证码" confirm-type="go" @input="keepCodeDigits" @confirm="submit" />
             <button class="code-btn" :disabled="codeSending || codeCountdown > 0" @tap="requestLoginCode">{{ codeCountdown > 0 ? codeCountdown + 's 后重发' : codeSending ? '发送中…' : '获取验证码' }}</button>
           </view>
-          <text class="field-hint" role="status" aria-live="polite">{{ smsHint || '仅支持已注册并验证的手机号。' }}</text>
+          <text class="sms-inline-hint" role="status" aria-live="polite" style="display:block;margin:8px 0 0;font-size:13px;color:#51433c;line-height:1.5">{{ smsHint || '仅支持已注册并验证的手机号。' }}</text>
         </view>
         <view v-if="mode !== 'reset' && !(mode === 'login' && loginMethod === 'sms')" class="field">
           <text class="field-label">登录密码</text>
@@ -184,7 +175,7 @@
             <text>没有账号？</text>
             <text class="mode-switch-link">注册一个</text>
           </view>
-          <text v-if="loginMethod === 'phone'" class="forgot-link" @tap="switchMode('reset')">忘记密码</text>
+          <text class="forgot-link" @tap="switchMode('reset')">忘记密码</text>
         </view>
         <view v-else class="mode-switch" @tap="switchMode('login')">
           <text>{{ mode === 'register' ? '已经有账号？' : '想起密码了？' }}</text>
@@ -242,7 +233,8 @@ const inviteExpanded = ref(Boolean(props.inviteCode))
 const userStore = useUserStore()
 const mode = ref(props.fixedParty ? 'register' : 'login')
 const resetChannel = ref('phone')
-const loginMethod = ref('phone')
+// 登录方式：password（手机号或平台用户名 + 密码）或 sms（手机号 + 短信验证码）。
+const loginMethod = ref('password')
 const smsLoginEnabled = ref(false)
 if (!props.fixedParty && typeof bridge.user.smsLoginStatus === 'function') {
   void bridge.user.smsLoginStatus().then(status => { smsLoginEnabled.value = status?.enabled === true }).catch(() => {})
@@ -284,7 +276,6 @@ const inviterReward = ref(null)
 let codeTimer = null
 const form = ref({
   phone: '',
-  username: '',
   email: '',
   password: '',
   confirmPassword: '',
@@ -306,6 +297,9 @@ watch(currentSmsPhone, () => {
     syncSmsTimer()
   }
 })
+// 密码登录时手机号输入框同时接受平台发放的用户名。
+const accountByPassword = computed(() => mode.value === 'login' && loginMethod.value !== 'sms')
+const isPhoneAccount = (value) => /^1\d{10}$/.test(String(value || '').trim())
 const consentPayload = computed(() => ({
   agreement_consent: consentChecked.value,
   privacy_consent: consentChecked.value,
@@ -320,7 +314,7 @@ function switchMode(next) {
   if (previous === 'login' && next !== 'login' && loginMethod.value === 'sms') {
     stopCodeCountdown()
     form.value.code = ''
-    loginMethod.value = 'phone'
+    loginMethod.value = 'password'
     smsHint.value = ''
   }
   mode.value = next
@@ -339,16 +333,24 @@ function switchMode(next) {
   }
 }
 
-function switchLoginMethod(method) {
-  if (submitting.value || codeSending.value || loginMethod.value === method) return
+function toggleSmsLogin() {
+  if (submitting.value || codeSending.value) return
+  loginMethod.value = loginMethod.value === 'sms' ? 'password' : 'sms'
   form.value.code = ''
-  stopCodeCountdown()
-  loginMethod.value = method
-  if (method === 'sms') syncSmsTimer()
-  else smsHint.value = ''
-  formError.value = ''
   form.value.password = ''
+  formError.value = ''
   passwordVisible.value = false
+  if (loginMethod.value === 'sms') syncSmsTimer()
+  else {
+    smsHint.value = ''
+    stopCodeCountdown()
+  }
+}
+
+function keepCodeDigits(event) {
+  const digits = String(event?.detail?.value ?? form.value.code ?? '').replace(/\D/g, '').slice(0, 6)
+  if (digits !== form.value.code) form.value.code = digits
+  return digits
 }
 
 function chooseParty(party) {
@@ -427,9 +429,9 @@ function validate({ requireCode = true } = {}) {
     if (data.password !== data.confirmPassword) return '两次输入的新密码不一致'
     return ''
   }
-  if (mode.value === 'login' && loginMethod.value === 'username') {
-    if (!/^[a-z][a-z0-9_-]{3,31}$/i.test(String(data.username).trim())) return '请输入有效的平台用户名'
-  } else if (!/^1\d{10}$/.test(String(data.phone).trim())) return '请输入有效的11位手机号'
+  if (accountByPassword.value) {
+    if (!isPhoneAccount(data.phone) && !/^[a-z][a-z0-9_-]{3,31}$/i.test(String(data.phone).trim())) return '请输入有效手机号或平台用户名'
+  } else if (!isPhoneAccount(data.phone)) return '请输入有效的11位手机号'
   if (mode.value === 'login' && loginMethod.value === 'sms') {
     if (!consentChecked.value) return '请先阅读并同意用户协议和隐私政策'
     if (requireCode && !/^\d{6}$/.test(String(data.code).trim())) return '请输入6位短信验证码'
@@ -463,8 +465,7 @@ async function submit() {
         organization_type: selection.organization_type,
         organization_subtype: selection.organization_subtype, workflow_role: registrationRole.value } : {}) }
     if (mode.value === 'register') {
-      const { username: _loginOnlyUsername, ...registrationPayload } = payload
-      const registration = await userStore.register(registrationPayload)
+      const registration = await userStore.register(payload)
       const hasReferralReward = String(payload.invite_code || '').trim() && registration?.referral_rewards?.length
       uni.showToast({ title: hasReferralReward ? '账号创建成功，权益已到账' : '账号创建成功', icon: 'success' })
     } else if (mode.value === 'reset') {
@@ -487,9 +488,9 @@ async function submit() {
     } else if (loginMethod.value === 'sms') {
       await userStore.loginWithSms({ phone: payload.phone, code: payload.code, ...consentPayload.value })
     } else {
-      const account = loginMethod.value === 'username'
-        ? { username: String(payload.username).trim().toLowerCase() }
-        : { phone: payload.phone }
+      const account = isPhoneAccount(payload.phone)
+        ? { phone: payload.phone }
+        : { username: payload.phone.toLowerCase() }
       await userStore.loginWithPassword({ ...account, password: payload.password, ...consentPayload.value })
     }
     if (mode.value !== 'register') uni.showToast({ title: '登录成功', icon: 'success' })
@@ -899,11 +900,11 @@ function doWechatLogin() {
   .benefit-item { padding-right: 8rpx; padding-left: 8rpx; }
 }
 
-.password-login-method { display:flex; gap:6px; margin:0 0 14px; padding:4px; border-radius:12px; background:#eee8e0; }
-.password-login-method button { display:flex; justify-content:center; align-items:center; flex:1; margin:0; min-height:42px; padding:0 6px; border:0; border-radius:9px; background:transparent; color:#544643; font-size:14px; font-weight:650; line-height:1.2; }
-.password-login-method button.active { background:#fff; color:#3f2430; }
-.password-login-method button::after { border:0; }
-.username-hint { display:block; margin-top:6px; font-size:12px; color:#514743; }
+/* H5 的切换按钮样式由 h5-overrides 提供；这里只补小程序端，避免组件样式晚于覆盖层加载而改变 H5 效果。 */
+/* #ifdef MP-WEIXIN */
+.sms-method-toggle { margin:0 0 12px; padding:8px 14px; min-height:40px; border:1px solid #c9b4a0; border-radius:8px; background:#faf3ee; color:#582631; font-size:14px; font-weight:600; line-height:1.4; }
+.sms-method-toggle::after { border:0; }
+/* #endif */
 </style>
 
 <style scoped>

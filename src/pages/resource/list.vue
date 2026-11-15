@@ -2,7 +2,8 @@
   <view class="page">
     <view class="header"><text class="header-eyebrow">资料库</text><text class="header-title">{{ t('resource.title') }}</text><text class="header-desc">把有用的经验，留给下一次项目</text></view>
 
-    <view class="resource-intro"><view><text class="intro-title">实用资料，随时取用</text><text class="intro-desc">方案、模板和行业资料都在这里沉淀</text><view class="intro-stats"><text><strong>{{ overview.total }}</strong> 份资料</text><text><strong>{{ overview.free }}</strong> 份免费</text></view></view><button class="bp-entry" :aria-expanded="bpOpen" @tap="toggleBp">{{ bpOpen ? '收起提交' : canSubmitBp ? '提交 BP' : '登录后提交 BP' }}</button></view>
+    <view class="resource-intro"><view><text class="intro-title">实用资料，随时取用</text><text class="intro-desc">方案、模板和行业资料都在这里沉淀</text><view class="intro-stats"><text><strong>{{ overview.total }}</strong> 份资料</text><text><strong>{{ overview.free }}</strong> 份免费</text></view></view><!-- #ifdef MP-WEIXIN --><button class="bp-entry" :aria-expanded="bpOpen" @tap="toggleBp">{{ bpOpen ? '收起提交' : canSubmitBp ? '提交 BP' : '登录后提交 BP' }}</button><!-- #endif --><!-- #ifndef MP-WEIXIN --><view class="intro-mark"><image src="/static/icons/file.svg" mode="aspectFit" /></view><!-- #endif --></view>
+    <!-- H5 的 BP 提交入口由 src/h5/release-enhancements.js 注入（与线上一致）；小程序使用上方原生入口和下方 BpSubmission。 -->
 
     <view class="search-row">
       <view class="search-box" :class="{ focused: searchFocused }">
@@ -31,7 +32,9 @@
 
     <scroll-view class="list-scroll" scroll-y @scrolltolower="loadMore" :refresher-enabled="true" :refresher-triggered="refreshing" @refresherrefresh="onRefresh">
       <view v-if="loading && !list.length" class="loading"><text>{{ t('common.loading') }}</text></view>
+      <!-- #ifdef MP-WEIXIN -->
       <BpSubmission v-if="bpOpen" />
+      <!-- #endif -->
       <view class="resource-list" :class="{ 'animate-in': animated }">
         <view class="resource-item" v-for="(item, idx) in list" :key="item._id" @tap="goDetail(item._id)"
           :class="{ 'fade-in': animated }" :style="{ animationDelay: (idx * 0.08) + 's' }">
