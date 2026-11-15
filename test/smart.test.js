@@ -151,7 +151,6 @@ describe('trackBrowse + 推荐 - 个性化推荐', () => {
     // 浏览 demand_1
     trackBrowse('demand', 'demand_1', { category_id: 'cat_01', title: '浏览过的' })
     const recs = await getRecommendedDemands(100)
-    const viewed = recs.find(r => r._id === 'demand_1')
     // 已浏览内容仍可能出现，但分数应较低（无法精确断言，仅验证不抛错）
     expect(Array.isArray(recs)).toBe(true)
   })

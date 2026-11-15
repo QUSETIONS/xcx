@@ -116,7 +116,7 @@ const userStore = useUserStore()
 let streamDeltaBuffer = null
 
 const { state: loadState, run: loadRequest } = useRequest(() => bridge.chat.list())
-const { state: sendState, run: sendRequest } = useRequest((content, history, outgoingAttachments) => bridge.chat.send(content, history, outgoingAttachments))
+const { state: sendState } = useRequest((content, history, outgoingAttachments) => bridge.chat.send(content, history, outgoingAttachments))
 const directMode = computed(() => !!directUserId.value)
 const directKicker = computed(() => directConnectionStatus.value === 'ai_test_team' ? 'AI 测试团队' : directConnectionStatus.value === 'project' ? '项目对接' : '好友私聊')
 const directStatus = computed(() => directConnectionStatus.value === 'ai_test_team' ? '自动回执已开启' : directConnectionStatus.value === 'project' ? '已建立项目连接' : '已建立联系')

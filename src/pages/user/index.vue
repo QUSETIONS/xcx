@@ -109,7 +109,7 @@ import { useRequest } from '@/hooks/useRequest'
 import { optionalSections } from '@/utils/optional-sections'
 import { toastError } from '@/utils/feedback'
 import { getMemberLevel } from '../../../../Package/Member/levels.mjs'
-import { IDENTITY_OFFERS, serviceParty } from '@/data/service-offers'
+import { serviceParty } from '@/data/service-offers'
 import { organizationLabel } from '@/data/organization-options'
 
 useNavTitle('titles.me')
@@ -122,24 +122,15 @@ const workflowRoleLabel = computed(() => userInfo.value.workflow_role === 'servi
 const organizationTypeLabel = computed(() => organizationLabel(userInfo.value))
 const circleProfile = ref(null)
 const memberLevel = computed(() => getMemberLevel(userInfo.value))
-const identityOffer = computed(() => IDENTITY_OFFERS.find(item => item.id === memberLevel.value.id) || IDENTITY_OFFERS[0])
-const memberTierLabel = computed(() => `${memberLevel.value.level} · ${identityOffer.value.name}`)
 const isPartyB = computed(() => serviceParty(userInfo.value.workflow_role) === 'b')
 const memberExpiry = computed(() => memberLevel.value.id === 'free' ? '长期' : String(userInfo.value.member_expire || '').slice(0, 10))
-const accessCopy = computed(() => userInfo.value.workflow_role === 'service_provider' ? '智能匹配项目，管理接单权限' : '智能梳理需求，随时发起合作')
 const userInitial = computed(() => String(userInfo.value.nickname || '我').trim().slice(0, 1) || '我')
 const profileCompletion = computed(() => {
   const fields = [userInfo.value.nickname, userInfo.value.company, userInfo.value.title, userInfo.value.city, userInfo.value.workflow_role, userInfo.value.organization_type]
   return Math.round(fields.filter((item) => String(item || '').trim()).length / fields.length * 100)
 })
 const providerStatusText = computed(() => ({ pending: '资料已提交，等待运营审核', verified: '已认证，可接收匹配邀约', rejected: '资料需要补充，点击重新提交' }[userInfo.value.verify_status] || '服务方资料已建立'))
-const myDemandsCount = ref(0)
-const myLeadsCount = ref(0)
-const myFavoritesCount = ref(0)
 const credit = ref({ score: 0, level: '', deals: 0, reviews: 0 })
-const pointsBalance = ref(0)
-const couponCount = ref(0)
-const followCount = ref(0)
 const networkJoinedCount = ref(0)
 const partialOverview = ref(false)
 const intakeProfile = ref(null)
@@ -177,13 +168,7 @@ async function reload() {
     const data = await loadRequest()
     partialOverview.value = Boolean(data.failed?.length)
     circleProfile.value = await circleApi.mine().catch(() => null)
-    myDemandsCount.value = data.demands?.total || 0
-    myLeadsCount.value = data.inbox?.total || data.leads?.total || 0
-    myFavoritesCount.value = data.favorites?.total || 0
     credit.value = data.creditScore || { score: 0, level: '', deals: 0, reviews: 0 }
-    pointsBalance.value = data.points?.balance || 0
-    couponCount.value = data.coupon || 0
-    followCount.value = data.follow || 0
     networkJoinedCount.value = data.network?.stats?.joined_groups || 0
     intakeProfile.value = data.intake?.profile || null
     referralRewards.value = data.intake?.referral_rewards || []
@@ -222,13 +207,6 @@ function logout() {
 
 onShow(reload)
 
-// 这些状态仍由后端读取，供看板与后续账户子页继续使用，不在“我的”重复堆叠入口。
-void myDemandsCount
-void myLeadsCount
-void myFavoritesCount
-void pointsBalance
-void couponCount
-void followCount
 </script>
 
 <style scoped lang="scss">

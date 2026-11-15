@@ -27,7 +27,7 @@ const VUE_FILES = walkVue(SRC).map((full) => ({
 }))
 
 const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '')
-const templateOf = (text) => (text.match(/<template>([\s\S]*)<\/template>/) || [, ''])[1]
+const templateOf = (text) => (text.match(/<template>([\s\S]*)<\/template>/) || [null, ''])[1]
 const scriptOf = (text) => [...text.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n')
 const styleOf = (text) => [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')
 
@@ -149,7 +149,7 @@ describe('Maison 改版 · 色板', () => {
       const rel = relative(SRC, full)
       readFileSync(full, 'utf8')
         .split('\n')
-        .forEach((line, i) => {
+        .forEach((line) => {
           for (const [hex] of line.matchAll(COLOR)) {
             const branded = ['pages/invitation/index.vue', 'pages/invitation/static/dongshi-share.svg'].includes(rel)
             const ownColor = branded && DONGSHI_PALETTE.has(normalize(hex))

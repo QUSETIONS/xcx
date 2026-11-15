@@ -26,7 +26,7 @@
 <script setup>
 import { computed } from 'vue'
 
-const props = defineProps({
+defineProps({
   title: { type: String, default: '' },
   noNav: { type: Boolean, default: false },
   safeBottom: { type: Boolean, default: false }

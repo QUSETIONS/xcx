@@ -23,7 +23,7 @@
 import skeleton from '@/components/skeleton.vue'
 import { t } from '@/i18n'
 
-const props = defineProps({
+defineProps({
   status: { type: String, default: '' }, // loading / error / empty / success
   skeletonType: { type: String, default: 'list' },
   skeletonRows: { type: Number, default: 5 },

@@ -928,7 +928,7 @@ export const bridge = {
   // 在线客服（存储态）
   chat: {
     list: adapt(() => mock.chatService.list(), () => http.get('/chat/list')),
-    send: adapt((content, history, attachments = [], clientMessageId = '') => mock.chatService.send(content, history, attachments), (content, history, attachments = [], clientMessageId = '') => http.post('/chat/send', {
+    send: adapt((content, history, attachments = [], _clientMessageId = '') => mock.chatService.send(content, history, attachments), (content, history, attachments = [], clientMessageId = '') => http.post('/chat/send', {
       content,
       history,
       attachments,

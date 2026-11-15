@@ -116,9 +116,11 @@ async function pollRealtime(generation = realtimeGeneration) {
   } catch {
     nextDelay = 3000
   } finally {
-    if (generation !== realtimeGeneration) return
-    realtimeRequestActive = false
-    if (realtimeActive) realtimeTimer = setTimeout(() => pollRealtime(generation), nextDelay)
+    // 只处理当前这一轮轮询；页面切走或重连后旧轮次直接作废（不在 finally 里 return，避免吞掉异常）。
+    if (generation === realtimeGeneration) {
+      realtimeRequestActive = false
+      if (realtimeActive) realtimeTimer = setTimeout(() => pollRealtime(generation), nextDelay)
+    }
   }
 }
 async function send() {

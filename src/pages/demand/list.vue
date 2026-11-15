@@ -493,7 +493,6 @@ function selectIntent(intent) {
   doSearch()
 }
 function resetFilter() { currentCat.value = null; currentRegion.value = null; currentQuoteType.value = null; currentSort.value = 'latest'; keyword.value = ''; persistFilters(); loadList(true) }
-function goSearch() { uni.showToast({ title: t('listPage.useSearchAbove'), icon: 'none' }) }
 function goPublish() { uni.navigateTo({ url: '/pages/demand/publish' }) }
 function goProject() { uni.navigateTo({ url: '/pages/projects/index' }) }
 function openDemandAssistant() { uni.navigateTo({ url: '/pages/agent/index' }) }

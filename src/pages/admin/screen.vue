@@ -122,7 +122,7 @@
     <view class="feed-block">
       <text class="block-title">{{ t('admin.feedTitle') }}</text>
       <view class="feed-list">
-        <view class="feed-item" v-for="(f, i) in feeds" :key="f.id">
+        <view class="feed-item" v-for="f in feeds" :key="f.id">
           <image class="feed-icon" :src="f.icon" mode="aspectFit" />
           <text class="feed-text">{{ f.text }}</text>
           <text class="feed-time">{{ f.time }}</text>

@@ -143,7 +143,7 @@ describe('useRequest - 异步加载', () => {
 
   it('immediate 立即执行', async () => {
     const fn = vi.fn(async () => 42)
-    const { state } = useRequest(fn, { immediate: true })
+    useRequest(fn, { immediate: true })
     // 等待微任务
     await new Promise(r => setTimeout(r, 0))
     expect(fn).toHaveBeenCalled()

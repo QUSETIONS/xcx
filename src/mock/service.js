@@ -393,7 +393,7 @@ const commentsData = Array.from({ length: 50 }, (_, i) => ({
 
 // ========== 服务层 ==========
 export const userService = {
-  async login(code) { await delay(); return userData },
+  async login(_code) { await delay(); return userData },
   async register(payload = {}) {
     await delay()
     if (String(payload.code || '').trim() !== '123456') throw new Error('验证码无效或已过期')
@@ -645,7 +645,7 @@ export const demandService = {
     demandData.splice(idx, 1)
     return true
   },
-  myDemands(params = {}) {
+  myDemands(_params = {}) {
     const list = demandData.filter(d => d.created_by === 'demo_user_001')
     return { list: list.slice(0, 5).map(item => ({ ...item })), total: list.length }
   },
@@ -2586,7 +2586,7 @@ export const reviewService = {
     const avg = (list.reduce((s, r) => s + r.rating, 0) / list.length).toFixed(1)
     return { avg: parseFloat(avg), count: list.length }
   },
-  userCreditScore(userId = 'demo_user_001') {
+  userCreditScore(_userId = 'demo_user_001') {
     return { score: randInt(75, 98), level: '优秀', deals: randInt(10, 50), reviews: randInt(5, 30) }
   }
 }

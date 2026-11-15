@@ -111,7 +111,7 @@ describe('AI 小助手组件与页面接线', () => {
 
   it('样式不使用小程序不支持的通配选择器，也不依赖 #app 上的变量', () => {
     // 先去掉注释，否则注释结尾的 “ */” 会被误判成通配选择器。
-    const style = (component.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [, ''])[1].replace(/\/\*[\s\S]*?\*\//g, '')
+    const style = (component.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [null, ''])[1].replace(/\/\*[\s\S]*?\*\//g, '')
     expect(style).not.toMatch(/(^|[\s,{])\*/m)
     expect(style).not.toContain('var(--')
   })

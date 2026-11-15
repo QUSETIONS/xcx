@@ -9,8 +9,7 @@
  * - 重复请求去重
  */
 
-import { isDev, baseURL } from '@/config/env'
-import { STORAGE_KEYS } from '@/config/constants'
+import { baseURL } from '@/config/env'
 import { requestFailure } from '@/utils/request-errors'
 
 // ========== 默认配置 ==========
