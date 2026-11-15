@@ -2,6 +2,9 @@ import { createSSRApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createUnistorage } from 'pinia-plugin-unistorage'
 import App from './App.vue'
+// #ifdef H5
+import './h5/release-enhancements.js'
+// #endif
 
 export function createApp() {
   const app = createSSRApp(App)

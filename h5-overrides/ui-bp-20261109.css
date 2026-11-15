@@ -1,0 +1,12 @@
+@media(min-width:761px){
+ #app .agent-page.brief-page .conversation {width:min(100%,1000px);max-width:none!important;margin:0 auto;box-sizing:border-box;padding:0 26px}
+ #app .agent-page.brief-page .message-row .message-bubble,#app .chat-page .bubble{max-width:min(78%,690px);border-radius:12px}
+ #app .chat-page .msg-list{max-width:none;width:min(100%,1000px);margin:auto;box-sizing:border-box;padding:0 26px}
+}
+.mm-release-bp{margin:12px 16px;color:#202735;box-sizing:border-box}
+.mm-release-bp button{min-height:40px;padding:6px 13px;border:1px solid #6d3748;border-radius:8px;background:#642e3e;color:#fff;cursor:pointer}
+.mm-release-bp [data-panel]{padding:14px;margin-top:8px;border:1px solid #ded1c5;border-radius:12px;background:#fffdfa}
+.mm-release-bp [hidden]{display:none!important}
+.mm-release-bp label{display:block;margin:10px 0}
+.mm-release-bp input{box-sizing:border-box;display:block;width:100%;padding:8px;margin-top:4px;border:1px solid #b1a69a;border-radius:7px;background:#fff;color:#202735}
+.mm-release-bp ul{padding-inline-start:20px}.mm-release-bp li{margin:6px 0}.mm-release-bp li button{margin-left:4px}.mm-release-bp p{line-height:1.5;margin:8px 0}

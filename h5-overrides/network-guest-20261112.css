@@ -1,0 +1,91 @@
+/* 人脉页未登录提示改版 2026-11-12：只作用于 #app .page.network-page .guest-access，不改脚本与数据。
+   与「我的」页未登录卡片同一套样式（深蓝 #1F2430、香槟金 #F1DDB0、酒红 #5A2530）。 */
+
+#app .page.network-page .guest-access {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: auto;
+  max-width: 720px;
+  margin: 20px 16px 0;
+  padding: 26px 20px 22px;
+  border: 0;
+  border-radius: 24px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(231, 224, 210, 0.9), 0 14px 32px rgba(31, 36, 48, 0.08);
+}
+/* 顶部图形：三个相连的金色节点，表示人脉 */
+#app .page.network-page .guest-access::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 30%, #F1DDB0 0 5px, transparent 6px),
+    radial-gradient(circle at 30% 66%, #F1DDB0 0 5px, transparent 6px),
+    radial-gradient(circle at 70% 66%, #F1DDB0 0 5px, transparent 6px),
+    linear-gradient(135deg, #1F2430, #3A2D3A);
+  box-shadow: 0 0 0 5px rgba(241, 221, 176, 0.35);
+}
+#app .page.network-page .guest-kicker {
+  margin: 0;
+  color: #A88A58;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+#app .page.network-page .guest-title {
+  margin-top: 6px;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #1F2430;
+}
+#app .page.network-page .guest-copy {
+  margin: 8px 0 0;
+  color: #6E6A62;
+  font-size: 13px;
+  line-height: 1.7;
+}
+#app .page.network-page .guest-primary,
+#app .page.network-page .guest-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 48px;
+  line-height: 1;
+  padding: 0 16px;
+  margin: 18px 0 0;
+  border: 0;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+}
+#app .page.network-page .guest-primary {
+  background: linear-gradient(120deg, #1F2430, #3A2D3A);
+  color: #F1DDB0;
+  box-shadow: 0 8px 20px rgba(31, 36, 48, 0.22);
+}
+#app .page.network-page .guest-secondary {
+  margin-top: 10px;
+  border: 1px solid #E7E0D2;
+  background: #FFFFFF;
+  color: #1F2430;
+}
+#app .page.network-page .guest-primary::after,
+#app .page.network-page .guest-secondary::after { border: 0; }
+#app .page.network-page .guest-note {
+  margin-top: 14px;
+  color: #A39E94;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+@media (min-width: 752px) {
+  #app .page.network-page .guest-access { margin: 20px auto 0; }
+}

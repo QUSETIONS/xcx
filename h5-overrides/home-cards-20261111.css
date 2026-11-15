@@ -1,0 +1,239 @@
+/* 首页改版 2026-11-11（对话式）：只作用于 #app .home（pages/index/index），不改脚本与数据。
+   结构参考主流 AI 助手 App 的首屏：顶部轻量入口、中部问候、底部快捷提示 + 大输入框。
+   配色沿用人脉页、需求大厅：深蓝 #1F2430、香槟金 #F1DDB0、酒红 #5A2530。 */
+
+#app .home {
+  padding: 8px 16px 10px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(241, 221, 176, 0.38) 0%, rgba(241, 221, 176, 0) 60%),
+    linear-gradient(180deg, #F7F4EE 0%, #F3F0EA 100%);
+}
+
+/* ---------- 顶部：品牌 + 头像 ---------- */
+#app .home .home-header {
+  border-bottom: 0;
+  padding: 4px 2px 10px;
+  align-items: center;
+}
+#app .home .brand-lockup { align-items: center; }
+#app .home .brand-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: #1F2430;
+}
+#app .home .brand-caption { font-size: 11px; color: #8C877E; letter-spacing: 0.1em; }
+#app .home .home-header-action {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #1F2430;
+  color: #F1DDB0;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- 成熟企业合作圈：顶部细长提示条 ---------- */
+#app .home .circle-admission {
+  margin: 0;
+  padding: 10px 12px 10px 14px;
+  border: 0.5px solid rgba(168, 138, 88, 0.35);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  align-items: center;
+}
+#app .home .circle-admission > uni-view { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 8px; }
+#app .home .circle-admission-title {
+  flex: none;
+  color: #5A2530;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+#app .home .circle-admission-copy {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #8C877E;
+  font-size: 11.5px;
+}
+#app .home .circle-admission .mm-chevron { flex: none; margin-left: 8px; border-color: #A88A58; }
+
+/* ---------- 中部：问候区（整页作为对话画布） ---------- */
+#app .home .ai-home-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 22px 0 0;
+}
+#app .home .stage-index { display: none; }
+#app .home .stage-seal {
+  position: static;
+  order: 0;
+  align-self: center;
+  width: 64px;
+  height: 64px;
+  margin: auto 0 0;
+  border-radius: 50%;
+  background: #1F2430;
+  box-shadow: 0 0 0 6px rgba(241, 221, 176, 0.35), 0 10px 24px rgba(31, 36, 48, 0.22);
+  opacity: 1;
+}
+#app .home .stage-seal > div {
+  background-size: 56% !important;
+  background-position: center !important;
+  filter: brightness(0) invert(88%) sepia(18%) saturate(500%) hue-rotate(350deg);
+}
+#app .home .stage-title {
+  order: 1;
+  margin-top: 18px;
+  text-align: center;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #1F2430;
+}
+#app .home .stage-title-accent { font-family: inherit; font-weight: 800; color: #5A2530; }
+#app .home .stage-desc {
+  order: 2;
+  align-self: center;
+  width: auto;
+  max-width: 300px;
+  margin: 10px 0 auto;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #6E6A62;
+}
+
+/* ---------- 底部：快捷提示（横向滑动） ---------- */
+#app .home .brief-examples {
+  order: 3;
+  display: flex;
+  gap: 8px;
+  margin: 24px -16px 0;
+  padding: 2px 16px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#app .home .brief-examples::-webkit-scrollbar { display: none; }
+#app .home .brief-examples-label { display: none; }
+#app .home .brief-example {
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  margin: 0;
+  padding: 9px 14px 9px 12px;
+  border: 0.5px solid #E7E0D2;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(31, 36, 48, 0.05);
+  color: #1F2430;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#app .home .brief-example::before {
+  content: "✦";
+  margin-right: 6px;
+  color: #A88A58;
+  font-size: 11px;
+}
+#app .home .brief-example .mm-chevron { display: none; }
+
+/* ---------- 底部：大输入框 ---------- */
+#app .home .brief-launcher {
+  order: 4;
+  margin: 0;
+  padding: 6px 8px 8px 16px;
+  border: 1px solid #E7E0D2;
+  border-radius: 24px;
+  background: #FFFFFF;
+  box-shadow: 0 10px 30px rgba(31, 36, 48, 0.10);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+#app .home .brief-launcher:focus-within {
+  border-color: #A88A58;
+  box-shadow: 0 0 0 3px rgba(241, 221, 176, 0.45), 0 10px 30px rgba(31, 36, 48, 0.10);
+}
+#app .home .brief-launcher::before,
+#app .home .brief-launcher::after { display: none; }
+#app .home .brief-launcher-heading { display: none; }
+#app .home .brief-launcher-input {
+  margin: 0;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+}
+#app .home .brief-launcher-input .uni-input-wrapper { height: 100%; }
+#app .home .brief-launcher-input .uni-input-placeholder.brief-launcher-placeholder {
+  color: #A39E94;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+#app .home .brief-launcher-foot {
+  margin: 0;
+  align-items: center;
+  color: #B5AFA4;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+#app .home .brief-launcher-send {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #1F2430;
+  color: #F1DDB0;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+#app .home .brief-launcher-send:active { background: #5A2530; }
+#app .home .brief-launcher-send .mm-chevron { border-color: #F1DDB0; margin-left: 8px; }
+
+/* ---------- 输入框下方的说明 ---------- */
+#app .home .home-hint {
+  justify-content: center;
+  width: 100%;
+  max-width: 720px;
+  margin: 8px auto 0;
+  padding: 0 12px;
+  color: #A39E94;
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+#app .home .home-hint-mark { display: none; }
+
+/* 首页本身就是对话入口，右下角的 AI 助手浮层与输入框重叠，在首页隐藏（其他页面不变） */
+#app .home .ai-floating-entry { display: none; }
+
+@media (max-width: 360px) {
+  #app .home .stage-title { font-size: 21px; }
+  #app .home .stage-seal { width: 56px; height: 56px; }
+  #app .home .brief-launcher-input .uni-input-placeholder.brief-launcher-placeholder { font-size: 13px; }
+  #app .home .circle-admission-copy { display: none; }
+}
+
+/* 矮屏（如 iPhone SE）：问候区收紧，保证输入框在首屏 */
+@media (max-height: 640px) {
+  #app .home .ai-home-stage { padding-top: 14px; }
+  #app .home .stage-seal { width: 46px; height: 46px; box-shadow: 0 0 0 4px rgba(241, 221, 176, 0.35); }
+  #app .home .stage-title { margin-top: 12px; font-size: 20px; }
+  #app .home .stage-desc { font-size: 12px; line-height: 1.6; }
+  #app .home .brief-examples { margin-top: 14px; }
+  #app .home .brief-launcher-input { height: 56px; }
+  #app .home .home-hint { display: none; }
+}

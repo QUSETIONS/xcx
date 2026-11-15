@@ -1,0 +1,239 @@
+/* 需求对话页改版 2026-11-12：只作用于 #app 下的 .agent-page.brief-page（pages/agent/index），不改脚本与数据。
+   聊天 App 式布局：左侧 AI 白气泡 + 头像，右侧用户深蓝气泡，底部浮起的大输入框。
+   配色：深蓝 #1F2430、香槟金 #F1DDB0、酒红 #5A2530、底色 #F4F1EA。 */
+
+#app uni-page-body .agent-page.brief-page { background: #F4F1EA; }
+
+/* ---------- 顶部说明：收紧，去掉英文标签 ---------- */
+#app uni-page-body .agent-page.brief-page .agent-header {
+  align-items: center;
+  padding: 12px 16px 12px;
+  border: 0;
+  background: #F4F1EA;
+  box-shadow: 0 0.5px 0 rgba(31, 36, 48, 0.08);
+}
+#app uni-page-body .agent-page.brief-page .agent-document-index,
+#app uni-page-body .agent-page.brief-page .agent-eyebrow { display: none; }
+#app uni-page-body .agent-page.brief-page .agent-title {
+  margin: 0;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #1F2430;
+}
+#app uni-page-body .agent-page.brief-page .agent-subtitle {
+  margin-top: 3px;
+  color: #8C877E;
+  font-size: 12px;
+}
+#app uni-page-body .agent-page.brief-page .clear-button {
+  padding: 5px 12px;
+  border: 1px solid #E7E0D2;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #5A2530;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- 消息区 ---------- */
+#app uni-page-body .agent-page.brief-page .message-scroll { background: #F4F1EA; }
+#app uni-page-body .agent-page.brief-page .conversation {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 14px 18px;
+}
+#app uni-page-body .agent-page.brief-page .message-label { display: none; }
+
+/* AI 消息：左侧头像 + 白色气泡 */
+#app uni-page-body .agent-page.brief-page .message-row.assistant {
+  display: flex;
+  align-items: flex-start;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+#app uni-page-body .agent-page.brief-page .message-row.assistant .message-avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 8px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1F2430, #3A2D3A);
+  color: #F1DDB0;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(31, 36, 48, 0.18);
+}
+#app uni-page-body .agent-page.brief-page .message-row.assistant .message-content {
+  flex: 1;
+  min-width: 0;
+  max-width: calc(100% - 40px);
+}
+#app uni-page-body .agent-page.brief-page .message-row.assistant .message-bubble {
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 4px 18px 18px 18px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(231, 224, 210, 0.9), 0 4px 14px rgba(31, 36, 48, 0.05);
+  color: #1F2430;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+/* 用户消息：右侧深蓝气泡，不显示自己的头像 */
+#app uni-page-body .agent-page.brief-page .message-row.user {
+  justify-content: flex-end;
+  margin: 0 0 14px;
+}
+#app uni-page-body .agent-page.brief-page .message-row.user .message-avatar { display: none; }
+#app uni-page-body .agent-page.brief-page .message-row.user .message-content {
+  align-items: flex-end;
+  max-width: 82%;
+}
+#app uni-page-body .agent-page.brief-page .message-row.user .message-bubble {
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 18px 4px 18px 18px;
+  background: linear-gradient(135deg, #1F2430, #3A2D3A);
+  box-shadow: 0 4px 14px rgba(31, 36, 48, 0.16);
+  color: #FFFFFF;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+#app uni-page-body .agent-page.brief-page .message-row.user .message-bubble * { color: inherit; }
+#app uni-page-body .agent-page.brief-page .message-bubble.error {
+  background: #FBEDEE;
+  color: #9E3B3B;
+}
+
+/* 下一步卡片 */
+#app uni-page-body .agent-page.brief-page .result-ready-action {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(231, 224, 210, 0.9), 0 8px 20px rgba(31, 36, 48, 0.07);
+}
+#app uni-page-body .agent-page.brief-page .result-ready-label { display: none; }
+#app uni-page-body .agent-page.brief-page .result-ready-title {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1F2430;
+}
+#app uni-page-body .agent-page.brief-page .result-ready-desc { margin-top: 4px; color: #6E6A62; font-size: 12.5px; line-height: 1.6; }
+#app uni-page-body .agent-page.brief-page .result-ready-actions { align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+#app uni-page-body .agent-page.brief-page .result-ready-detail, #app uni-page-body .agent-page.brief-page .result-ready-primary { white-space: nowrap; }
+#app uni-page-body .agent-page.brief-page .result-ready-detail { color: #8C877E; font-size: 12.5px; border-bottom-color: #D9CFBB; }
+#app uni-page-body .agent-page.brief-page .result-ready-primary {
+  align-items: center;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #1F2430;
+  color: #F1DDB0;
+  font-size: 13px;
+  font-weight: 600;
+}
+#app uni-page-body .agent-page.brief-page .result-ready-primary .mm-chevron { border-color: #F1DDB0; }
+
+/* ---------- 快捷提示 ---------- */
+#app uni-page-body .agent-page.brief-page .quick-prompts {
+  padding: 8px 14px 4px;
+  border: 0;
+  background: #F4F1EA;
+}
+#app uni-page-body .agent-page.brief-page .quick-prompt {
+  margin-right: 8px;
+  padding: 7px 12px;
+  border: 0.5px solid #E7E0D2;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #1F2430;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+#app uni-page-body .agent-page.brief-page .quick-prompt::before {
+  content: "✦ ";
+  color: #A88A58;
+  font-size: 10px;
+}
+
+/* ---------- 输入区：浮起的大圆角卡片 ---------- */
+#app uni-page-body .agent-page.brief-page .composer {
+  margin: 6px 12px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px 12px 10px;
+  border: 1px solid #E7E0D2;
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-shadow: 0 10px 28px rgba(31, 36, 48, 0.10);
+}
+#app uni-page-body .agent-page.brief-page .composer:focus-within {
+  border-color: #A88A58;
+  box-shadow: 0 0 0 3px rgba(241, 221, 176, 0.45), 0 10px 28px rgba(31, 36, 48, 0.10);
+}
+#app uni-page-body .agent-page.brief-page .composer-tools { gap: 6px; margin-bottom: 4px; }
+#app uni-page-body .agent-page.brief-page .attach-trigger {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #F4ECDA;
+  color: #5A2530;
+  font-size: 12px;
+  font-weight: 600;
+}
+#app uni-page-body .agent-page.brief-page .attachment-hint { color: #B5AFA4; font-size: 11px; }
+#app uni-page-body .agent-page.brief-page .composer-input {
+  min-height: 48px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1F2430;
+  font-size: 15px;
+}
+#app uni-page-body .agent-page.brief-page .composer-placeholder { color: #A39E94; font-size: 14px; }
+#app uni-page-body .agent-page.brief-page .composer-bottom { margin-top: 4px; }
+#app uni-page-body .agent-page.brief-page .composer-hint { color: #B5AFA4; font-size: 11px; }
+#app uni-page-body .agent-page.brief-page .send-button {
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #EEE9DF;
+  color: #A39E94;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+#app uni-page-body .agent-page.brief-page .send-button.active {
+  border-radius: 999px;
+  background: #1F2430;
+  color: #F1DDB0;
+  box-shadow: 0 6px 14px rgba(31, 36, 48, 0.22);
+}
+#app uni-page-body .agent-page.brief-page .send-button.active .mm-chevron { border-color: #F1DDB0; }
+
+/* 矮屏：输入区收紧，给消息多留空间 */
+@media (max-height: 640px) {
+  #app uni-page-body .agent-page.brief-page .composer-input { min-height: 36px; }
+  #app uni-page-body .agent-page.brief-page .attachment-hint { display: none; }
+  #app uni-page-body .agent-page.brief-page .agent-subtitle { display: none; }
+}

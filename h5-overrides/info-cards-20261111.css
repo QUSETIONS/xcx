@@ -1,0 +1,252 @@
+/* 资讯页改版 2026-11-11：只作用于 #app .information-page（pages/information/index），不改脚本与数据。
+   配色沿用人脉页、需求大厅、首页：深蓝 #1F2430、香槟金 #F1DDB0、酒红 #5A2530、底色 #F4F1EA。 */
+
+#app .information-page {
+  background: #F4F1EA;
+  padding: 0 16px 96px;
+}
+
+/* ---------- 页头 ---------- */
+#app .information-page .news-half { padding-top: 12px; }
+#app .information-page .news-header { padding: 0 2px 4px; border: 0; }
+#app .information-page .news-header-main { align-items: center; }
+#app .information-page .page-title {
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: #1F2430;
+  letter-spacing: 0.02em;
+}
+#app .information-page .refresh-button {
+  height: 34px;
+  line-height: 34px;
+  padding: 0 16px;
+  border: 1px solid #E7E0D2;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #1F2430;
+  font-size: 13px;
+  font-weight: 600;
+}
+#app .information-page .refresh-button::after { border: 0; }
+#app .information-page .today {
+  margin-top: 8px;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5A2530;
+}
+#app .information-page .news-subtitle {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #EFE5CF;
+  color: #6E5A3A;
+  font-size: 11.5px;
+}
+
+/* ---------- 区块标题（快讯与活动通用） ---------- */
+#app .information-page .section-heading { align-items: center; margin-bottom: 12px; }
+#app .information-page .section-title {
+  padding-left: 10px;
+  border-left: 3px solid #A88A58;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #1F2430;
+}
+#app .information-page .section-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #F4ECDA;
+  color: #8C6E3E;
+  font-size: 11px;
+}
+
+/* ---------- 行业快讯面板 ---------- */
+#app .information-page .news-panel {
+  margin-top: 16px;
+  padding: 18px 16px 8px;
+  border: 0;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(231, 224, 210, 0.9), 0 10px 26px rgba(31, 36, 48, 0.07);
+}
+#app .information-page .editorial-note {
+  margin: 0 0 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #F8F5EF;
+  color: #7A746A;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+#app .information-page .news-item {
+  padding: 14px 0;
+  border-bottom: 0.5px solid #EFE9DD;
+  text-align: left;
+}
+#app .information-page .news-item:last-child { border-bottom: 0; }
+#app .information-page .news-item::after { border: 0; }
+#app .information-page .news-meta {
+  align-items: center;
+  gap: 8px;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 11.5px;
+  color: #8C877E;
+}
+#app .information-page .news-meta > *:first-child {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #1F2430;
+  color: #F1DDB0;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#app .information-page .news-title {
+  margin-top: 8px;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #1F2430;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#app .information-page .news-summary {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6E6A62;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- 活动 ---------- */
+#app .information-page .activities-half {
+  margin-top: 26px;
+  padding-top: 0;
+  border-top: 0;
+}
+#app .information-page .activity-list { gap: 12px; }
+#app .information-page .activity-card {
+  align-items: stretch;
+  padding: 12px;
+  border: 0;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(231, 224, 210, 0.9), 0 8px 22px rgba(31, 36, 48, 0.06);
+}
+#app .information-page .activity-cover {
+  width: 100px;
+  height: auto;
+  min-height: 128px;
+  border: 0;
+  border-radius: 14px;
+}
+#app .information-page .activity-poster {
+  justify-content: flex-end;
+  padding: 11px;
+  background: linear-gradient(150deg, #1F2430 0%, #2B2533 55%, #5A2530 100%);
+}
+#app .information-page .activity-poster::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(241, 221, 176, 0.35) 0%, rgba(241, 221, 176, 0) 70%);
+  pointer-events: none;
+}
+#app .information-page .activity-card:nth-child(3n+2) .activity-poster {
+  background: linear-gradient(150deg, #24343A 0%, #2B3A3C 55%, #3F5A4E 100%);
+}
+#app .information-page .activity-card:nth-child(3n) .activity-poster {
+  background: linear-gradient(150deg, #2A2430 0%, #3A2D3A 50%, #7A5A33 100%);
+}
+#app .information-page .activity-badge {
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(241, 221, 176, 0.92);
+  color: #1F2430;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+#app .information-page .poster-kicker { display: none; }
+#app .information-page .poster-topic {
+  position: relative;
+  z-index: 1;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #F1DDB0;
+}
+#app .information-page .poster-city {
+  position: relative;
+  z-index: 1;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11.5px;
+}
+#app .information-page .poster-city::before { content: "◉ "; font-size: 9px; color: #F1DDB0; }
+#app .information-page .activity-copy { min-width: 0; margin-left: 2px; }
+#app .information-page .activity-title {
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #1F2430;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#app .information-page .activity-desc {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #6E6A62;
+}
+#app .information-page .activity-bottom { padding-top: 8px; gap: 8px; }
+#app .information-page .activity-meta { gap: 4px; font-size: 11.5px; line-height: 1.5; color: #8C877E; }
+#app .information-page .activity-category {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #F3E3E5;
+  color: #5A2530;
+  font-size: 11px;
+  font-weight: 600;
+}
+#app .information-page .join-button {
+  align-self: flex-start;
+  height: 32px;
+  line-height: 32px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #1F2430;
+  color: #F1DDB0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+#app .information-page .join-button::after { border: 0; }
+
+@media (max-width: 360px) {
+  #app .information-page .activity-cover { width: 88px; }
+  #app .information-page .poster-topic { font-size: 13px; }
+  #app .information-page .activity-poster { padding: 10px; }
+}

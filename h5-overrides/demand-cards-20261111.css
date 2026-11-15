@@ -1,0 +1,112 @@
+/* 需求大厅 H5：与人脉页同一套深蓝 / 香槟金 / 酒红配色，白底圆角卡片。只作用于 .demand-page。 */
+#app .demand-page{background:#F4F1EA}
+
+/* 页头 */
+#app .demand-page .header{align-items:center;min-height:0;padding-top:10px;padding-bottom:8px;border-bottom:0}
+#app .demand-page .header-eyebrow{display:none}
+#app .demand-page .header-title{font-size:22px;line-height:1.3;color:#16191B}
+#app .demand-page .header-actions{display:flex;align-items:center;gap:8px}
+#app .demand-page .header-action{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 14px;box-sizing:border-box;border:0;border-radius:19px;background:#1F2430;color:#F1DDB0;font-size:14px;font-weight:600;box-shadow:0 4px 12px rgba(31,36,48,.18)}
+#app .demand-page .header-action uni-text{color:#F1DDB0;font-weight:600}
+#app .demand-page .header-action .icon-sm{width:14px;height:14px;filter:brightness(0) invert(.9) sepia(.4)}
+#app .demand-page .demand-ai-inline{min-height:38px!important;padding:0 14px!important;border:1px solid #D9CFBB!important;border-radius:19px!important;background:#fff!important;color:#5A2530!important;font-size:14px!important}
+
+/* 找需求 / 找企业 */
+#app .demand-page .directory-tabs{display:flex;gap:4px;margin-top:4px;padding:4px;border:0;border-radius:12px;background:#E9E3D6}
+#app .demand-page .directory-tabs uni-button{flex:1;min-height:38px;margin:0;padding:0;border:0;border-radius:9px;background:transparent;color:#5E6264;font-size:15px;font-weight:600;line-height:38px}
+#app .demand-page .directory-tabs uni-button::after{display:none}
+#app .demand-page .directory-tabs uni-button.selected{background:#fff;color:#16191B;box-shadow:0 1px 3px rgba(22,25,27,.10)}
+
+/* 搜索 */
+#app .demand-page .search-row{display:flex;align-items:center;gap:0;margin-top:12px;padding:4px 4px 4px 14px;box-sizing:border-box;border:1px solid #DDD3C0;border-radius:24px;background:#fff}
+#app .demand-page .search-row .search-box{flex:1;min-width:0;min-height:38px;padding:0;border:0;background:transparent}
+#app .demand-page .search-row .search-input{font-size:15px;color:#16191B}
+#app .demand-page .search-row .uni-input-placeholder{color:#8C877E}
+#app .demand-page .search-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:64px;min-height:38px;padding:0 16px;box-sizing:border-box;border-radius:19px;background:#1F2430;color:#F1DDB0;font-size:14px;font-weight:600}
+
+/* 四个主筛选 */
+#app .demand-page .filter-bar{display:flex;gap:8px;margin-top:10px!important;border:0;background:transparent}
+#app .demand-page .filter-bar .filter-item{flex:1;display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:38px!important;padding:0 6px!important;border:1px solid #DDD3C0;border-radius:19px;background:#fff;color:#33373A!important;font-size:13px;font-weight:600;white-space:nowrap}
+#app .demand-page .filter-bar .filter-item uni-text{color:inherit}
+
+/* 录入合作项目：页面视觉焦点 */
+#app .demand-page .project-entry{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0!important;padding:18px 18px;border:0;border-radius:16px;background:linear-gradient(120deg,#1F2430 0%,#2B2533 55%,#5A2530 100%);box-shadow:0 8px 22px rgba(31,36,48,.22)}
+#app .demand-page .project-entry::before{content:'';position:absolute;right:-40px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(241,221,176,.30) 0%,rgba(241,221,176,0) 70%);pointer-events:none}
+#app .demand-page .project-entry::after{content:'';position:absolute;left:18px;right:18px;bottom:0;height:2px;background:linear-gradient(90deg,rgba(241,221,176,0),rgba(241,221,176,.55),rgba(241,221,176,0))}
+#app .demand-page .project-entry>uni-view{position:relative;z-index:1;min-width:0}
+#app .demand-page .project-entry-title{display:block;font-size:17px;font-weight:700;color:#F1DDB0;letter-spacing:.02em}
+#app .demand-page .project-entry-sub{display:block;margin-top:5px;font-size:12px;line-height:1.5;color:rgba(255,255,255,.72)}
+#app .demand-page .project-entry>uni-text{position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:rgba(241,221,176,.16);color:#F1DDB0;font-size:20px}
+
+/* 公开项目 */
+#app .demand-page .public-projects{margin:12px 0 0!important;padding:14px 16px 12px;border:1px solid #E7E0D2;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(22,25,27,.04)}
+#app .demand-page .public-heading{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#16191B}
+#app .demand-page .public-heading::before{content:'';width:4px;height:15px;border-radius:2px;background:linear-gradient(#D5BD8A,#A88A58)}
+#app .demand-page .public-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #F0EBE1}
+#app .demand-page .public-row>uni-text:first-child{flex:1;min-width:0;font-size:14px;line-height:1.45;font-weight:600;color:#16191B}
+#app .demand-page .public-meta{flex:0 0 auto;max-width:46%;font-size:12px;line-height:1.5;color:#8C877E;text-align:right}
+#app .demand-page .public-compact-action{display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;margin-top:10px;border:1px solid #D9CFBB;border-radius:19px;background:#FAF8F3;color:#5A2530;font-size:13px;font-weight:600}
+
+/* 合作目的 / 合作方向 / 保存筛选 */
+#app .demand-page .advanced-filters{margin-top:12px}
+#app .demand-page .intent-row{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#app .demand-page .intent-label,#app .demand-page .recommend-title{flex:0 0 auto;writing-mode:horizontal-tb;width:auto;font-size:13px;font-weight:700;color:#16191B;letter-spacing:0}
+#app .demand-page .intent-chip,#app .demand-page .hot-tag{display:inline-flex;align-items:center;flex:0 0 auto;min-height:32px;padding:0 13px;box-sizing:border-box;border:1px solid #E1D8C6;border-radius:16px;background:#fff;color:#33373A;font-size:13px}
+#app .demand-page .intent-chip.active,#app .demand-page .hot-tag.active{border-color:#1F2430;background:#1F2430;color:#F1DDB0;font-weight:600}
+#app .demand-page .recommend-tags{margin-top:12px}
+#app .demand-page .recommend-title{display:block;margin-bottom:8px}
+#app .demand-page .tags-wrap{display:flex;flex-wrap:wrap;gap:8px}
+#app .demand-page .saved-toolbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border:1px dashed #D9CFBB;border-radius:12px;background:rgba(255,255,255,.6)}
+#app .demand-page .saved-toolbar-copy{flex:1;min-width:0}
+#app .demand-page .saved-toolbar-title{font-size:13px;font-weight:700;color:#16191B}
+#app .demand-page .saved-toolbar-desc{font-size:12px;color:#6F6A61}
+#app .demand-page .saved-toolbar-action{flex:0 0 auto;padding:5px 11px;border-radius:14px;background:#1F2430;color:#F1DDB0;font-size:12px;font-weight:600}
+#app .demand-page .saved-toolbar-action.muted{background:transparent;color:#6F6A61;border:1px solid #E1D8C6}
+
+/* 需求卡片 */
+#app .demand-page .demand-list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+#app .demand-page .demand-item{margin:0!important;padding:16px;border:1px solid #E7E0D2;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(22,25,27,.04)}
+#app .demand-page .item-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#app .demand-page .item-origin{display:flex;align-items:center;gap:10px;min-width:0}
+#app .demand-page .company-mark{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border:0;border-radius:50%;color:#fff!important;font-size:17px;font-weight:700;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+#app .demand-page .company-mark.brand-0{background:linear-gradient(135deg,#5A2530,#8A4452)}
+#app .demand-page .company-mark.brand-1{background:linear-gradient(135deg,#1F2430,#46506A)}
+#app .demand-page .company-mark.brand-2{background:linear-gradient(135deg,#8A6A35,#C9A867)}
+#app .demand-page .company-mark.brand-3{background:linear-gradient(135deg,#3F5A45,#6E8C72)}
+#app .demand-page .origin-copy{min-width:0}
+#app .demand-page .item-company{display:block;overflow:hidden;font-size:14px;font-weight:700;color:#16191B;white-space:nowrap;text-overflow:ellipsis}
+#app .demand-page .item-region{display:block;margin-top:2px;font-size:12px;color:#8C877E}
+#app .demand-page .match-badge{display:inline-flex;align-items:baseline;gap:3px;flex:0 0 auto;padding:4px 10px;border-radius:14px;background:#F6EEDC;color:#7A5A22}
+#app .demand-page .match-badge uni-text:first-child{font-size:15px;font-weight:800;color:#5A2530}
+#app .demand-page .match-badge uni-text:last-child{font-size:11px;font-weight:600}
+#app .demand-page .item-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:12px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;font-size:17px;line-height:1.45;font-weight:700;color:#16191B}
+#app .demand-page .item-tag-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+#app .demand-page .item-cat-tag{padding:3px 9px;border:0;border-radius:5px;background:#1F2430;color:#F1DDB0;font-size:12px;font-weight:600;line-height:1.5}
+#app .demand-page .item-quote-tag{padding:2px 9px;border:1px solid #C9A8AE;border-radius:5px;background:#fff;color:#5A2530;font-size:12px;font-weight:600;line-height:1.5}
+#app .demand-page .item-time{margin-left:auto;font-size:12px;color:#8C877E}
+#app .demand-page .item-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #F0EBE1}
+#app .demand-page .item-stats{display:flex;align-items:baseline;gap:16px}
+#app .demand-page .stat-box{display:inline-flex;align-items:baseline;gap:4px;min-width:0;padding:0;border:0;background:transparent}
+#app .demand-page .stat-val{font-size:15px;font-weight:700;color:#16191B}
+#app .demand-page .stat-label{font-size:12px;color:#8C877E}
+#app .demand-page .heat-indicator{padding:3px 10px;border-radius:12px;background:#F1EDE4;color:#6F6A61;font-size:12px;font-weight:600}
+#app .demand-page .heat-indicator.heat-hot,#app .demand-page .heat-indicator.heat-high{background:linear-gradient(135deg,#5A2530,#8A4452);color:#fff}
+#app .demand-page .heat-indicator.heat-warm,#app .demand-page .heat-indicator.heat-medium{background:#F6EEDC;color:#7A5A22}
+#app .demand-page .sample-tag{padding:2px 7px;border-radius:4px;background:#5A2530;color:#fff;font-size:11px;font-weight:600}
+#app .demand-page .end{color:#A39E94;font-size:12px}
+
+/* 间距收紧、统计与响应徽标改为横排 */
+#app .demand-page .header,#app .demand-page .directory-tabs,#app .demand-page .search-row,#app .demand-page .filter-bar{margin-bottom:0!important}
+#app .demand-page .directory-tabs{margin-top:6px!important}
+#app .demand-page .search-row{margin-top:10px!important}
+#app .demand-page .list-scroll{border-top:0!important;margin-top:4px}
+#app .demand-page .match-badge,#app .demand-page .stat-box{flex-direction:row!important}
+#app .demand-page .public-meta{white-space:normal}
+#app .demand-page .public-row{padding-right:2px}
+#app .demand-page .public-row{flex-direction:column;align-items:stretch;gap:3px}
+#app .demand-page .public-meta{max-width:none;text-align:left}
+@media(max-width:360px){
+ #app .demand-page .filter-bar{gap:5px}
+ #app .demand-page .filter-bar .filter-item{padding:0 3px!important;font-size:12px}
+ #app .demand-page .filter-bar .filter-arrow{display:none}
+}

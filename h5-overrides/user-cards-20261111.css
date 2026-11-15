@@ -1,0 +1,376 @@
+/* 「我的」页改版 2026-11-11：只作用于 #app .page.account-page（pages/user/index），不改脚本与数据。
+   配色沿用人脉、需求、首页、资讯：深蓝 #1F2430、香槟金 #F1DDB0、酒红 #5A2530、底色 #F4F1EA。 */
+
+#app .page.account-page {
+  background: #F4F1EA;
+  padding: 12px 16px 110px;
+}
+
+/* ---------- 个人档案：深色渐变名片 ---------- */
+#app .page.account-page .header {
+  position: relative;
+  overflow: hidden;
+  align-items: center;
+  padding: 20px 18px;
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #1F2430 0%, #2B2533 55%, #5A2530 100%);
+  box-shadow: 0 12px 28px rgba(31, 36, 48, 0.2);
+}
+#app .page.account-page .header::before {
+  content: "";
+  position: absolute;
+  right: -50px;
+  top: -70px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(241, 221, 176, 0.3) 0%, rgba(241, 221, 176, 0) 70%);
+  pointer-events: none;
+}
+#app .page.account-page .header > uni-view:first-child { position: relative; z-index: 1; flex: 1; min-width: 0; }
+#app .page.account-page .account-index { display: none; }
+#app .page.account-page .page-kicker {
+  margin: 0;
+  color: #F1DDB0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+#app .page.account-page .page-title {
+  margin-top: 4px;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: #FFFFFF !important;
+}
+#app .page.account-page .page-subtitle {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+}
+#app .page.account-page .avatar-box {
+  position: relative;
+  z-index: 1;
+  order: -1;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  margin-right: 14px;
+  border: 2px solid rgba(241, 221, 176, 0.75);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #F1DDB0, #C9A86A);
+  color: #1F2430;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- 通用白卡片 ---------- */
+#app .page.account-page .identity-summary,
+#app .page.account-page .profile-completion,
+#app .page.account-page .ai-plan-entry,
+#app .page.account-page .intake-entry,
+#app .page.account-page .work-entry,
+#app .page.account-page .dashboard-entry,
+#app .page.account-page .settings-entry {
+  align-items: center;
+  margin: 10px 0 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(231, 224, 210, 0.9), 0 6px 18px rgba(31, 36, 48, 0.05);
+}
+
+/* 当前工作身份 */
+#app .page.account-page .identity-summary { margin-top: 12px; }
+#app .page.account-page .identity-summary-label { color: #A88A58; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; }
+#app .page.account-page .identity-summary-title {
+  margin-top: 4px;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1F2430;
+}
+#app .page.account-page .identity-summary-desc { margin-top: 3px; color: #8C877E; font-size: 12px; }
+
+/* 右侧操作文字统一为胶囊 */
+#app .page.account-page .identity-summary-action,
+#app .page.account-page .entry-action,
+#app .page.account-page .work-entry-action,
+#app .page.account-page .ai-plan-entry > uni-text:last-child {
+  flex: none;
+  margin-left: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #F4ECDA;
+  color: #5A2530;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 资料完整度 */
+#app .page.account-page .completion-ring {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: 12px;
+  border: 3px solid #A88A58;
+  border-radius: 50%;
+  background: #FBF7EE;
+  color: #5A2530;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+#app .page.account-page .completion-copy { flex: 1; min-width: 0; }
+#app .page.account-page .completion-title { font-size: 15px; font-weight: 700; color: #1F2430; }
+#app .page.account-page .completion-desc { margin-top: 2px; color: #8C877E; font-size: 12px; }
+
+/* ---------- 会员卡 ---------- */
+#app .page.account-page .access-card {
+  position: relative;
+  overflow: hidden;
+  margin-top: 12px;
+  padding: 18px;
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #1F2430 0%, #262B38 60%, #3A2D3A 100%);
+  box-shadow: 0 12px 28px rgba(31, 36, 48, 0.22);
+}
+#app .page.account-page .access-card::before {
+  content: "";
+  position: absolute;
+  left: -40px;
+  bottom: -80px;
+  width: 220px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(241, 221, 176, 0.18) 0%, rgba(241, 221, 176, 0) 70%);
+  pointer-events: none;
+}
+#app .page.account-page .access-card > uni-view { position: relative; z-index: 1; }
+#app .page.account-page .access-kicker {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  color: rgba(241, 221, 176, 0.85);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+#app .page.account-page .access-arrow { border-color: #F1DDB0; }
+#app .page.account-page .access-card-main { margin-top: 10px; }
+#app .page.account-page .access-tier {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #F1DDB0;
+}
+#app .page.account-page .access-copy { margin-top: 4px; color: rgba(255, 255, 255, 0.66); font-size: 12px; }
+#app .page.account-page .access-card-stats {
+  margin-top: 14px;
+  padding: 12px 0 0;
+  border-top: 0.5px solid rgba(241, 221, 176, 0.25);
+}
+#app .page.account-page .access-card-stats { justify-content: space-between; gap: 10px; }
+#app .page.account-page .access-card-stats > uni-view { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: flex-start; }
+#app .page.account-page .access-card-stats > uni-view:nth-child(2) { flex-grow: 1.4; }
+#app .page.account-page .access-card-stats > uni-view > uni-text:first-child {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#app .page.account-page .access-card-stats > uni-view > uni-text:last-child {
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+}
+
+/* ---------- 入口卡片 ---------- */
+#app .page.account-page .ai-plan-entry { margin-top: 12px; }
+#app .page.account-page .ai-plan-entry > uni-view { flex: 1; min-width: 0; }
+#app .page.account-page .entry-title,
+#app .page.account-page .work-entry-title {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1F2430;
+}
+#app .page.account-page .entry-desc,
+#app .page.account-page .work-entry-desc {
+  margin-top: 3px;
+  color: #8C877E;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#app .page.account-page .entry-copy,
+#app .page.account-page .work-entry-copy { flex: 1; min-width: 0; }
+#app .page.account-page .entry-mark,
+#app .page.account-page .work-entry-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-right: 5px;
+  border-radius: 12px;
+  background: #F4ECDA;
+}
+#app .page.account-page .entry-mark .mm-mark { border-color: #A88A58; }
+#app .page.account-page .work-entry-icon uni-image { width: 20px; height: 20px; }
+#app .page.account-page .network-entry .work-entry-icon { background: #E6E8EE; }
+#app .page.account-page .provider-entry .work-entry-icon { background: #F3E3E5; }
+
+/* ---------- 企业服务推广 ---------- */
+#app .page.account-page .service-promotion {
+  position: relative;
+  overflow: hidden;
+  margin: 12px 0 2px;
+  padding: 18px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #3E1922 0%, #5A2530 60%, #6E3A2E 100%);
+  box-shadow: 0 12px 28px rgba(90, 37, 48, 0.22);
+}
+#app .page.account-page .service-promotion::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -60px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(241, 221, 176, 0.28) 0%, rgba(241, 221, 176, 0) 70%);
+  pointer-events: none;
+}
+#app .page.account-page .promotion-kicker { position: relative; z-index: 1; color: rgba(241, 221, 176, 0.85); font-size: 11.5px; }
+#app .page.account-page .promotion-title { position: relative; z-index: 1; font-size: 18px; font-weight: 800; line-height: 1.4; }
+#app .page.account-page .promotion-desc { position: relative; z-index: 1; color: rgba(255, 255, 255, 0.7); font-size: 12.5px; }
+#app .page.account-page .promotion-action {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin-top: 14px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #F1DDB0;
+  color: #3E1922;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- 数据看板 ---------- */
+#app .page.account-page .dashboard-copy { flex: 1; min-width: 0; }
+#app .page.account-page .entry-kicker { color: #A88A58; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; }
+#app .page.account-page .dashboard-title {
+  margin-top: 3px;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1F2430;
+}
+#app .page.account-page .dashboard-desc { margin-top: 3px; color: #8C877E; font-size: 12px; }
+#app .page.account-page .dashboard-entry uni-image {
+  flex: none;
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border-radius: 12px;
+  background: #E6E8EE;
+}
+
+/* ---------- 设置与退出 ---------- */
+#app .page.account-page .account-actions { margin-top: 2px; border-top: 0; }
+#app .page.account-page .settings-entry { justify-content: space-between; }
+#app .page.account-page .settings-entry > uni-text:first-child { font-size: 15px; font-weight: 700; color: #1F2430; }
+#app .page.account-page .settings-entry > uni-text:last-child { color: #8C877E; font-size: 12px; }
+#app .page.account-page .logout-entry {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid rgba(158, 59, 59, 0.3);
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #9E3B3B;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------- 未登录 ---------- */
+#app .page.account-page .guest-access {
+  position: relative;
+  overflow: hidden;
+  margin-top: 8px;
+  padding: 26px 20px 22px;
+  border: 0;
+  border-radius: 24px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(231, 224, 210, 0.9), 0 14px 32px rgba(31, 36, 48, 0.08);
+}
+#app .page.account-page .guest-access::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 38%, #F1DDB0 0 9px, transparent 10px),
+    radial-gradient(ellipse at 50% 100%, #F1DDB0 0 17px, transparent 18px),
+    linear-gradient(135deg, #1F2430, #3A2D3A);
+  box-shadow: 0 0 0 5px rgba(241, 221, 176, 0.35);
+}
+#app .page.account-page .guest-kicker { color: #A88A58; font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; }
+#app .page.account-page .guest-title {
+  margin-top: 6px;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #1F2430;
+}
+#app .page.account-page .guest-copy { margin-top: 8px; color: #6E6A62; font-size: 13px; line-height: 1.7; }
+#app .page.account-page .guest-primary,
+#app .page.account-page .guest-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 48px;
+  line-height: 1;
+  padding: 0 16px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+}
+#app .page.account-page .guest-primary {
+  background: linear-gradient(120deg, #1F2430, #3A2D3A);
+  color: #F1DDB0;
+  box-shadow: 0 8px 20px rgba(31, 36, 48, 0.22);
+}
+#app .page.account-page .guest-secondary {
+  margin-top: 10px;
+  border: 1px solid #E7E0D2;
+  background: #FFFFFF;
+  color: #1F2430;
+}
+#app .page.account-page .guest-primary::after,
+#app .page.account-page .guest-secondary::after { border: 0; }
+#app .page.account-page .guest-note { margin-top: 14px; color: #A39E94; font-size: 11.5px; text-align: center; }
+
+@media (max-width: 360px) {
+  #app .page.account-page .avatar-box { width: 50px; height: 50px; font-size: 20px; }
+  #app .page.account-page .page-title { font-size: 21px; }
+  #app .page.account-page .access-card-stats > uni-view > uni-text:first-child { font-size: 14px; }
+  #app .page.account-page .access-card-stats > uni-view > uni-text:last-child { font-size: 10.5px; white-space: nowrap; }
+  #app .page.account-page .access-card-stats { gap: 6px; }
+}

@@ -1,0 +1,406 @@
+/* 登录页 + 需求详情页改版 2026-11-13：只改样式，不改脚本与数据。
+   登录页作用于 #app .login-page；需求详情作用于 #app uni-page[data-page="pages/demand/detail"] .page。
+   配色：深蓝 #1F2430、香槟金 #F1DDB0、酒红 #5A2530、底色 #F4F1EA。 */
+
+/* ================= 登录页 ================= */
+#app .login-scroll { background: #F4F1EA; }
+#app .login-scroll .login-page {
+  background: #F4F1EA;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+#app .login-page .brand-row { align-items: center; border: 0; padding-bottom: 6px; }
+#app .login-page .brand-mark {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1F2430, #3A2D3A);
+}
+#app .login-page .brand-mark uni-text { color: #F1DDB0; font-family: -apple-system, "PingFang SC", sans-serif; font-size: 11px; font-weight: 800; }
+#app .login-page .brand-name {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1F2430;
+}
+#app .login-page .real-badge {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #F4ECDA;
+  color: #5A2530;
+  font-weight: 600;
+}
+#app .login-page .hero-copy { border: 0; padding-top: 14px; padding-bottom: 14px; }
+#app .login-page .hero-eyebrow {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #EFE5CF;
+  color: #5A2530;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+#app .login-page .hero-title {
+  margin-top: 12px;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif !important;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.32;
+  color: #1F2430 !important;
+}
+#app .login-page .hero-accent { font-family: inherit !important; font-weight: 800; color: #5A2530 !important; }
+#app .login-page .hero-desc { margin-top: 8px; color: #6E6A62; font-size: 13px; }
+
+/* 表单卡片 */
+#app .login-page .auth-card {
+  padding: 16px 16px 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(231, 224, 210, 0.9), 0 14px 32px rgba(31, 36, 48, 0.08);
+}
+#app .login-page .mode-tabs {
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: #EFE9DD;
+}
+#app .login-page .mode-tab {
+  height: 36px;
+  line-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  color: #8C877E;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+#app .login-page .mode-tab.active {
+  border: 0;
+  background: #FFFFFF;
+  color: #1F2430;
+  box-shadow: 0 2px 6px rgba(31, 36, 48, 0.08);
+}
+#app .login-page .mode-tab::after, #app .login-page .mode-tab::before { display: none; }
+#app .login-page .form-intro { margin-top: 16px; }
+#app .login-page .form-title {
+  font-family: -apple-system, "PingFang SC", sans-serif !important;
+  font-size: 17px;
+  font-weight: 800;
+  color: #1F2430;
+}
+#app .login-page .form-subtitle { margin-top: 2px; color: #8C877E; font-size: 12.5px; }
+#app .login-page .field { margin-top: 14px; }
+#app .login-page .field-label { color: #1F2430; font-size: 13px; font-weight: 600; }
+#app .login-page .field-input {
+  box-sizing: border-box;
+  height: 46px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 1px solid #E7E0D2;
+  border-radius: 12px;
+  background: #F8F5EF;
+  color: #1F2430;
+  font-size: 15px;
+}
+#app .login-page .field-input .uni-input-wrapper { height: 100%; }
+#app .login-page .field-input .uni-input-placeholder { color: #A39E94; font-size: 14px; }
+#app .login-page .field-input:focus-within { border-color: #A88A58; box-shadow: 0 0 0 3px rgba(241, 221, 176, 0.45); }
+#app .login-page .password-wrap, #app .login-page .verification-wrap { position: relative; align-items: center; }
+#app .login-page .password-toggle { color: #5A2530; font-size: 13px; font-weight: 600; }
+#app .login-page .field-hint, #app .login-page .sms-inline-hint { color: #A39E94; font-size: 11.5px; }
+#app .login-page .sms-method-toggle {
+  margin: 10px 0 0;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #F4ECDA;
+  color: #5A2530;
+  font: 600 13px -apple-system, "PingFang SC", sans-serif;
+}
+#app .login-page .code-btn {
+  border: 0;
+  border-radius: 999px;
+  background: #1F2430;
+  color: #F1DDB0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+#app .login-page .code-btn::after { border: 0; }
+#app .login-page .consent-row { margin-top: 14px; align-items: center; }
+#app .login-page .consent-box { width: 16px; height: 16px; border-radius: 5px; border-color: #C9BFAA; }
+#app .login-page .consent-copy { color: #8C877E; }
+#app .login-page .consent-link { color: #5A2530; font-weight: 600; }
+#app .login-page .primary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #1F2430, #3A2D3A) !important;
+  color: #F1DDB0 !important;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  box-shadow: 0 8px 20px rgba(31, 36, 48, 0.22);
+}
+#app .login-page .primary-btn uni-text { color: inherit; font-size: inherit; letter-spacing: inherit; }
+#app .login-page .primary-btn::after { border: 0; }
+#app .login-page .login-actions { margin-top: 14px; }
+#app .login-page .mode-switch-link, #app .login-page .forgot-link { color: #5A2530; font-weight: 600; }
+
+/* 底部三项说明：去掉显示不出来的小图标，改成三个小胶囊 */
+#app .login-page .benefit-row { gap: 8px; margin-top: 16px; padding: 0; border: 0; }
+#app .login-page .benefit-item {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 9px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #6E6A62;
+  font-size: 11.5px;
+  text-align: center;
+}
+#app .login-page .benefit-icon { display: none; }
+#app .login-page .legal-links { justify-content: center; border: 0; color: #A39E94; }
+
+/* ================= 需求详情页 ================= */
+#app uni-page[data-page="pages/demand/detail"] .page {
+  background: #F4F1EA;
+  padding: 12px 14px 96px;
+}
+#app uni-page[data-page="pages/demand/detail"] .hero-card,
+#app uni-page[data-page="pages/demand/detail"] .decision-brief,
+#app uni-page[data-page="pages/demand/detail"] .demand-agent-card,
+#app uni-page[data-page="pages/demand/detail"] .page > .card {
+  box-sizing: border-box;
+  width: auto;
+  margin: 0 0 12px;
+  padding: 18px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 0 rgba(231, 224, 210, 0.9), 0 8px 22px rgba(31, 36, 48, 0.06);
+}
+/* 标题卡 */
+#app uni-page[data-page="pages/demand/detail"] .decision-eyebrow { display: none; }
+#app uni-page[data-page="pages/demand/detail"] .hero-tags { gap: 6px; margin: 0; }
+#app uni-page[data-page="pages/demand/detail"] .tag-cat,
+#app uni-page[data-page="pages/demand/detail"] .tag-quote {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+#app uni-page[data-page="pages/demand/detail"] .tag-cat { border: 0; background: #1F2430; color: #F1DDB0; }
+#app uni-page[data-page="pages/demand/detail"] .tag-quote { border: 1px solid rgba(90, 37, 48, 0.35); background: #FFFFFF; color: #5A2530; }
+#app uni-page[data-page="pages/demand/detail"] .hero-title {
+  margin-top: 12px;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif !important;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #1F2430 !important;
+}
+#app uni-page[data-page="pages/demand/detail"] .hero-company { margin-top: 10px; align-items: center; }
+#app uni-page[data-page="pages/demand/detail"] .hero-name { color: #6E6A62; font-size: 13px; }
+#app uni-page[data-page="pages/demand/detail"] .hero-region {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #F4ECDA;
+  color: #5A2530;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+/* 示例提示 */
+#app uni-page[data-page="pages/demand/detail"] .showcase-detail-notice {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 0.5px dashed #D9CFBB;
+  border-radius: 14px;
+  background: rgba(241, 221, 176, 0.3);
+  color: #6E665A;
+  line-height: 1.65;
+}
+#app uni-page[data-page="pages/demand/detail"] .showcase-detail-title { color: #5A2530; font-size: 13px; font-weight: 700; }
+/* 需求摘要 */
+#app uni-page[data-page="pages/demand/detail"] .decision-brief-head { align-items: center; }
+#app uni-page[data-page="pages/demand/detail"] .decision-brief-head .card-label { display: none; }
+#app uni-page[data-page="pages/demand/detail"] .decision-brief-title {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 3px solid #A88A58;
+  font-family: -apple-system, "PingFang SC", sans-serif !important;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #1F2430 !important;
+}
+#app uni-page[data-page="pages/demand/detail"] .decision-brief-state {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #F4ECDA;
+  color: #8C6E3E;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+#app uni-page[data-page="pages/demand/detail"] .decision-fact-grid { gap: 8px; margin-top: 14px; border: 0; }
+#app uni-page[data-page="pages/demand/detail"] .decision-fact-grid > uni-view {
+  padding: 10px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: #F8F5EF;
+}
+#app uni-page[data-page="pages/demand/detail"] .decision-fact-grid > uni-view > uni-text:first-child { color: #8C877E; font-size: 11px; }
+#app uni-page[data-page="pages/demand/detail"] .decision-fact-grid > uni-view > uni-text:last-child {
+  margin-top: 3px;
+  color: #1F2430;
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+#app uni-page[data-page="pages/demand/detail"] .decision-description {
+  margin-top: 14px;
+  color: #3C4046;
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+/* AI 对话卡 */
+#app uni-page[data-page="pages/demand/detail"] .demand-agent-desc { color: #6E6A62; font-size: 13.5px; line-height: 1.7; }
+#app uni-page[data-page="pages/demand/detail"] .demand-agent-context { border: 0; border-radius: 12px; background: #F8F5EF; }
+#app uni-page[data-page="pages/demand/detail"] .demand-agent-button {
+  margin-top: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #1F2430;
+  color: #F1DDB0;
+  font-size: 15px;
+  font-weight: 700;
+}
+#app uni-page[data-page="pages/demand/detail"] .demand-agent-button uni-text { color: inherit; font-size: inherit; }
+#app uni-page[data-page="pages/demand/detail"] .demand-agent-button .mm-chevron { border-color: #F1DDB0; }
+/* 相似需求 */
+#app uni-page[data-page="pages/demand/detail"] .page > .card > .card-label {
+  color: #1F2430;
+  font-size: 15px;
+  font-weight: 800;
+}
+#app uni-page[data-page="pages/demand/detail"] .similar-list { gap: 8px; margin-top: 10px; }
+#app uni-page[data-page="pages/demand/detail"] .similar-item {
+  padding: 12px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #F8F5EF;
+}
+#app uni-page[data-page="pages/demand/detail"] .similar-title {
+  font-family: -apple-system, "PingFang SC", sans-serif !important;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1F2430;
+}
+#app uni-page[data-page="pages/demand/detail"] .similar-company { color: #8C877E; }
+/* 底部操作栏 */
+#app uni-page[data-page="pages/demand/detail"] .action-bar {
+  border: 0;
+  background: #FFFFFF;
+  box-shadow: 0 -6px 20px rgba(31, 36, 48, 0.07);
+}
+#app uni-page[data-page="pages/demand/detail"] .action-text { color: #6E6A62; }
+#app uni-page[data-page="pages/demand/detail"] .action-bar .primary-btn {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #1F2430, #3A2D3A) !important;
+  color: #F1DDB0 !important;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(31, 36, 48, 0.22);
+}
+#app uni-page[data-page="pages/demand/detail"] .action-bar .primary-btn uni-text { color: inherit; font-size: inherit; }
+#app uni-page[data-page="pages/demand/detail"] .action-bar .primary-btn::after { border: 0; }
+#app uni-page[data-page="pages/demand/detail"] .ai-helper-title { font-size: 16px; font-weight: 800; color: #1F2430; line-height: 1.4; }
+#app uni-page[data-page="pages/demand/detail"] .ai-helper-detail { font-size: 13px; color: #8C877E; }
+#app .login-page .brand-mark uni-text { letter-spacing: 0; font-size: 10px; line-height: 1; width: auto; }
+#app .login-page .brand-row { margin-bottom: 0; }
+#app .login-page .hero-copy { margin-top: 0; padding-top: 10px; }
+#app .login-page .mode-tab { display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; }
+#app .login-page .hero-copy { padding-top: 18px; }
+#app .login-page .verification-wrap { display: flex; gap: 8px; }
+#app .login-page .verification-wrap .field-input { flex: 1; min-width: 0; }
+#app .login-page .code-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 96px;
+  height: 46px;
+  margin: 6px 0 0;
+  padding: 0 14px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 注册身份选择 */
+#app .login-page .party-choices { gap: 10px; }
+#app .login-page .party-choice {
+  padding: 16px 16px;
+  border: 1px solid #E7E0D2;
+  border-radius: 16px;
+  background: #F8F5EF;
+}
+#app .login-page .party-title {
+  font-family: -apple-system, "PingFang SC", sans-serif !important;
+  font-size: 18px;
+  font-weight: 800;
+  color: #1F2430 !important;
+}
+#app .login-page .party-desc { margin-top: 4px; color: #6E6A62; font-size: 13px; }
+#app .login-page .party-action {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #1F2430;
+  color: #F1DDB0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* 注册页（甲方 / 乙方共用同一组件） */
+#app .login-page .org-options { gap: 8px; }
+#app .login-page .org-option {
+  padding: 6px 12px;
+  border: 1px solid #E7E0D2;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #1F2430;
+  font-size: 12.5px;
+}
+#app .login-page .org-option.active,
+#app .login-page .org-option.selected {
+  border-color: #1F2430;
+  background: #1F2430;
+  color: #F1DDB0;
+  font-weight: 600;
+}
+#app .login-page .optional-registration {
+  border: 1px solid #E7E0D2;
+  border-radius: 12px;
+  background: #F8F5EF;
+}
+/* 标题卡与摘要卡原规则更具体，背景需强制为白色 */
+#app uni-page[data-page="pages/demand/detail"] .page .hero-card.decision-hero,
+#app uni-page[data-page="pages/demand/detail"] .page .decision-brief { background: #FFFFFF !important; }

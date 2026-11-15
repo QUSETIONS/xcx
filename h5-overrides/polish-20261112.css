@@ -1,0 +1,70 @@
+/* 整体美化 2026-11-12：统一顶部标题栏、底部导航、AI 助手浮层，以及需求大厅标题与搜索按钮。
+   只改样式，不改脚本与数据。配色：深蓝 #1F2430、香槟金 #F1DDB0、酒红 #5A2530、底色 #F4F1EA。 */
+
+/* ---------- 顶部标题栏（所有页面） ---------- */
+#app uni-page-head .uni-page-head {
+  background-color: rgba(247, 244, 238, 0.96) !important;
+  box-shadow: 0 0.5px 0 rgba(31, 36, 48, 0.08);
+}
+#app uni-page-head .uni-page-head__title {
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #1F2430 !important;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 底部导航 ---------- */
+#app uni-tabbar .uni-tabbar {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 -6px 20px rgba(31, 36, 48, 0.06);
+}
+#app uni-tabbar .uni-tabbar-border { display: none; }
+#app uni-tabbar .uni-tabbar__bd { position: relative; }
+#app uni-tabbar .uni-tabbar__label {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  letter-spacing: 0.04em;
+}
+/* 当前页：文字加粗为深蓝，图标上方一条金色短线（浏览器不支持 :has 时只是不显示，不影响使用） */
+#app uni-tabbar .uni-tabbar__item:has(img[src*="-active"]) .uni-tabbar__label {
+  color: #1F2430 !important;
+  font-weight: 700;
+}
+#app uni-tabbar .uni-tabbar__item:has(img[src*="-active"]) .uni-tabbar__bd::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 3px;
+  margin-left: -9px;
+  border-radius: 0 0 3px 3px;
+  background: #A88A58;
+}
+
+/* ---------- AI 助手浮层（展开时的胶囊） ---------- */
+#app .ai-floating-entry {
+  border: 0 !important;
+  background: linear-gradient(120deg, #1F2430, #3A2D3A) !important;
+  box-shadow: 0 10px 26px rgba(31, 36, 48, 0.28) !important;
+}
+#app .ai-floating-entry .ai-entry-label { color: #FFFFFF !important; }
+#app .ai-floating-entry .ai-entry-hint { color: #F1DDB0 !important; }
+#app .ai-floating-entry .ai-entry-collapse { color: #F1DDB0 !important; }
+
+/* ---------- 需求大厅：大标题与搜索按钮 ---------- */
+#app uni-page-body .demand-page .header-title {
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: #1F2430;
+  letter-spacing: 0.02em;
+}
+#app uni-page-body .demand-page .search-btn {
+  background: #1F2430 !important;
+  color: #F1DDB0 !important;
+}
+
+@media (max-width: 360px) {
+  #app uni-page-body .demand-page .header-title { font-size: 22px; }
+}
