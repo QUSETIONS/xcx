@@ -36,23 +36,26 @@ onLaunch(async () => {
 
 <style>
 @import './styles/utils.wxss';
+/* #ifdef MP-WEIXIN */
+@import './styles/mp-layout.scss';
+/* #endif */
 
 page {
-  --page-bg: #F6F2EA;
-  --surface: #FCFAF5;
+  --page-bg: #F7F4EE;
+  --surface: #FCFBF8;
   --surface-muted: #EEE7DA;
-  --ink: #17232D;
-  --ink-soft: #626B6D;
-  --ink-muted: #777268;
-  --line: rgba(23, 35, 45, .13);
-  --line-soft: rgba(23, 35, 45, .075);
+  --ink: #16191B;
+  --ink-soft: #5E6264;
+  --ink-muted: #999488;
+  --line: rgba(22, 25, 27, .12);
+  --line-soft: rgba(22, 25, 27, .075);
   --brand: #5A2530;
   --brand-deep: #3E1922;
   --brand-soft: #EFE2DD;
-  --accent: #B49460;
+  --accent: #A88A58;
   --accent-light: #D5BD8A;
   --accent-soft: #E9DEC9;
-  --navy: #172A38;
+  --navy: #16191B;
   --navy-soft: #DFE6E6;
   --olive: #526153;
   --page-gutter: 24rpx;
@@ -116,7 +119,7 @@ image {
     box-shadow: none;
   }
 
-  body { background: #E6E0D5; }
+  body { background: #EEE7DA; }
 
   #app .uni-page-head,
   #app .uni-page-head-hd,
@@ -192,7 +195,7 @@ image {
 
 /* #ifdef H5 */
 .uni-page-wrapper { background: transparent; }
-.uni-tabbar-bottom .uni-tabbar { border-top: 1px solid rgba(23, 35, 45, .13); box-shadow: none; }
+.uni-tabbar-bottom .uni-tabbar { border-top: 1px solid rgba(22, 25, 27, .13); box-shadow: none; }
 /* #endif */
 
 #app { background: #F6F2EA; }
@@ -202,7 +205,7 @@ button {
 }
 button::after { display: none; }
 
-input::placeholder, textarea::placeholder { color: #B0AAA0; }
+input::placeholder, textarea::placeholder { color: #A39E94; }
 
 .surface-card {
   border: 1rpx solid var(--line);
@@ -215,7 +218,7 @@ input::placeholder, textarea::placeholder { color: #B0AAA0; }
 .card-press { transition: border-color .16s ease, background-color .16s ease, opacity .16s ease, transform .16s ease; }
 .card-press:active { opacity: .84; transform: translateY(1rpx); }
 button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:focus-visible {
-  outline: 2px solid rgba(92,40,40,.48);
+  outline: 2px solid rgba(90, 37, 48, .48);
   outline-offset: 2px;
 }
 
@@ -290,7 +293,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   color: var(--ink);
   background: var(--page-bg) !important;
 }
-#app .home::before { border-color: rgba(92, 40, 40, .08); box-shadow: none; }
+#app .home::before { border-color: rgba(90, 37, 48, .08); box-shadow: none; }
 #app .home .topbar {
   padding: 22rpx 24rpx 28rpx;
   background: transparent;
@@ -342,7 +345,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 #app .home .search-input { color: var(--ink); }
 #app .home .search-placeholder,
-#app .home .search-hint { color: var(--text-placeholder, #B0AAA0); }
+#app .home .search-hint { color: var(--text-placeholder, #A39E94); }
 #app .home .home-intro { padding: 0 0 28rpx; }
 #app .home .home-intro-title { font-size: 48rpx; line-height: 1.14; }
 #app .home .home-intro-caption { color: var(--ink-soft); }
@@ -361,7 +364,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .todo-icon {
   border-radius: 8rpx;
   color: var(--brand);
-  background: var(--bg-tertiary, #F0EEE8);
+  background: var(--bg-tertiary, #F6F2EA);
   box-shadow: none;
 }
 #app .home .home-action-primary { color: var(--surface); background: var(--brand); }
@@ -445,7 +448,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .section-link { color: var(--brand); }
 #app .home .agent-team-action { border: 1rpx solid var(--brand); border-radius: 6rpx; color: var(--brand); background: transparent; }
 #app .home .agent-team-avatar,
-#app .home .agent-recommendation-score { border-radius: 6rpx; color: var(--surface); background: var(--secondary, #69574A); }
+#app .home .agent-recommendation-score { border-radius: 6rpx; color: var(--surface); background: var(--secondary, #5E6264); }
 
 /* Agent：聊天是工作台，结果卡只在有足够信息后出现。 */
 #app .agent-page {
@@ -493,16 +496,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .agent-page .result-confidence,
 #app .agent-page .match-section-count,
 #app .agent-page .continue-button { color: var(--brand); }
-#app .agent-page .result-meter { border-radius: 0; background: var(--bg-tertiary, #F0EEE8); }
+#app .agent-page .result-meter { border-radius: 0; background: var(--bg-tertiary, #F6F2EA); }
 #app .agent-page .result-meter-fill { border-radius: 0; background: var(--brand); }
 #app .agent-page .result-facts view,
-#app .agent-page .demand-match-card { border-radius: 6rpx; background: var(--bg-tertiary, #F0EEE8); }
+#app .agent-page .demand-match-card { border-radius: 6rpx; background: var(--bg-tertiary, #F6F2EA); }
 #app .agent-page .result-facts view text:first-child,
 #app .agent-page .result-missing,
 #app .agent-page .questions-title { color: var(--ink-muted); }
 #app .agent-page .result-tags text,
 #app .agent-page .question-chip { border-radius: 5rpx; color: var(--brand); background: var(--brand-soft, #F0E5DF); }
-#app .agent-page .conversation-state { border-color: rgba(86, 98, 76, .18); border-radius: 7rpx; background: rgba(86, 98, 76, .07); }
+#app .agent-page .conversation-state { border-color: rgba(82, 97, 83, .18); border-radius: 7rpx; background: rgba(82, 97, 83, .07); }
 #app .agent-page .conversation-state.ready .conversation-state-title { color: var(--olive); }
 #app .agent-page .editor-submit,
 #app .agent-page .apply-button,
@@ -564,8 +567,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .follow-button,
 #app .page .group-action { border-radius: 6rpx; color: var(--brand); background: transparent; }
 #app .page .follow-button { border-color: var(--brand); }
-#app .page .follow-button.following { border-color: var(--line); color: var(--ink-muted); background: var(--bg-tertiary, #F0EEE8); }
-#app .page .interaction-note { border-color: rgba(181, 160, 122, .28); border-radius: 7rpx; background: rgba(181, 160, 122, .10); }
+#app .page .follow-button.following { border-color: var(--line); color: var(--ink-muted); background: var(--bg-tertiary, #F6F2EA); }
+#app .page .interaction-note { border-color: rgba(168, 138, 88, .28); border-radius: 7rpx; background: rgba(168, 138, 88, .10); }
 
 /* 个人中心：从“积分/优惠卡片”切成安静、可继续完成的账户页。 */
 #app .page .header .avatar-box { border-radius: 9rpx; background: var(--brand); box-shadow: none; }
@@ -599,13 +602,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .network-entry-stats text:last-child { color: var(--ink-muted); }
 #app .page .network-entry-stats text:first-child,
 #app .page .network-entry-arrow { color: var(--brand); }
-#app .page .menu-icon-box { border-radius: 7rpx; background: var(--bg-tertiary, #F0EEE8); }
+#app .page .menu-icon-box { border-radius: 7rpx; background: var(--bg-tertiary, #F6F2EA); }
 #app .page .menu-color-0,
 #app .page .menu-color-1,
 #app .page .menu-color-2,
 #app .page .menu-color-3,
 #app .page .menu-color-4,
-#app .page .menu-color-5 { background: var(--bg-tertiary, #F0EEE8); }
+#app .page .menu-color-5 { background: var(--bg-tertiary, #F6F2EA); }
 #app .page .menu-label,
 #app .page .dc-desc,
 #app .page .admin-desc { color: var(--ink-muted); }
@@ -617,8 +620,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .chat-page .input-bar { border-color: var(--line-soft); background: var(--surface); }
 #app .chat-page .direct-kicker { color: var(--ink-muted); }
 #app .chat-page .direct-title { color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 500; }
-#app .chat-page .direct-status { border-radius: 5rpx; color: var(--olive); background: rgba(86, 98, 76, .10); }
-#app .chat-page .time-divider text { border-radius: 4rpx; color: var(--ink-muted); background: var(--bg-tertiary, #F0EEE8); }
+#app .chat-page .direct-status { border-radius: 5rpx; color: var(--olive); background: rgba(82, 97, 83, .10); }
+#app .chat-page .time-divider text { border-radius: 4rpx; color: var(--ink-muted); background: var(--bg-tertiary, #F6F2EA); }
 #app .chat-page .avatar { border-radius: 7rpx; background: var(--secondary); }
 #app .chat-page .user-avatar { background: var(--brand); }
 #app .chat-page .bubble { border-radius: 9rpx; box-shadow: none; }
@@ -628,8 +631,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .chat-page .attach-trigger { border-color: var(--line); border-radius: 6rpx; color: var(--brand); background: transparent; }
 #app .chat-page .msg-input { border-color: var(--line); border-radius: 7rpx; color: var(--ink); background: var(--bg-secondary, #FCFBF8); }
 #app .chat-page .send-btn.active { border-radius: 6rpx; background: var(--brand); }
-#app .chat-page .service-action-panel { border-color: rgba(181, 160, 122, .28); border-radius: 7rpx; background: rgba(181, 160, 122, .10); }
-#app .chat-page .service-action { border-color: rgba(181, 160, 122, .40); border-radius: 5rpx; color: var(--secondary); background: transparent; }
+#app .chat-page .service-action-panel { border-color: rgba(168, 138, 88, .28); border-radius: 7rpx; background: rgba(168, 138, 88, .10); }
+#app .chat-page .service-action { border-color: rgba(168, 138, 88, .40); border-radius: 5rpx; color: var(--secondary); background: transparent; }
 
 /* Quiet Intelligence v2：确保页面自己的编辑式结构高于旧版兼容层。 */
 #app .home .agent-workspace {
@@ -664,8 +667,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   background: var(--page-bg);
 }
 #app .agent-page .agent-title { max-width: 500rpx; font-size: 40rpx; font-weight: 400; }
-#app .agent-page .clear-button { border: 0; border-bottom: 1rpx solid rgba(92, 40, 40, .30); border-radius: 0; }
-#app .agent-page .conversation { max-width: 660rpx; margin: 0 auto; padding: 40rpx 36rpx 28rpx; }
+#app .agent-page .clear-button { border: 0; border-bottom: 1rpx solid rgba(90, 37, 48, .30); border-radius: 0; }
+#app .agent-page .conversation { max-width: 100%; margin: 0 auto; padding: 28rpx 28rpx 18rpx; }
 #app .agent-page .message-avatar { display: none; }
 #app .agent-page .message-row.user .user-avatar { display: flex; border-radius: 4rpx; color: var(--brand); background: var(--brand-soft); }
 #app .agent-page .message-bubble,
@@ -894,7 +897,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   border-color: var(--line-soft);
   border-radius: 8rpx;
   background: var(--surface);
-  box-shadow: 0 1rpx 0 rgba(23, 35, 45, .025);
+  box-shadow: 0 1rpx 0 rgba(22, 25, 27, .025);
 }
 
 #app .page .empty-icon,
@@ -906,7 +909,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .stat-icon,
 #app .page .product-icon,
 #app .page .category-icon {
-  border: 1rpx solid rgba(180, 148, 96, .26);
+  border: 1rpx solid rgba(168, 138, 88, .26);
   border-radius: 4rpx;
   background: var(--accent-soft) !important;
 }
@@ -979,7 +982,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 #app .home .editorial-secondary {
   padding-bottom: 5rpx;
-  border-bottom: 1rpx solid rgba(180, 148, 96, .56);
+  border-bottom: 1rpx solid rgba(168, 138, 88, .56);
   color: var(--brand);
 }
 
@@ -1043,13 +1046,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 #app .home .editorial-feature .home-banner-eyebrow { color: var(--accent); }
 #app .home .editorial-feature .home-banner-title { color: var(--surface); }
-#app .home .editorial-feature .home-banner-subtitle { color: rgba(252, 250, 245, .68); }
+#app .home .editorial-feature .home-banner-subtitle { color: rgba(252, 251, 248, .68); }
 #app .home .editorial-feature .home-banner-action { color: var(--accent-light); }
 
 #app .home .category-icon,
 #app .home .quick-entry-icon,
 #app .home .promo-icon {
-  border-color: rgba(180, 148, 96, .26);
+  border-color: rgba(168, 138, 88, .26);
   background: var(--accent-soft) !important;
 }
 
@@ -1068,15 +1071,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   box-shadow: none;
 }
 
-#app .network-page .hero-card::after { border-color: rgba(180, 148, 96, .28); }
+#app .network-page .hero-card::after { border-color: rgba(168, 138, 88, .28); }
 #app .network-page .hero-label { color: var(--accent); }
 #app .network-page .hero-title { color: var(--surface) !important; font-size: 44rpx; font-weight: 400; }
-#app .network-page .hero-desc { color: rgba(252, 250, 245, .68); }
-#app .network-page .search-box { border-color: rgba(252, 250, 245, .25); background: rgba(252, 250, 245, .08); }
+#app .network-page .hero-desc { color: rgba(252, 251, 248, .68); }
+#app .network-page .search-box { border-color: rgba(252, 251, 248, .25); background: rgba(252, 251, 248, .08); }
 #app .network-page .search-input { color: var(--surface); }
-#app .network-page .search-placeholder { color: rgba(252, 250, 245, .48); }
+#app .network-page .search-placeholder { color: rgba(252, 251, 248, .48); }
 #app .network-page .hero-stat .stat-num { color: var(--accent-light); font-family: Georgia, serif; font-weight: 400; }
-#app .network-page .hero-stat .stat-label { color: rgba(252, 250, 245, .58); }
+#app .network-page .hero-stat .stat-label { color: rgba(252, 251, 248, .58); }
 #app .network-page .hero-card .search-icon { filter: brightness(0) invert(1); opacity: .75; }
 
 #app .network-page .main-tabs {
@@ -1100,18 +1103,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .network-page .person-card,
 #app .network-page .group-card { border: 1rpx solid var(--line-soft); border-radius: 8rpx; background: var(--surface); box-shadow: none; }
 #app .network-page .person-avatar,
-#app .network-page .group-cover { border: 1rpx solid rgba(180, 148, 96, .32); border-radius: 4rpx; }
+#app .network-page .group-cover { border: 1rpx solid rgba(168, 138, 88, .32); border-radius: 4rpx; }
 #app .network-page .follow-button { border-color: var(--brand); border-radius: 3rpx; color: var(--brand); background: var(--surface); }
 #app .network-page .group-action { color: var(--brand); }
 
 #app .friends-page .summary-card {
-  border: 1rpx solid rgba(180, 148, 96, .46);
+  border: 1rpx solid rgba(168, 138, 88, .46);
   border-radius: 6rpx;
   background: var(--navy);
   box-shadow: none;
 }
 
-#app .friends-page .summary-card::after { border-color: rgba(180, 148, 96, .24); }
+#app .friends-page .summary-card::after { border-color: rgba(168, 138, 88, .24); }
 #app .friends-page .summary-number { color: var(--surface); font-family: Georgia, serif; font-weight: 400; }
 #app .friends-page .summary-number.accent { color: var(--accent-light); }
 #app .friends-page .tabs { border-top: 1rpx solid var(--line); border-bottom: 1rpx solid var(--line); border-radius: 0; background: transparent; }
@@ -1121,7 +1124,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .friends-page .recent-item { border-color: var(--line-soft); border-radius: 4rpx; background: var(--surface); }
 #app .friends-page .person-card { border-radius: 0; background: transparent; box-shadow: none; }
 #app .friends-page .avatar,
-#app .friends-page .recent-avatar { border: 1rpx solid rgba(180, 148, 96, .32); border-radius: 4rpx; }
+#app .friends-page .recent-avatar { border: 1rpx solid rgba(168, 138, 88, .32); border-radius: 4rpx; }
 #app .friends-page .card-action.primary { border: 1rpx solid var(--brand); border-radius: 3rpx; color: var(--brand); background: var(--surface); }
 #app .friends-page .count { border-radius: 3rpx; color: var(--brand); background: var(--accent-soft); }
 
@@ -1152,19 +1155,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .message-page .tab-count { color: var(--brand); background: var(--accent-soft); }
 #app .message-page .list-scroll { background: transparent; }
 #app .message-page .msg-item { border-bottom: 1rpx solid var(--line-soft); border-radius: 0; background: transparent; }
-#app .message-page .msg-icon-box { border: 1rpx solid rgba(180, 148, 96, .28); border-radius: 4rpx; background: var(--accent-soft); }
+#app .message-page .msg-icon-box { border: 1rpx solid rgba(168, 138, 88, .28); border-radius: 4rpx; background: var(--accent-soft); }
 #app .message-page .msg-title { color: var(--ink); }
 #app .message-page .msg-time,
 #app .message-page .msg-desc { color: var(--ink-muted); }
 #app .message-page .msg-dot { background: var(--accent); }
 
 #app .chat-page .direct-header { border-bottom-color: var(--line); background: var(--surface); }
-#app .chat-page .direct-avatar { border-color: rgba(180, 148, 96, .55); border-radius: 4rpx; background: var(--accent-soft); }
+#app .chat-page .direct-avatar { border-color: rgba(168, 138, 88, .55); border-radius: 4rpx; background: var(--accent-soft); }
 #app .chat-page .direct-kicker { color: var(--accent); }
 #app .chat-page .direct-title { color: var(--ink); }
 #app .chat-page .bubble.user { border-color: var(--brand); color: var(--surface); background: var(--brand); }
 #app .chat-page .bubble.service { color: var(--ink); background: transparent; }
-#app .chat-page .avatar { border-color: rgba(180, 148, 96, .42); border-radius: 4rpx; }
+#app .chat-page .avatar { border-color: rgba(168, 138, 88, .42); border-radius: 4rpx; }
 #app .chat-page .quick-bar,
 #app .chat-page .input-bar { border-color: var(--line); background: var(--surface); }
 #app .chat-page .quick-item,
@@ -1191,7 +1194,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   width: 26rpx;
   height: 26rpx;
   padding: 5rpx;
-  border: 1rpx solid rgba(180, 148, 96, .3);
+  border: 1rpx solid rgba(168, 138, 88, .3);
   border-radius: 50%;
   background: var(--accent-soft);
   box-sizing: border-box;
@@ -1249,10 +1252,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 #app .account-page .header { padding-bottom: 30rpx; }
 #app .account-page .avatar-box { border: 1rpx solid var(--accent); border-radius: 4rpx; background: var(--brand); box-shadow: none; }
-#app .account-page .credit-card { border: 1rpx solid rgba(180, 148, 96, .48); border-radius: 6rpx; background: var(--navy); box-shadow: none; }
+#app .account-page .credit-card { border: 1rpx solid rgba(168, 138, 88, .48); border-radius: 6rpx; background: var(--navy); box-shadow: none; }
 #app .account-page .credit-score { color: var(--accent-light); font-family: Georgia, serif; font-weight: 400; }
 #app .account-page .credit-label,
-#app .account-page .ci-label { color: rgba(252, 250, 245, .64); }
+#app .account-page .ci-label { color: rgba(252, 251, 248, .64); }
 #app .account-page .network-entry { border-left: 3rpx solid var(--accent); border-radius: 5rpx; background: var(--surface); }
 
 #app .brief-page .agent-header {
@@ -1552,7 +1555,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .quick-entry-icon {
   width: 42rpx;
   height: 42rpx;
-  border: 1rpx solid rgba(180, 148, 96, .3);
+  border: 1rpx solid rgba(168, 138, 88, .3);
   border-radius: 3rpx;
   background: var(--accent-soft) !important;
 }
@@ -1563,7 +1566,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app .home .quick-entry-card {
-  border-left: 2rpx solid rgba(180, 148, 96, .42);
+  border-left: 2rpx solid rgba(168, 138, 88, .42);
 }
 
 #app .network-page .hero-seal {
@@ -1591,7 +1594,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   min-width: 108rpx;
   min-height: 70rpx;
   gap: 8rpx;
-  border-color: rgba(180, 148, 96, .28);
+  border-color: rgba(168, 138, 88, .28);
   border-radius: 4rpx;
   color: var(--brand);
   background: var(--surface);
@@ -1603,7 +1606,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   height: 32rpx;
   flex-basis: 32rpx;
   padding: 5rpx;
-  border: 1rpx solid rgba(180, 148, 96, .3);
+  border: 1rpx solid rgba(168, 138, 88, .3);
   border-radius: 50%;
   box-sizing: border-box;
   opacity: .86;
@@ -1621,7 +1624,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app .network-page .group-cover {
-  border-left: 2rpx solid rgba(180, 148, 96, .46);
+  border-left: 2rpx solid rgba(168, 138, 88, .46);
 }
 
 /* 对话流按角色入场，服务消息从左侧、用户消息从右侧，反馈比统一淡入更可读。 */
@@ -1754,7 +1757,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home {
   padding-right: 28rpx;
   padding-left: 28rpx;
-  background: #f7f3eb;
+  background: #F7F4EE;
 }
 
 #app .home .editorial-hero {
@@ -1768,7 +1771,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   height: 346rpx;
   margin-top: 18rpx;
   overflow: hidden;
-  background: #efe9df;
+  background: #EEE7DA;
 }
 
 #app .home .editorial-hero-seal {
@@ -1782,20 +1785,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app .home .editorial-hero-copy { position: relative; z-index: 1; margin-top: 34rpx; }
-#app .home .editorial-hero-title { margin-top: 0; color: #2d352d; font-size: 50rpx; }
-#app .home .editorial-hero-desc { color: #777466; }
+#app .home .editorial-hero-title { margin-top: 0; color: #16191B; font-size: 50rpx; }
+#app .home .editorial-hero-desc { color: #5E6264; }
 #app .home .editorial-primary,
 #app .home .brief-launcher-primary {
-  border-color: #8b3031;
+  border-color: #5A2530;
   border-radius: 5rpx;
-  color: #fffaf4;
-  background: #8b3031;
+  color: #FCFBF8;
+  background: #5A2530;
 }
 #app .home .editorial-primary:active,
-#app .home .brief-launcher-primary:active { background: #6f2526; }
+#app .home .brief-launcher-primary:active { background: #3E1922; }
 #app .home .brief-launcher-input { border-color: rgba(22, 25, 27, .16); border-radius: 0; background: transparent; }
-#app .home .home-loading-screen { background: #f7f3eb; }
-#app .home .home-loading-progress-fill { background: #8b3031; }
+#app .home .home-loading-screen { background: #F7F4EE; }
+#app .home .home-loading-progress-fill { background: #5A2530; }
 
 @media (max-width: 420px) {
   #app .home .editorial-hero-visual { height: 316rpx; }
@@ -1814,7 +1817,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .friends-page {
   overflow-x: hidden;
   color: var(--ink);
-  background: #f7f3eb !important;
+  background: #F7F4EE !important;
 }
 
 #app .message-page .header {
@@ -1842,9 +1845,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app .message-page .subscribe-btn {
-  border-color: rgba(139, 48, 49, .24);
-  color: #8b3031;
-  background: rgba(139, 48, 49, .035);
+  border-color: rgba(90, 37, 48, .24);
+  color: #5A2530;
+  background: rgba(90, 37, 48, .035);
 }
 
 #app .message-page .action-desk { margin-right: 28rpx; margin-left: 28rpx; }
@@ -1856,17 +1859,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .message-page .tab-item { min-height: 54rpx; padding-right: 0; padding-left: 0; }
 #app .message-page .list-scroll { padding-right: 28rpx; padding-left: 28rpx; }
 #app .message-page .msg-item { margin-bottom: 0; padding: 21rpx 0; border-top: 0; border-bottom: 1rpx solid var(--line-soft); background: transparent; }
-#app .message-page .msg-item.unread { padding-left: 14rpx; border-left: 2rpx solid #8b3031; background: rgba(139, 48, 49, .035); }
-#app .message-page .msg-icon-box { width: 58rpx; height: 58rpx; margin-right: 16rpx; flex-basis: 58rpx; border-color: rgba(180, 148, 96, .34); background: var(--accent-soft); }
+#app .message-page .msg-item.unread { padding-left: 14rpx; border-left: 2rpx solid #5A2530; background: rgba(90, 37, 48, .035); }
+#app .message-page .msg-icon-box { width: 58rpx; height: 58rpx; margin-right: 16rpx; flex-basis: 58rpx; border-color: rgba(168, 138, 88, .34); background: var(--accent-soft); }
 #app .message-page .msg-icon { width: 30rpx; height: 30rpx; }
 #app .message-page .msg-title { font-size: 24rpx; font-weight: 500; }
 #app .message-page .msg-desc { font-size: 19rpx; }
 #app .message-page .empty { padding: 72rpx 24rpx; }
 
 #app .chat-page { min-width: 0; }
-#app .chat-page .direct-header { min-width: 0; padding: 26rpx 28rpx 24rpx; background: #fbfaf6; }
+#app .chat-page .direct-header { min-width: 0; padding: 26rpx 28rpx 24rpx; background: #FCFBF8; }
 #app .chat-page .direct-identity { min-width: 0; }
-#app .chat-page .direct-avatar { width: 58rpx; height: 58rpx; flex-basis: 58rpx; border-radius: 5rpx; background: #ece6dc; }
+#app .chat-page .direct-avatar { width: 58rpx; height: 58rpx; flex-basis: 58rpx; border-radius: 5rpx; background: #EEE7DA; }
 #app .chat-page .direct-title { min-width: 0; font-size: 32rpx; }
 #app .chat-page .direct-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #app .chat-page .direct-status { min-width: 0; max-width: 180rpx; overflow: hidden; text-overflow: ellipsis; }
@@ -1877,15 +1880,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .chat-page .avatar { width: 52rpx; height: 52rpx; flex-basis: 52rpx; border-radius: 4rpx; }
 #app .chat-page .bubble { max-width: min(510rpx, calc(100% - 68rpx)); overflow-wrap: anywhere; word-break: break-word; }
 #app .chat-page .bubble.service { margin-left: 14rpx; padding: 8rpx 0 8rpx 2rpx; }
-#app .chat-page .bubble.user { margin-right: 14rpx; padding: 14rpx 18rpx; border: 1rpx solid rgba(139, 48, 49, .32); border-radius: 5rpx; color: var(--surface); background: #8b3031; }
-#app .chat-page .user-avatar { border-color: rgba(139, 48, 49, .32); background: #8b3031; }
-#app .chat-page .user-avatar text { color: #fffaf4; }
+#app .chat-page .bubble.user { margin-right: 14rpx; padding: 14rpx 18rpx; border: 1rpx solid rgba(90, 37, 48, .32); border-radius: 5rpx; color: var(--surface); background: #5A2530; }
+#app .chat-page .user-avatar { border-color: rgba(90, 37, 48, .32); background: #5A2530; }
+#app .chat-page .user-avatar text { color: #FCFBF8; }
 #app .chat-page .bubble.user .message-attachment { border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .1); }
 #app .chat-page .bubble.user .message-attachment-name,
-#app .chat-page .bubble.user .message-attachment-meta { color: rgba(255, 250, 244, .9); }
+#app .chat-page .bubble.user .message-attachment-meta { color: rgba(252, 251, 248, .9); }
 #app .chat-page .typing { min-width: 0; }
 #app .chat-page .quick-bar,
-#app .chat-page .input-bar { padding-right: 28rpx; padding-left: 28rpx; background: #fbfaf6; }
+#app .chat-page .input-bar { padding-right: 28rpx; padding-left: 28rpx; background: #FCFBF8; }
 #app .chat-page .quick-bar { overflow: hidden; }
 #app .chat-page .input-row { gap: 8rpx; }
 #app .chat-page .msg-input { min-width: 0; flex: 1 1 auto; }
@@ -1899,11 +1902,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .friends-page .title { font-size: 44rpx; }
 #app .friends-page .subtitle { max-width: 480rpx; color: var(--ink-muted); }
 #app .friends-page .discover { min-width: 84rpx; min-height: 56rpx; border-color: var(--line); border-radius: 4rpx; color: var(--brand); background: var(--surface); }
-#app .friends-page .summary-card { margin-top: 28rpx; padding: 22rpx 14rpx; border-color: rgba(180, 148, 96, .52); border-radius: 6rpx; background: #4d5545; }
-#app .friends-page .summary-card::after { right: -76rpx; bottom: -128rpx; border-color: rgba(244, 235, 217, .2); box-shadow: 0 0 0 28rpx rgba(244, 235, 217, .055); }
-#app .friends-page .summary-label { color: rgba(252, 250, 245, .72); }
-#app .friends-page .summary-number { color: #fcfaf5; }
-#app .friends-page .summary-number.accent { color: #e9c78f; }
+#app .friends-page .summary-card { margin-top: 28rpx; padding: 22rpx 14rpx; border-color: rgba(168, 138, 88, .52); border-radius: 6rpx; background: #16191B; }
+#app .friends-page .summary-card::after { right: -76rpx; bottom: -128rpx; border-color: rgba(213, 189, 138, .2); box-shadow: 0 0 0 28rpx rgba(213, 189, 138, .055); }
+#app .friends-page .summary-label { color: rgba(252, 251, 248, .72); }
+#app .friends-page .summary-number { color: #FCFBF8; }
+#app .friends-page .summary-number.accent { color: #D5BD8A; }
 #app .friends-page .tabs { margin-top: 28rpx; margin-bottom: 24rpx; gap: 18rpx; padding: 0; border-top-color: var(--line); border-bottom-color: var(--line); }
 #app .friends-page .tab { min-width: 124rpx; min-height: 56rpx; padding: 15rpx 0 13rpx; }
 #app .friends-page .recent-card { padding-top: 22rpx; padding-bottom: 22rpx; }
@@ -1916,9 +1919,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .friends-page .online { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 #app .friends-page .card-action { min-width: 78rpx; min-height: 52rpx; padding: 10rpx 10rpx; border-radius: 4rpx; }
 #app .friends-page .request-actions { gap: 6rpx; }
-#app .friends-page .empty { margin-top: 8rpx; padding: 68rpx 24rpx; border-color: rgba(30, 27, 22, .15); border-radius: 5rpx; background: rgba(252, 250, 245, .76); }
+#app .friends-page .empty { margin-top: 8rpx; padding: 68rpx 24rpx; border-color: rgba(22, 25, 27, .15); border-radius: 5rpx; background: rgba(252, 251, 248, .76); }
 #app .friends-page .empty-icon { background: var(--accent-soft); }
-#app .friends-page .empty-action { border: 1rpx solid rgba(139, 48, 49, .24); border-radius: 4rpx; color: #8b3031; background: transparent; }
+#app .friends-page .empty-action { border: 1rpx solid rgba(90, 37, 48, .24); border-radius: 4rpx; color: #5A2530; background: transparent; }
 #app .friends-page .bottom-note { align-items: flex-start; }
 
 @media (max-width: 420px) {
@@ -2093,6 +2096,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
  * 香槟金只用于细节；层次由发丝线与留白建立，不用投影、渐变与大圆角。
  * 动效只做慢速 opacity 揭示与下划线展开，不引入 transform，
  * 继续遵守上方"首页输入区与弹层禁用位移"的稳定补丁。 */
+/* #ifdef H5 */
 #app *,
 #app *::before,
 #app *::after {
@@ -2101,6 +2105,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app ::selection { background: rgba(90, 37, 48, .14); color: inherit; }
+/* #endif */
 
 #app {
   letter-spacing: .01em;
@@ -2228,7 +2233,7 @@ uni-actionsheet .uni-actionsheet__menu,
 uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
 
 @media (min-width: 561px) {
-  body { background: #ECE7DE; }
+  body { background: #EEE7DA; }
   #app { border-left: 1px solid rgba(22, 25, 27, .06); border-right: 1px solid rgba(22, 25, 27, .06); }
 }
 /* #endif */
@@ -2278,4 +2283,59 @@ uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
 /* 单选选中态：同一圆环内嵌实心点，取代 ● 。 */
 .mm-ring.is-on { opacity: 1; }
 .mm-ring.is-on::after { position: absolute; top: 50%; left: 50%; width: 8rpx; height: 8rpx; margin: -4rpx 0 0 -4rpx; border-radius: 50%; background: currentColor; content: ''; }
+
+/*
+ * 点击区域下限：筛选片、排序项、标签页和行内文字链接视觉上只有 16–30px 高，
+ * 用透明伪元素把可点击区域向上下扩到约 44px，不改变排版。
+ * 不挂 #app 前缀，小程序端同样生效。
+ */
+.chip, .filter-chip, .sort-item, .filter-item, .tab-item, .identity-summary-action, .top-action { position: relative; }
+.chip::before, .filter-chip::before, .sort-item::before, .filter-item::before, .tab-item::before,
+.identity-summary-action::before, .top-action::before {
+  position: absolute; top: 50%; left: 0; right: 0; min-height: 44px; height: 100%;
+  transform: translateY(-50%); content: '';
+}
+
+.guest-access { box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; padding: 48rpx 28rpx; color: #16191B; }
+.guest-kicker { display: block; font-size: 26rpx; color: #A47B42; margin-bottom: 22rpx; }
+.guest-title { display: block; font-size: 44rpx; font-weight: 600; line-height: 1.5; }
+.guest-copy { display: block; margin: 24rpx 0 36rpx; font-size: 30rpx; line-height: 1.85; color: #5E6264; }
+.guest-primary, .guest-secondary { box-sizing: border-box; width: 100%; min-height: 92rpx; margin: 16rpx 0; padding: 22rpx; font-size: 30rpx; line-height: 1.6; border-radius: 10rpx; }
+.guest-primary { color: #FCFBF8; background: #5A2530; }
+.guest-secondary { color: #5A2530; background: #EEE7DA; }
+.guest-note { display: block; margin-top: 24rpx; font-size: 26rpx; line-height: 1.7; color: #8C877E; }
+.account-sync-note { display: flex; align-items: center; gap: 16rpx; padding: 18rpx; margin-bottom: 20rpx; color: #5A2530; background: #EFE2DD; font-size: 26rpx; }
+.account-sync-note button { flex-shrink: 0; margin: 0; padding: 12rpx 20rpx; font-size: 26rpx; background: #FCFBF8; }
+/* #ifdef H5 */
+@media (min-width: 701px) {
+  #app .agent-page.brief-page .agent-header { padding: 14px 26px; }
+  #app .agent-page.brief-page .agent-title { max-width: none; font-size: 22px; }
+  #app .agent-page.brief-page .agent-subtitle { max-width: none; color: #5E6264; }
+  #app .agent-page.brief-page .conversation, #app .chat-page .msg-list { width: 100%; max-width: none; padding: 20px 26px 12px; }
+  #app .agent-page.brief-page .message-row.assistant .message-content { max-width: min(78%, 690px); }
+  #app .agent-page.brief-page .message-row.user .message-content { max-width: min(70%, 620px); }
+  #app .agent-page.brief-page .message-bubble, #app .chat-page .bubble { font-size: 15px; }
+  #app .chat-page .bubble { max-width: min(78%, 690px); }
+  #app .agent-page.brief-page .composer { padding: 12px 26px; }
+  #app .agent-page.brief-page .composer-input { font-size: 15px; min-height: 44px; }
+}
+#app .agent-page.brief-page .message-row.assistant .message-bubble,
+#app .chat-page .bubble.service { border: 1px solid #EEE7DA; border-radius: 10px; background: #FCFBF8; color: #16191B; padding: 10px 12px; }
+#app .agent-page.brief-page .message-row.user .message-bubble,
+#app .chat-page .bubble.user { border: 0; border-radius: 10px; background: #5A2530; color: #FCFBF8; }
+#app .agent-page.brief-page .message-bubble.error { color: #9E3B3B; }
+#app .page.network-page .hero-card { padding: 13px 14px; min-height: 0; border: 1px solid #EEE7DA; border-radius: 10px; background: #FCFBF8 !important; }
+#app .page.network-page .hero-title { color: #16191B !important; font-size: 19px; font-weight: 700; }
+#app .page.network-page .hero-desc, #app .page.network-page .tab-desc { color: #5E6264; }
+#app .page.network-page .hero-card .search-box { border-color: #D5BD8A; background: #F7F4EE; }
+#app .page.network-page .hero-card .search-input, #app .page.network-page .hero-card .search-placeholder { color: #16191B; }
+#app .page.network-page .hero-card .search-icon { filter: none; }
+#app .page.network-page .hero-stat .stat-num, #app .page.network-page .hero-stat .stat-label { color: #5A2530; font-size: 12px; }
+#app .page.network-page .people-list .person-card { border-radius: 12px; background: #FFFFFF; }
+#app .page.network-page .person-card .person-avatar { border: 1px solid #D5BD8A; border-radius: 50%; }
+#app .page.network-page .person-card .follow-button { color: #5A2530; border: 0; background: transparent; }
+#app .page.network-page .person-card .person-company { color: #5E6264; }
+#app .page.network-page .topbar .top-action { min-width: 0; min-height: 36px; width: auto; padding: 0 6px; gap: 3px; }
+#app .page.network-page .topbar .top-action image { width: 13px; height: 13px; flex-basis: 13px; padding: 1px; }
+/* #endif */
 </style>

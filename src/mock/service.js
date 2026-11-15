@@ -522,7 +522,7 @@ function mockAdminIntakes() {
 export const intakeService = {
   options() {
     return {
-      roles: [{ value: 'capital', label: '甲方 / 资金方' }, { value: 'project', label: '乙方 / 项目企业' }],
+      roles: [{ value: 'capital', label: '资金 / 投资机构档案' }, { value: 'project', label: '企业 / 团队档案' }],
       ...INTAKE_OPTIONS,
       reviewStatuses: ['reviewing', 'needs_more', 'approved', 'rejected']
     }
@@ -1605,7 +1605,7 @@ export const adminService = {
   campaigns: {
     list() { return campaignData.map(c => ({ ...c, _id: c._id || c.id, status: c.status || 'active' })) },
     create(data = {}) {
-      const item = { _id: uid(), id: uid(), title: data.title || '新活动', desc_text: data.desc_text || '', cover: data.cover || '', tag: data.tag || '', color: data.color || '#FF6B35', end_text: data.end_text || '', type: data.type || 'event', city: data.city || '', category: data.category || '', starts_at: data.starts_at || '', ends_at: data.ends_at || '', signup_url: data.signup_url || '', status: data.status || 'active' }
+      const item = { _id: uid(), id: uid(), title: data.title || '新活动', desc_text: data.desc_text || '', cover: data.cover || '', tag: data.tag || '', color: data.color || '#5A2530', end_text: data.end_text || '', type: data.type || 'event', city: data.city || '', category: data.category || '', starts_at: data.starts_at || '', ends_at: data.ends_at || '', signup_url: data.signup_url || '', status: data.status || 'active' }
       campaignData.push(item)
       return item
     },
@@ -1865,27 +1865,27 @@ const networkGroupsData = [
   },
   {
     _id: 'network_branch_controller', id: 'network_branch_controller', name: '实控人分会', short_name: '实控人分会', type: 'branch', group_type: 'branch',
-    description: '围绕实控人和董事长的深度连接，聚焦项目、资本与产业协同。', city: '上海', industry: '资本与产业', cover_color: '#D86B59', member_count: 0, activity_count: 42, joined: true, joined_branch_id: 'branch_shanghai_controller', join_intent: '产业协同',
+    description: '围绕实控人和董事长的深度连接，聚焦项目、资本与产业协同。', city: '上海', industry: '资本与产业', cover_color: '#9E3B3B', member_count: 0, activity_count: 42, joined: true, joined_branch_id: 'branch_shanghai_controller', join_intent: '产业协同',
     branches: [{ id: 'branch_shanghai_controller', name: '上海实控人分会', city: '上海', intro: '实控人定向交流与项目共创', member_count: 0 }],
     posts: [{ _id: 'network_post_3', post_type: 'event', content: '实控人分会本周五晚有一场小范围交流，重点聊产业并购和董事会连接。', author: networkPeopleData[0], like_count: 12, comment_count: 4, liked: false, comments: [], created_at: new Date(Date.now() - 2 * 86400000).toISOString() }],
     members: networkPeopleData.slice(1, 4)
   },
   {
     _id: 'network_community_growth', id: 'network_community_growth', name: '增长同业社群', short_name: '增长同业', type: 'community', group_type: 'community',
-    description: '品牌、增长、内容和运营同业的经验交换与项目互助空间。', city: '全国', industry: '品牌增长', cover_color: '#2F9B82', member_count: 0, activity_count: 128, joined: false,
+    description: '品牌、增长、内容和运营同业的经验交换与项目互助空间。', city: '全国', industry: '品牌增长', cover_color: '#526153', member_count: 0, activity_count: 128, joined: false,
     branches: [{ id: 'branch_growth', name: '增长线上分会', city: '线上', intro: '每周案例共创', member_count: 0 }],
     posts: [{ _id: 'network_post_4', post_type: 'experience', content: '增长同业社群发起一次“社群活跃度提升”案例共创，欢迎带数据来交流。', author: networkPeopleData[4], like_count: 32, comment_count: 11, liked: false, comments: [{ _id: 'network_comment_3', content: '这个话题很实用，能否带一下社群留存率的口径？', author: networkPeopleData[0], created_at: new Date(Date.now() - 2 * 86400000).toISOString() }], created_at: new Date(Date.now() - 3 * 86400000).toISOString() }],
     members: networkPeopleData.slice(0, 3)
   },
   {
     _id: 'network_branch_brand', id: 'network_branch_brand', name: '产业协作分会', short_name: '产业协作', type: 'branch', group_type: 'branch',
-    description: '企业、技术与服务伙伴的城市分会，适合找资源、找搭档。', city: '深圳', industry: '产业协作', cover_color: '#CC8A38', member_count: 0, activity_count: 31, joined: false,
+    description: '企业、技术与服务伙伴的城市分会，适合找资源、找搭档。', city: '深圳', industry: '产业协作', cover_color: '#A88A58', member_count: 0, activity_count: 31, joined: false,
     branches: [{ id: 'branch_shenzhen_brand', name: '深圳产业分会', city: '深圳', intro: '企业与产业资源的城市连接站', member_count: 0 }],
     posts: [], members: networkPeopleData.slice(2, 5)
   },
   {
     _id: 'network_community_private', id: 'network_community_private', name: '私域运营社群', short_name: '私域运营', type: 'community', group_type: 'community',
-    description: '围绕社群运营、私域增长和用户关系经营的实践交流场。', city: '杭州', industry: '私域运营', cover_color: '#7A69C7', member_count: 0, activity_count: 75, joined: true, joined_branch_id: 'branch_hangzhou_private', join_intent: '项目合作',
+    description: '围绕社群运营、私域增长和用户关系经营的实践交流场。', city: '杭州', industry: '私域运营', cover_color: '#5A2530', member_count: 0, activity_count: 75, joined: true, joined_branch_id: 'branch_hangzhou_private', join_intent: '项目合作',
     branches: [{ id: 'branch_hangzhou_private', name: '杭州私域分会', city: '杭州', intro: '私域运营者的实战复盘与互助', member_count: 0 }],
     posts: [{ _id: 'network_post_5', post_type: 'question', content: '杭州私域分会正在征集下季度线下分享主题，欢迎投票。', author: networkPeopleData[1], like_count: 9, comment_count: 3, liked: false, comments: [], created_at: new Date(Date.now() - 4 * 86400000).toISOString() }],
     members: networkPeopleData.slice(0, 3)
@@ -2991,12 +2991,12 @@ export const chatService = {
 
 // ========== 活动营销 Mock ==========
 const campaignData = [
-  { id: 'c1', title: '新用户项目服务权益', desc: '完成资料后可领取首次合作优惠', cover: '/static/icons/gift.svg', tag: '限时', color: '#B5A07A', end: '3天后', type: 'coupon' },
-  { id: 'c2', title: '专业版年度权益', desc: '项目发布、匹配与跟进能力一次开通', cover: '/static/icons/star.svg', tag: '推荐', color: '#69574A', end: '5天后', type: 'member' },
-  { id: 'c3', title: '邀请合作伙伴加入', desc: '把长期合作伙伴带进同一个项目网络', cover: '/static/icons/users.svg', tag: '长期', color: '#41463C', end: '长期有效', type: 'invite' },
-  { id: 'c4', title: '完善并发布首条需求', desc: '把目标和关键条件补齐，开始寻找合作方', cover: '/static/icons/edit.svg', tag: '任务', color: '#D97757', end: '15天后', type: 'task' },
-  { id: 'c5', title: '优质服务团队计划', desc: '按响应、交付与评价综合展示团队', cover: '/static/icons/handshake.svg', tag: '长期', color: '#5C2828', end: '持续开放', type: 'rank' },
-  { id: 'c6', title: '产业合作主题周', desc: '集中发现资金、渠道、供应链与技术合作机会', cover: '/static/icons/dashboard.svg', tag: '专题', color: '#69574A', end: '7天后', type: 'discount' }
+  { id: 'c1', title: '新用户项目服务权益', desc: '完成资料后可领取首次合作优惠', cover: '/static/icons/gift.svg', tag: '限时', color: '#A88A58', end: '3天后', type: 'coupon' },
+  { id: 'c2', title: '专业版年度权益', desc: '项目发布、匹配与跟进能力一次开通', cover: '/static/icons/star.svg', tag: '推荐', color: '#5E6264', end: '5天后', type: 'member' },
+  { id: 'c3', title: '邀请合作伙伴加入', desc: '把长期合作伙伴带进同一个项目网络', cover: '/static/icons/users.svg', tag: '长期', color: '#526153', end: '长期有效', type: 'invite' },
+  { id: 'c4', title: '完善并发布首条需求', desc: '把目标和关键条件补齐，开始寻找合作方', cover: '/static/icons/edit.svg', tag: '任务', color: '#9E3B3B', end: '15天后', type: 'task' },
+  { id: 'c5', title: '优质服务团队计划', desc: '按响应、交付与评价综合展示团队', cover: '/static/icons/handshake.svg', tag: '长期', color: '#5A2530', end: '持续开放', type: 'rank' },
+  { id: 'c6', title: '产业合作主题周', desc: '集中发现资金、渠道、供应链与技术合作机会', cover: '/static/icons/dashboard.svg', tag: '专题', color: '#5E6264', end: '7天后', type: 'discount' }
 ]
 export const campaignService = {
   list() { return campaignData.filter(c => c.status !== 'disabled') },

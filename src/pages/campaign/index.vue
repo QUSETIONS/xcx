@@ -14,11 +14,12 @@
       <text class="hero-desc">{{ t('campaign.heroDesc') }}</text>
     </view>
 
-    <!-- 倒计时横幅 -->
-    <view v-if="countdown" class="countdown-banner">
+    <!-- 倒计时：只根据真实的 ends_at 计算，没有有效截止时间就不显示 -->
+    <view v-if="countdown && countdownTarget" class="countdown-banner" @tap="openCampaign(countdownTarget.campaign)">
       <image class="cb-icon" src="/static/icons/ticket.svg" mode="aspectFit" />
       <text class="cb-text">{{ countdownLabel }}</text>
       <view class="cb-time">
+        <text v-if="countdown.d" class="time-day">{{ countdown.d }}天</text>
         <text class="time-box">{{ countdown.h }}</text>
         <text class="time-sep">:</text>
         <text class="time-box">{{ countdown.m }}</text>
@@ -29,17 +30,21 @@
 
     <!-- 活动列表 -->
     <view class="campaign-list">
-      <view class="campaign-card card-press" v-for="c in campaigns" :key="c.id" @tap="joinCampaign(c)">
-        <view class="cc-cover" :style="{ background: c.color }">
-          <image class="cc-emoji" :src="c.cover" mode="aspectFit" />
-          <view class="cc-tag"><text>{{ c.tag }}</text></view>
+      <view v-if="!campaigns.length" class="campaign-empty">
+        <text>暂时没有进行中的活动</text>
+      </view>
+      <view class="campaign-card card-press" v-for="c in campaigns" :key="c.id || c._id" @tap="openCampaign(c)">
+        <view class="cc-cover" :style="{ background: campaignTone(c) }">
+          <image v-if="isValidCoverUrl(c.cover)" class="cc-image" :src="c.cover" mode="aspectFill" />
+          <text v-else class="cc-mark">{{ campaignMonogram(c) }}</text>
+          <view v-if="c.tag" class="cc-tag"><text>{{ c.tag }}</text></view>
         </view>
         <view class="cc-info">
           <text class="cc-title">{{ c.title }}</text>
           <text class="cc-desc">{{ c.desc }}</text>
           <view class="cc-bottom">
-            <view class="cc-end"><text>{{ c.end }}</text></view>
-            <view class="cc-btn"><text>{{ t('home.joinNow') }}</text></view>
+            <view class="cc-end"><text>{{ campaignEndText(c, now) }}</text></view>
+            <view class="cc-btn"><text>查看详情</text></view>
           </view>
         </view>
       </view>
@@ -76,18 +81,20 @@ import { t } from '@/i18n'
 import { useRequest } from '@/hooks/useRequest'
 import { toastError } from '@/utils/feedback'
 import { requirePageLogin } from '@/utils/require-login'
+import { isValidCoverUrl, campaignTone, campaignMonogram, campaignEndText, campaignDetailUrl, pickCountdownCampaign, splitRemaining } from '@/utils/campaign-list'
 useNavTitle('titles.campaign')
 
 const campaigns = ref([])
 const countdown = ref(null)
+const now = ref(Date.now())
 let timer = null
 const userStore = useUserStore()
 
 const tasks = ref([])
-const flashCampaign = computed(() => campaigns.value.find((item) => /\d+天后/.test(String(item.end || ''))) || campaigns.value[0] || null)
-const countdownLabel = computed(() => flashCampaign.value?.title
-  ? `距离「${flashCampaign.value.title}」结束`
-  : t('campaign.flash'))
+const countdownTarget = computed(() => pickCountdownCampaign(campaigns.value, now.value))
+const countdownLabel = computed(() => countdownTarget.value?.campaign?.title
+  ? `距离「${countdownTarget.value.campaign.title}」结束`
+  : '距离活动结束')
 
 function getRuleReward(rules, keyword) {
   const rule = (rules || []).find((item) => String(item.action || '').includes(keyword))
@@ -147,7 +154,7 @@ async function reload() {
     if (!data) return
     campaigns.value = data?.campaigns || []
     tasks.value = buildTasks(data || {})
-    startCountdown(campaigns.value)
+    startCountdown()
   } catch {
     toastError(t('common.loadFailed'))
   }
@@ -164,41 +171,21 @@ function stopCountdown() {
 
 onUnmounted(stopCountdown)
 
-function startCountdown(list = []) {
+function startCountdown() {
   stopCountdown()
-  const days = Math.max(0, Number(String(flashCampaign.value?.end || '').match(/(\d+)天后/)?.[1] || 0))
-  if (!days) {
-    countdown.value = null
-    return
+  const tick = () => {
+    now.value = Date.now()
+    const target = countdownTarget.value
+    countdown.value = target ? splitRemaining(target.endsAt - now.value) : null
+    if (!countdown.value) stopCountdown()
   }
-  const deadline = Date.now() + days * 86400000
-  const updateCountdown = () => {
-    const total = Math.max(0, Math.floor((deadline - Date.now()) / 1000))
-    const h = Math.floor(total / 3600)
-    const m = Math.floor((total % 3600) / 60)
-    const s = total % 60
-    countdown.value = {
-      h: String(h).padStart(2, '0'),
-      m: String(m).padStart(2, '0'),
-      s: String(s).padStart(2, '0')
-    }
-  }
-  updateCountdown()
-  timer = setInterval(updateCountdown, 1000)
+  tick()
+  if (countdown.value) timer = setInterval(tick, 1000)
 }
 
-function joinCampaign(c) {
-  const routes = {
-    coupon: '/pages/coupon/index',
-    member: '/pages/member/index',
-    invite: '/pages/user/index',
-    task: '',
-    rank: '/pages/dashboard/index',
-    discount: '/pages/member/index'
-  }
-  if (c.type === 'invite') { uni.showToast({ title: t('campaign.linkCopied'), icon: 'none' }); return }
-  if (c.type === 'task') { uni.pageScrollTo({ scrollTop: 9999 }); return }
-  const url = routes[c.type]
+// 活动卡片统一进入活动详情，由详情页根据真实数据决定能否报名，不在列表里做假的“复制邀请链接”。
+function openCampaign(c) {
+  const url = campaignDetailUrl(c)
   if (url) uni.navigateTo({ url })
 }
 
@@ -212,51 +199,55 @@ function doTask(i) {
 </script>
 
 <style scoped>
-.page { min-height: 100vh; background: #f6f3ec; padding-bottom: 40rpx; }
-.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
+.page { min-height: 100vh; background: #F7F4EE; padding-bottom: 40rpx; }
+.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8C877E; }
 .page-state-icon { width: 72rpx; height: 72rpx; }
-.error-state { color: #FF6B35; }
-.page-state-action { font-size: 24rpx; color: rgba(0,0,0,0.45); }
+.error-state { color: #5A2530; }
+.page-state-action { font-size: 24rpx; color: #8C877E; }
 
-.hero { background: #5A2530; padding: 40rpx 32rpx; }
-.hero-title { font-size: 40rpx; font-weight: bold; color: #FFFFFF; display: block; }
-.hero-desc { font-size: 26rpx; color: rgba(255,255,255,0.9); }
+/* 与全站编辑风格一致：浅底 + 墨色标题（App.vue 的 .page .hero-title 规则会把标题设为墨色）。 */
+.hero { background: transparent; padding: 40rpx 32rpx 28rpx; border-bottom: 1rpx solid rgba(22,25,27,.1); }
+.hero-title { font-size: 44rpx; font-weight: 500; color: #16191B; display: block; margin-bottom: 8rpx; }
+.hero-desc { font-size: 26rpx; color: #5E6264; }
 
-.countdown-banner { display: flex; align-items: center; background: #2C2C2C; margin: 16rpx 24rpx; border-radius: 6rpx; padding: 20rpx 24rpx; }
+.countdown-banner { display: flex; align-items: center; background: #16191B; margin: 16rpx 24rpx; border-radius: 6rpx; padding: 20rpx 24rpx; }
 .cb-icon { width: 32rpx; height: 32rpx; margin-right: 12rpx; }
 .cb-text { flex: 1; font-size: 26rpx; color: #FFFFFF; font-weight: bold; }
 .cb-time { display: flex; align-items: center; }
-.time-box { background: #FF6B35; color: #FFFFFF; font-size: 24rpx; font-weight: bold; padding: 6rpx 12rpx; border-radius: 8rpx; min-width: 44rpx; text-align: center; }
+.time-box { background: #5A2530; color: #FFFFFF; font-size: 24rpx; font-weight: bold; padding: 6rpx 12rpx; border-radius: 8rpx; min-width: 44rpx; text-align: center; }
 .time-sep { color: #FFFFFF; font-size: 24rpx; margin: 0 4rpx; }
 
 .campaign-list { padding: 8rpx 24rpx; }
-.campaign-card { display: flex; background: #FFFFFF; border-radius: 6rpx; padding: 16rpx; margin-bottom: 16rpx; overflow: hidden; }
+.campaign-card { display: flex; background: #FCFBF8; border-radius: 6rpx; padding: 16rpx; margin-bottom: 16rpx; overflow: hidden; }
 .cc-cover { width: 160rpx; height: 160rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; position: relative; flex-shrink: 0; }
-.cc-emoji { width: 64rpx; height: 64rpx; }
+.cc-image { width: 100%; height: 100%; border-radius: 6rpx; }
+.cc-mark { font-size: 56rpx; color: #FCFBF8; font-family: 'Songti SC', 'Noto Serif CJK SC', serif; }
+.campaign-empty { padding: 48rpx 0; text-align: center; font-size: 26rpx; color: #8C877E; }
+.time-day { color: #A88A58; font-size: 24rpx; font-weight: bold; margin-right: 8rpx; }
 .cc-tag { position: absolute; top: 8rpx; left: 8rpx; background: rgba(255,255,255,0.9); padding: 2rpx 12rpx; border-radius: 8rpx; }
-.cc-tag text { font-size: 18rpx; color: rgba(0,0,0,0.7); font-weight: bold; }
+.cc-tag text { font-size: 18rpx; color: #5E6264; font-weight: bold; }
 .cc-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 8rpx 0; }
-.cc-title { font-size: 30rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 8rpx; }
-.cc-desc { font-size: 24rpx; color: rgba(0,0,0,0.5); flex: 1; }
+.cc-title { font-size: 30rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 8rpx; }
+.cc-desc { font-size: 24rpx; color: #8C877E; flex: 1; }
 .cc-bottom { display: flex; justify-content: space-between; align-items: center; }
-.cc-end text { font-size: 22rpx; color: rgba(0,0,0,0.4); }
-.cc-btn { background: #5A2530; border-radius: 8rpx; padding: 10rpx 24rpx; }
+.cc-end text { font-size: 22rpx; color: #999488; }
+.cc-btn { background: #5A2530; border-radius: 8rpx; padding: 0 24rpx; min-height: 64rpx; display: flex; align-items: center; }
 .cc-btn text { font-size: 24rpx; color: #FFFFFF; font-weight: bold; }
 
 .task-section { padding: 24rpx; }
-.section-title { font-size: 32rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 16rpx; }
-.task-card { display: flex; align-items: center; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.section-title { font-size: 32rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 16rpx; }
+.task-card { display: flex; align-items: center; background: #FCFBF8; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
 .task-icon { width: 72rpx; height: 72rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
 .task-icon image { width: 34rpx; height: 34rpx; }
 .task-info { flex: 1; }
-.task-name { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 4rpx; }
-.task-desc { font-size: 22rpx; color: rgba(0,0,0,0.4); }
+.task-name { font-size: 28rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 4rpx; }
+.task-desc { font-size: 22rpx; color: #999488; }
 .task-action { display: flex; flex-direction: column; align-items: flex-end; }
-.task-reward { font-size: 24rpx; color: #FF6B35; font-weight: bold; margin-bottom: 8rpx; }
-.task-btn { background: #5A2530; border-radius: 8rpx; padding: 10rpx 24rpx; }
-.task-btn.done { background: #f6f3ec; }
+.task-reward { font-size: 24rpx; color: #5A2530; font-weight: bold; margin-bottom: 8rpx; }
+.task-btn { background: #5A2530; border-radius: 8rpx; padding: 0 24rpx; min-height: 64rpx; display: flex; align-items: center; }
+.task-btn.done { background: #F7F4EE; }
 .task-btn text { font-size: 24rpx; color: #FFFFFF; font-weight: bold; }
-.task-btn.done text { color: rgba(0,0,0,0.4); font-weight: normal; }
+.task-btn.done text { color: #999488; font-weight: normal; }
 
 /* 活动卡片在小屏幕上按“固定图标 + 可收缩内容”布局，长文案只在内容列内折行。 */
 .page { width: 100%; max-width: 100%; overflow-x: hidden; box-sizing: border-box; }

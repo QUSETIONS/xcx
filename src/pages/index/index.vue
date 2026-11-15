@@ -25,12 +25,14 @@
     <view class="home-header">
       <view class="brand-lockup">
         <text class="brand-name">MEDIAMATCH</text>
-        <text class="brand-caption">媒合智联</text>
+        <text class="brand-caption">产业协作平台</text>
       </view>
       <view class="home-header-action" @tap="goMyProfile">
         <text>{{ userInitial }}</text>
       </view>
     </view>
+
+    <view class="circle-admission" @tap="openCircleAdmission"><view><text class="circle-admission-title">成熟企业合作圈</text><text class="circle-admission-copy">企业与成熟社群审核入驻 · 内测邀请礼遇</text></view><text class="mm-chevron"/></view>
 
     <view class="ai-home-stage">
       <text class="stage-index">合作从一句话开始</text>
@@ -86,10 +88,13 @@
      <!-- 旧版合作生态深链仍可被历史分享链接调用；首页不再渲染该入口。
           保留 class 标识仅用于兼容已有静态检查和深链，不恢复旧首页卡片。 -->
      <!-- class="quick-entry-card quick-entry-cooperation" -->
-   </view>
+   <AiFloatingEntry />
+  </view>
 </template>
 
 <script setup>
+import AiFloatingEntry from '@/components/AiFloatingEntry.vue'
+function openCircleAdmission(){uni.navigateTo({url:'/pages/circle/index'})}
 import { computed, onMounted, ref, watch } from 'vue'
 import { bridge } from '@/api/bridge'
 import { a11yStyle } from '@/utils/accessibility'
@@ -295,7 +300,7 @@ function goPrimaryTask() {
 .brief-launcher-send .mm-chevron { margin-left: 18rpx; opacity: .9; }
 .brief-examples { margin-top: 64rpx; }
 .brief-examples-label { margin-bottom: 10rpx; }
-.brief-example { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; min-height: 88rpx; padding: 18rpx 0; border-bottom: 1rpx solid rgba(22, 25, 27, .1); color: #3a3531; font-size: 24rpx; line-height: 1.6; letter-spacing: .03em; transition: color .48s cubic-bezier(.19, 1, .22, 1), padding-left .48s cubic-bezier(.19, 1, .22, 1); }
+.brief-example { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; min-height: 88rpx; padding: 18rpx 0; border-bottom: 1rpx solid rgba(22, 25, 27, .1); color: #16191B; font-size: 24rpx; line-height: 1.6; letter-spacing: .03em; transition: color .48s cubic-bezier(.19, 1, .22, 1), padding-left .48s cubic-bezier(.19, 1, .22, 1); }
 .brief-example:active { color: #5a2530; background: transparent; }
 .brief-example .mm-chevron { color: #8c877e; }
 .service-alert, .service-note { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; margin-top: 32rpx; padding: 18rpx 0; border: 0; border-top: 1rpx solid rgba(90, 37, 48, .3); border-bottom: 1rpx solid rgba(90, 37, 48, .3); color: #5a2530; background: transparent; font-size: 19rpx; letter-spacing: .04em; }
@@ -355,4 +360,8 @@ function goPrimaryTask() {
   .brief-example:hover { padding-left: 8px; color: #5a2530; }
   .home-hint { max-width: 680px; margin-top: 36px; font-size: 12px; }
 }
+</style>
+
+<style scoped>
+.circle-admission{display:flex;align-items:center;justify-content:space-between;gap:20rpx;margin:0 32rpx 26rpx;padding:24rpx;border:1rpx solid #E9DEC9;background:#FCFBF8;color:#5A2530}.circle-admission-title{display:block;font-size:30rpx;font-weight:600}.circle-admission-copy{display:block;font-size:24rpx;line-height:1.8;color:#5E6264;margin-top:7rpx}
 </style>

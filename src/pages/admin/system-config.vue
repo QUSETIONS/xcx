@@ -52,19 +52,19 @@
         <text class="section-desc">开关会影响对应客户端行为，关闭发布或浏览前请确认运营安排。</text>
         <view class="switch-row">
           <view class="switch-copy"><text class="switch-label">维护模式</text><text class="switch-desc">标记系统正在维护中</text></view>
-          <switch :checked="form.maintenance_mode" color="#FF6B35" @change="onSwitch('maintenance_mode', $event)" />
+          <switch :checked="form.maintenance_mode" color="#5A2530" @change="onSwitch('maintenance_mode', $event)" />
         </view>
         <view class="switch-row">
           <view class="switch-copy"><text class="switch-label">开放需求发布</text><text class="switch-desc">允许用户新建需求</text></view>
-          <switch :checked="form.allow_publish" color="#FF6B35" @change="onSwitch('allow_publish', $event)" />
+          <switch :checked="form.allow_publish" color="#5A2530" @change="onSwitch('allow_publish', $event)" />
         </view>
         <view class="switch-row">
           <view class="switch-copy"><text class="switch-label">需求发布审核</text><text class="switch-desc">新需求先进入待审核状态</text></view>
-          <switch :checked="form.require_demand_review" color="#FF6B35" @change="onSwitch('require_demand_review', $event)" />
+          <switch :checked="form.require_demand_review" color="#5A2530" @change="onSwitch('require_demand_review', $event)" />
         </view>
         <view class="switch-row no-border">
           <view class="switch-copy"><text class="switch-label">允许游客浏览</text><text class="switch-desc">关闭后需求大厅要求登录</text></view>
-          <switch :checked="form.allow_guest_browse" color="#FF6B35" @change="onSwitch('allow_guest_browse', $event)" />
+          <switch :checked="form.allow_guest_browse" color="#5A2530" @change="onSwitch('allow_guest_browse', $event)" />
         </view>
       </view>
 
@@ -144,30 +144,30 @@ function defaultConfig() {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding: 24rpx 24rpx 120rpx; box-sizing: border-box; background: #f6f3ec; }
+.page { min-height: 100vh; padding: 24rpx 24rpx 120rpx; box-sizing: border-box; background: #F7F4EE; }
 .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22rpx; }
-.title { display: block; color: rgba(0,0,0,.86); font-size: 38rpx; font-weight: 600; }
-.subtitle { display: block; margin-top: 8rpx; color: rgba(0,0,0,.45); font-size: 22rpx; }
-.status-dot { display: flex; align-items: center; gap: 8rpx; padding: 8rpx 12rpx; border-radius: 8rpx; color: #10B981; background: rgba(16,185,129,.1); font-size: 20rpx; }
-.status-dot text { width: 10rpx; height: 10rpx; border-radius: 50%; background: #10B981; }
-.loading-card, .section-card { border-radius: 8rpx; background: #FFFFFF; box-shadow: none; }
-.loading-card { padding: 50rpx 24rpx; color: rgba(0,0,0,.45); text-align: center; font-size: 26rpx; }
+.title { display: block; color: #16191B; font-size: 38rpx; font-weight: 600; }
+.subtitle { display: block; margin-top: 8rpx; color: #8C877E; font-size: 22rpx; }
+.status-dot { display: flex; align-items: center; gap: 8rpx; padding: 8rpx 12rpx; border-radius: 8rpx; color: #526153; background: rgba(82, 97, 83, .1); font-size: 20rpx; }
+.status-dot text { width: 10rpx; height: 10rpx; border-radius: 50%; background: #526153; }
+.loading-card, .section-card { border-radius: 8rpx; background: #FCFBF8; box-shadow: none; }
+.loading-card { padding: 50rpx 24rpx; color: #8C877E; text-align: center; font-size: 26rpx; }
 .section-card { margin-bottom: 18rpx; padding: 24rpx; }
-.section-title { display: block; color: rgba(0,0,0,.86); font-size: 29rpx; font-weight: 700; }
-.section-desc { display: block; margin-top: 7rpx; color: rgba(0,0,0,.43); font-size: 21rpx; line-height: 1.5; }
+.section-title { display: block; color: #16191B; font-size: 29rpx; font-weight: 700; }
+.section-desc { display: block; margin-top: 7rpx; color: #8C877E; font-size: 21rpx; line-height: 1.5; }
 .field { margin-top: 22rpx; }
 .field-row { display: flex; gap: 20rpx; }
 .field.half { flex: 1; min-width: 0; }
-.field-label { display: block; margin-bottom: 9rpx; color: rgba(0,0,0,.62); font-size: 23rpx; }
-.field-input { width: 100%; padding: 16rpx; box-sizing: border-box; border: 1rpx solid #E9EBF0; border-radius: 6rpx; color: rgba(0,0,0,.82); background: #FAFBFC; font-size: 25rpx; }
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 20rpx 0; border-bottom: 1rpx solid #f0ebe1; }
+.field-label { display: block; margin-bottom: 9rpx; color: #5E6264; font-size: 23rpx; }
+.field-input { width: 100%; padding: 16rpx; box-sizing: border-box; border: 1rpx solid #EEE7DA; border-radius: 6rpx; color: #16191B; background: #FCFBF8; font-size: 25rpx; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 20rpx 0; border-bottom: 1rpx solid #F6F2EA; }
 .switch-row.no-border { border-bottom: 0; padding-bottom: 0; }
 .switch-copy { flex: 1; min-width: 0; }
 .switch-label, .switch-desc { display: block; }
-.switch-label { color: rgba(0,0,0,.78); font-size: 25rpx; }
-.switch-desc { margin-top: 5rpx; color: rgba(0,0,0,.4); font-size: 20rpx; }
+.switch-label { color: #16191B; font-size: 25rpx; }
+.switch-desc { margin-top: 5rpx; color: #999488; font-size: 20rpx; }
 .save-bar { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-top: 24rpx; }
-.save-hint { flex: 1; color: rgba(0,0,0,.4); font-size: 20rpx; line-height: 1.4; }
+.save-hint { flex: 1; color: #999488; font-size: 20rpx; line-height: 1.4; }
 .save-btn { padding: 18rpx 32rpx; border-radius: 6rpx; color: #FFFFFF; background: #5A2530; font-size: 25rpx; font-weight: 700; }
 .save-btn.disabled { opacity: .55; }
 

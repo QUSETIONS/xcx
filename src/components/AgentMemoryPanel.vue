@@ -63,17 +63,17 @@ defineExpose({ refresh: () => { if (!open.value) return load() } })
 onMounted(load)
 </script>
 <style scoped>
-.memory-panel { flex-shrink: 0; width: 100%; box-sizing: border-box; padding: 8px 16px; background: #fbfaf7; border-bottom: 1px solid #ded7ce; color: #39332c; }
-.memory-heading { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 8px 0; background: transparent; font-size: 15px; line-height: 1.5; color: #5c2828; }
+.memory-panel { flex-shrink: 0; width: 100%; box-sizing: border-box; padding: 8px 16px; background: #FCFBF8; border-bottom: 1px solid #EEE7DA; color: #16191B; }
+.memory-heading { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 8px 0; background: transparent; font-size: 15px; line-height: 1.5; color: #5A2530; }
 .memory-heading text { font-size: 13px; }
 .memory-editor { max-height: 48vh; overflow-y: auto; padding-bottom: 12px; }
 .memory-label,.memory-help,.memory-summary { display: block; margin: 10px 0; font-size: 13px; line-height: 1.7; }
 .memory-label { font-size: 15px; font-weight: 600; }
-.memory-editor textarea { box-sizing: border-box; width: 100%; height: 100px; background: white; border: 1px solid #b7aaa0; padding: 10px; font-size: 14px; line-height: 1.6; }
-.memory-toggle { background: transparent; padding: 8px 0; margin: 0; font-size: 13px; color: #5c2828; text-align: left; line-height: 1.7; }
+.memory-editor textarea { box-sizing: border-box; width: 100%; height: 100px; background: white; border: 1px solid #EEE7DA; padding: 10px; font-size: 14px; line-height: 1.6; }
+.memory-toggle { background: transparent; padding: 8px 0; margin: 0; font-size: 13px; color: #5A2530; text-align: left; line-height: 1.7; }
 .memory-toggle-mark { margin: 0 6px 0 2px; }
 .memory-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.memory-actions button,.memory-error button { background: #5c2828; color: white; margin: 0; padding: 8px 12px; font-size: 13px; line-height: 1.8; }
-.memory-actions button:not(:first-child) { background: #ede6dd; color: #493e35; }
+.memory-actions button,.memory-error button { background: #5A2530; color: white; margin: 0; padding: 8px 12px; font-size: 13px; line-height: 1.8; }
+.memory-actions button:not(:first-child) { background: #EEE7DA; color: #5E6264; }
 .memory-panel button::after { border: 0; }
 </style>

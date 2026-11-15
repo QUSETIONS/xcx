@@ -56,16 +56,16 @@ onShow(resetReadingPosition)
 </script>
 
 <style scoped>
-.legal-page { min-height: 100vh; padding: 34rpx 28rpx 80rpx; background: #f6f3ec; }
+.legal-page { min-height: 100vh; padding: 34rpx 28rpx 80rpx; background: #F7F4EE; }
 .legal-hero { padding: 22rpx 8rpx 28rpx; }
 .legal-kicker { display: block; color: #5a2530; font-size: 22rpx; letter-spacing: 2rpx; }
-.legal-title { display: block; margin-top: 12rpx; color: #303B57; font-size: 44rpx; font-weight: 600; }
+.legal-title { display: block; margin-top: 12rpx; color: #16191B; font-size: 44rpx; font-weight: 600; }
 .legal-meta { display: block; margin-top: 12rpx; color: #999488; font-size: 22rpx; }
-.legal-card { padding: 30rpx 28rpx; border: 1rpx solid #e9e3d8; border-radius: 8rpx; background: #FFFFFF; box-shadow: none; }
+.legal-card { padding: 30rpx 28rpx; border: 1rpx solid #EEE7DA; border-radius: 8rpx; background: #FCFBF8; box-shadow: none; }
 .legal-section + .legal-section { margin-top: 30rpx; }
-.section-title { display: block; margin-bottom: 10rpx; color: #3C4965; font-size: 28rpx; font-weight: 700; }
-.section-body { display: block; color: #8a8378; font-size: 25rpx; line-height: 1.8; }
-.legal-footer { display: block; padding: 24rpx 12rpx 0; color: #9AA6B8; font-size: 22rpx; line-height: 1.6; }
+.section-title { display: block; margin-bottom: 10rpx; color: #5E6264; font-size: 28rpx; font-weight: 700; }
+.section-body { display: block; color: #5E6264; font-size: 25rpx; line-height: 1.8; }
+.legal-footer { display: block; padding: 24rpx 12rpx 0; color: #8C877E; font-size: 22rpx; line-height: 1.6; }
 /* Overflow guard: legal copy must wrap inside the scroll container on small screens. */
 .legal-page,
 .legal-hero,

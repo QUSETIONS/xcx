@@ -1,5 +1,14 @@
 <template>
-  <view v-if="loadState === 'loading'" class="page-state">
+  <view v-if="!userStore.isLoggedIn" class="page account-page">
+    <view class="guest-access">
+      <text class="guest-kicker">我的账户</text><text class="guest-title">让每一次合作，都有迹可循</text>
+      <text class="guest-copy">登录后管理自己的项目、资料、会员权益和对接记录。这里不会提前生成你的身份或企业画像。</text>
+      <button class="guest-primary" @tap="goLogin">登录 / 注册</button>
+      <button class="guest-secondary" @tap="browseDemands">先看看公开需求</button>
+      <text class="guest-note">企业资料可以登录后逐步补充。</text>
+    </view>
+  </view>
+  <view v-else-if="loadState === 'loading' && !userInfo.nickname && !userInfo.id" class="page-state">
     <view class="state-spinner" /><text>{{ t('common.loading') }}</text>
   </view>
   <view v-else-if="loadState === 'error'" class="page-state error-state" @tap="reload">
@@ -11,12 +20,13 @@
         <text class="account-index">账户</text>
         <text class="page-kicker">我的档案</text>
         <text class="page-title">{{ userInfo.nickname || t('user.defaultNickname') }}</text>
-        <view class="identity-badge" :class="identityOffer.tone" @tap="goMember"><image class="identity-emblem" :src="`/static/icons/levels/${memberLevel.id}.svg`" mode="aspectFit" /><text>{{ identityOffer.badge }} · {{ memberLevel.level }}</text></view>
+        <view @tap="goMember"><CircleBadge :badge="circleProfile?.badge"/><text v-if="!circleProfile?.admitted" class="page-subtitle">合作圈准入待审核 · 查看申请</text></view>
         <text class="page-subtitle">{{ userInfo.company || '先补全资料，再开始匹配' }}</text>
       </view>
       <view class="avatar-box"><text>{{ userInitial }}</text></view>
     </view>
 
+    <view v-if="partialOverview" class="account-sync-note"><text>部分数据还未同步，已保留你的基本资料。</text><button @tap="reload">重试</button></view>
     <view class="identity-summary">
       <view class="identity-summary-main">
         <text class="identity-summary-label">当前工作身份</text>
@@ -28,22 +38,23 @@
 
     <view class="profile-completion card-press" @tap="goProfile">
       <view class="completion-ring"><text>{{ profileCompletion }}%</text></view>
-      <view class="completion-copy"><text class="completion-title">把资料补完整，匹配会更准</text><text class="completion-desc">{{ profileCompletion >= 100 ? '档案已具备基础匹配条件' : '补充公司、职位、城市和身份信息' }}</text></view>
+      <view class="completion-copy"><text class="completion-title">{{ profileCompletion >= 100 ? '资料已完整' : '把资料补完整，匹配会更准' }}</text><text class="completion-desc">{{ profileCompletion >= 100 ? '档案已具备基础匹配条件' : '补充公司、职位、城市和身份信息' }}</text></view>
       <text class="completion-arrow mm-chevron"></text>
     </view>
 
     <view class="access-card card-press" @tap="goMember">
-      <view class="access-card-top"><text class="access-kicker">身份等级 · 年度会员</text><text class="access-arrow mm-chevron"></text></view>
-      <view class="access-card-main"><text class="access-tier">{{ memberTierLabel }}</text><text class="access-copy">{{ accessCopy }}</text></view>
+      <view class="access-card-top"><text class="access-kicker">会员与合作圈准入</text><text class="access-arrow mm-chevron"></text></view>
+      <view class="access-card-main"><text class="access-tier">{{ circleProfile?.badge?.name || '申请成熟企业合作圈' }}</text><text class="access-copy">{{ circleProfile?.admitted ? '已通过准入，会员与真实身份核验分别管理' : '先提交资料，审核通过后开放核心合作权限' }}</text></view>
       <view class="access-card-stats">
         <view><text>{{ credit.score || 0 }}</text><text>信用分</text></view>
         <view><text>{{ memberExpiry }}</text><text>身份有效期</text></view>
-        <view><text>{{ memberLevel.level }}</text><text>权益等级</text></view>
+        <view><text>{{ memberLevel.level }}</text><text>历史权益档位</text></view>
       </view>
     </view>
 
     <view class="ai-plan-entry" @tap="goAgentPlans"><view><text class="entry-title">额度服务包</text><text class="entry-desc">基础 ¥0 · Lite ¥199 · Pro ¥599，不同档位对应不同使用额度</text></view><text>查看</text></view>
 
+    <view class="intake-entry card-press" @tap="goCircle"><view class="entry-copy"><text class="entry-title">成熟企业合作圈入驻</text><text class="entry-desc">企业、机构与成熟社群审核 · 科研成果专项通道</text></view><text class="entry-action">申请</text></view>
     <view class="intake-entry card-press" @tap="goIntake">
       <view class="entry-mark"><text class="mm-mark"></text></view>
       <view class="entry-copy"><text class="entry-title">{{ intakeProfile ? '继续完善内测档案' : '填写内测档案' }}</text><text class="entry-desc">{{ intakeStatusText }}</text></view>
@@ -79,18 +90,23 @@
       <view class="logout-entry" @tap="logout"><text>退出登录</text></view>
     </view>
     <view style="height: 130rpx" />
+  <AiFloatingEntry />
   </view>
 </template>
 
 <script setup>
+import AiFloatingEntry from '@/components/AiFloatingEntry.vue'
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import { circleApi } from '@/api/circle'
+import CircleBadge from '@/components/CircleBadge.vue'
 import { bridge } from '@/api/bridge'
 import { useUserStore } from '@/stores/user'
 import { t } from '@/i18n'
 import { a11yStyle } from '@/utils/accessibility'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { useRequest } from '@/hooks/useRequest'
+import { optionalSections } from '@/utils/optional-sections'
 import { toastError } from '@/utils/feedback'
 import { getMemberLevel } from '../../../../Package/Member/levels.mjs'
 import { IDENTITY_OFFERS, serviceParty } from '@/data/service-offers'
@@ -100,10 +116,11 @@ useNavTitle('titles.me')
 
 const userStore = useUserStore()
 const userInfo = computed(() => userStore.userInfo || {})
-const isAdmin = computed(() => userStore.isAdmin)
+const isAdmin = computed(() => userStore.isAdmin || Boolean(userInfo.value.admin_role))
 const isProvider = computed(() => userInfo.value.account_type === 'provider' || userInfo.value.role === 'provider' || Boolean(userInfo.value.provider_id))
 const workflowRoleLabel = computed(() => userInfo.value.workflow_role === 'service_provider' ? '乙方视角 / 寻找项目' : '甲方视角 / 发布需求')
 const organizationTypeLabel = computed(() => organizationLabel(userInfo.value))
+const circleProfile = ref(null)
 const memberLevel = computed(() => getMemberLevel(userInfo.value))
 const identityOffer = computed(() => IDENTITY_OFFERS.find(item => item.id === memberLevel.value.id) || IDENTITY_OFFERS[0])
 const memberTierLabel = computed(() => `${memberLevel.value.level} · ${identityOffer.value.name}`)
@@ -124,6 +141,7 @@ const pointsBalance = ref(0)
 const couponCount = ref(0)
 const followCount = ref(0)
 const networkJoinedCount = ref(0)
+const partialOverview = ref(false)
 const intakeProfile = ref(null)
 const referralRewards = ref([])
 const referralRewardText = computed(() => {
@@ -140,34 +158,25 @@ const intakeStatusText = computed(() => ({
 }[intakeProfile.value?.status] || '填写机构与合作档案'))
 
 async function fetchOverview() {
-  if (!userStore.token) {
-    const ready = await userStore.ensureLogin()
-    if (!ready && !userStore.isLoggedIn) {
-      uni.reLaunch({ url: '/pages/user/login' })
-      return { demands: {}, leads: {}, inbox: {}, favorites: {}, creditScore: {}, points: {}, coupon: 0, follow: 0, network: null, intake: null }
-    }
-  }
+  if (!userStore.isLoggedIn) return { failed: [] }
   await userStore.refreshInfo()
-  const [demands, leads, inbox, favorites, creditScore, points, coupon, follow, network, intake] = await Promise.all([
-    bridge.demand.myDemands(),
-    bridge.lead.myLeads(),
-    bridge.lead.inbox(),
-    bridge.favorite.list(),
-    bridge.review.userCreditScore(),
-    bridge.points.getInfo(),
-    bridge.coupon.available(),
-    bridge.follow.count(),
-    bridge.network.overview().catch(() => null),
-    bridge.intake.mine().catch(() => null)
-  ])
-  return { demands, leads, inbox, favorites, creditScore, points, coupon, follow, network, intake }
+  return optionalSections({
+    demands: () => bridge.demand.myDemands(), leads: () => bridge.lead.myLeads(),
+    inbox: () => bridge.lead.inbox(), favorites: () => bridge.favorite.list(),
+    creditScore: () => bridge.review.userCreditScore(), points: () => bridge.points.getInfo(),
+    coupon: () => bridge.coupon.available(), follow: () => bridge.follow.count(),
+    network: () => bridge.network.overview(), intake: () => bridge.intake.mine()
+  })
 }
 
 const { state: loadState, run: loadRequest } = useRequest(fetchOverview)
 
 async function reload() {
+  if (!userStore.isLoggedIn) { partialOverview.value = false; return }
   try {
     const data = await loadRequest()
+    partialOverview.value = Boolean(data.failed?.length)
+    circleProfile.value = await circleApi.mine().catch(() => null)
     myDemandsCount.value = data.demands?.total || 0
     myLeadsCount.value = data.inbox?.total || data.leads?.total || 0
     myFavoritesCount.value = data.favorites?.total || 0
@@ -183,9 +192,13 @@ async function reload() {
   }
 }
 
+function goLogin() { uni.navigateTo({ url: '/pages/user/login' }) }
+function browseDemands() { uni.switchTab({ url: '/pages/demand/list' }) }
+
 function goProfile() { uni.navigateTo({ url: '/pages/user/profile' }) }
+function goCircle() { uni.navigateTo({ url: '/pages/circle/index' }) }
 function goIntake() { uni.navigateTo({ url: '/pages/intake/index' }) }
-function goMember() { uni.navigateTo({ url: '/pages/member/index' }) }
+function goMember() { uni.navigateTo({ url: '/pages/circle/index?tab=member' }) }
 function goAgentPlans() { uni.navigateTo({ url: '/pages/agent-plans/index' }) }
 function goServices() { uni.navigateTo({ url: `/pages/services/index?party=${serviceParty(userInfo.value.workflow_role)}` }) }
 function goNetwork() { uni.switchTab({ url: '/pages/network/index' }) }
@@ -219,39 +232,39 @@ void followCount
 </script>
 
 <style scoped lang="scss">
-.identity-badge { display: inline-block; margin-top: 12rpx; padding: 6rpx 16rpx; border-radius: 6rpx; font-size: 22rpx; background: #eae5dc; color: #635b50; }.identity-badge.blue { background: #e1edf8; color: #265b8a; }.identity-badge.gold { background: #f2e5c9; color: #7a561d; }
+.identity-badge { display: inline-block; margin-top: 12rpx; padding: 6rpx 16rpx; border-radius: 6rpx; font-size: 22rpx; background: #EEE7DA; color: #5E6264; }.identity-badge.blue { background: #F7F4EE; color: #5E6264; }.identity-badge.gold { background: #EEE7DA; color: #A47B42; }
 .identity-badge { display: inline-flex; align-items: center; gap: 6px; }.identity-emblem { width: 26px; height: 26px; }
-.ai-plan-entry { display: flex; justify-content: space-between; align-items: center; gap: 20rpx; padding: 28rpx; margin: 18rpx 0; border: 1rpx solid #ded6c9; background: #fcfaf5; color: #5a2530; font-size: 24rpx; }
-.service-promotion { margin: 24rpx 0; padding: 32rpx; border-radius: 6rpx; background: #42212a; color: #fcfaf5; }.promotion-kicker,.promotion-title,.promotion-desc,.promotion-action { display: block; }.promotion-kicker { font-size: 22rpx; color: #e5cda7; }.promotion-title { margin: 18rpx 0; font-size: 34rpx; line-height: 1.5; font-weight: 650; }.promotion-desc { color: #eedfda; font-size: 25rpx; line-height: 1.7; }.promotion-action { margin-top: 26rpx; font-size: 26rpx; color: #e5cda7; }
-.page { box-sizing: border-box; min-height: 100vh; padding: 28rpx 36rpx 0; overflow: hidden; color: #25231f; background: #f7f6f2; }
-.page-state { display: flex; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8a847b; }
-.state-spinner { width: 42rpx; height: 42rpx; border: 3rpx solid #e5ded4; border-top-color: #5c2828; border-radius: 50%; animation: spin .9s linear infinite; }
-.page-state-icon { display: flex; align-items: center; justify-content: center; width: 68rpx; height: 68rpx; border-radius: 50%; color: #8a5146; background: #f0e5df; font-size: 28rpx; }
-.page-state-action { color: #5c2828; }
-.header { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 30rpx; border-bottom: 1rpx solid rgba(30, 27, 22, .1); }
-.account-index, .page-kicker, .entry-kicker, .access-kicker { display: block; color: #8a847b; font: 500 14rpx/1.2 ui-monospace, monospace; letter-spacing: .12em; }
+.ai-plan-entry { display: flex; justify-content: space-between; align-items: center; gap: 20rpx; padding: 28rpx; margin: 18rpx 0; border: 1rpx solid #EEE7DA; background: #FCFBF8; color: #5a2530; font-size: 24rpx; }
+.service-promotion { margin: 24rpx 0; padding: 32rpx; border-radius: 6rpx; background: #3E1922; color: #FCFBF8; }.promotion-kicker,.promotion-title,.promotion-desc,.promotion-action { display: block; }.promotion-kicker { font-size: 22rpx; color: #D5BD8A; }.promotion-title { margin: 18rpx 0; font-size: 34rpx; line-height: 1.5; font-weight: 650; }.promotion-desc { color: #A39E94; font-size: 25rpx; line-height: 1.7; }.promotion-action { margin-top: 26rpx; font-size: 26rpx; color: #D5BD8A; }
+.page { box-sizing: border-box; min-height: 100vh; padding: 28rpx 36rpx 0; overflow: hidden; color: #16191B; background: #F7F4EE; }
+.page-state { display: flex; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #5E6264; }
+.state-spinner { width: 42rpx; height: 42rpx; border: 3rpx solid #EEE7DA; border-top-color: #5A2530; border-radius: 50%; animation: spin .9s linear infinite; }
+.page-state-icon { display: flex; align-items: center; justify-content: center; width: 68rpx; height: 68rpx; border-radius: 50%; color: #9E3B3B; background: #f0e5df; font-size: 28rpx; }
+.page-state-action { color: #5A2530; }
+.header { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 30rpx; border-bottom: 1rpx solid rgba(22, 25, 27, .1); }
+.account-index, .page-kicker, .entry-kicker, .access-kicker { display: block; color: #5E6264; font: 500 14rpx/1.2 ui-monospace, monospace; letter-spacing: .12em; }
 .page-kicker { margin-top: 20rpx; font-family: inherit; letter-spacing: .04em; }
-.page-title { display: block; margin-top: 8rpx; color: #191816; font: 400 44rpx/1.2 'Songti SC', serif; }
-.page-subtitle { display: block; margin-top: 8rpx; color: #8a847b; font-size: 19rpx; }
-.avatar-box { display: flex; width: 70rpx; height: 70rpx; align-items: center; justify-content: center; border: 1rpx solid rgba(92, 40, 40, .18); border-radius: 4rpx; color: #fffaf4; background: #5c2828; font: 400 28rpx/1 Georgia, serif; }
-.identity-summary { display: flex; align-items: flex-end; justify-content: space-between; gap: 18rpx; padding: 30rpx 0 24rpx; border-bottom: 1rpx solid rgba(30, 27, 22, .09); }
+.page-title { display: block; margin-top: 8rpx; color: #16191B; font: 400 44rpx/1.2 'Songti SC', serif; }
+.page-subtitle { display: block; margin-top: 8rpx; color: #5E6264; font-size: 19rpx; }
+.avatar-box { display: flex; width: 70rpx; height: 70rpx; align-items: center; justify-content: center; border: 1rpx solid rgba(90, 37, 48, .18); border-radius: 4rpx; color: #FCFBF8; background: #5A2530; font: 400 28rpx/1 Georgia, serif; }
+.identity-summary { display: flex; align-items: flex-end; justify-content: space-between; gap: 18rpx; padding: 30rpx 0 24rpx; border-bottom: 1rpx solid rgba(22, 25, 27, .09); }
 .identity-summary-main { min-width: 0; }
-.identity-summary-label { display: block; color: #8a847b; font-size: 17rpx; }
-.identity-summary-title { display: block; margin-top: 9rpx; color: #25231f; font: 500 27rpx/1.3 'Songti SC', serif; }
-.identity-summary-desc { display: block; margin-top: 7rpx; overflow: hidden; color: #8a847b; font-size: 18rpx; text-overflow: ellipsis; white-space: nowrap; }
-.identity-summary-action { flex: 0 0 auto; color: #5c2828; font-size: 18rpx; }
-.profile-completion { display: flex; align-items: center; gap: 16rpx; padding: 24rpx 0; border-bottom: 1rpx solid rgba(30, 27, 22, .09); }
-.completion-ring { display: flex; width: 58rpx; height: 58rpx; flex: 0 0 58rpx; align-items: center; justify-content: center; border: 1rpx solid #b49460; border-radius: 50%; color: #69574a; font: 500 16rpx/1 Georgia, serif; }
+.identity-summary-label { display: block; color: #5E6264; font-size: 17rpx; }
+.identity-summary-title { display: block; margin-top: 9rpx; color: #16191B; font: 500 27rpx/1.3 'Songti SC', serif; }
+.identity-summary-desc { display: block; margin-top: 7rpx; overflow: hidden; color: #5E6264; font-size: 18rpx; text-overflow: ellipsis; white-space: nowrap; }
+.identity-summary-action { flex: 0 0 auto; color: #5A2530; font-size: 18rpx; }
+.profile-completion { display: flex; align-items: center; gap: 16rpx; padding: 24rpx 0; border-bottom: 1rpx solid rgba(22, 25, 27, .09); }
+.completion-ring { display: flex; width: 58rpx; height: 58rpx; flex: 0 0 58rpx; align-items: center; justify-content: center; border: 1rpx solid #A88A58; border-radius: 50%; color: #5E6264; font: 500 16rpx/1 Georgia, serif; }
 .completion-copy { min-width: 0; flex: 1; }
 .completion-title, .completion-desc { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.completion-title { color: #3a342e; font-size: 21rpx; }
-.completion-desc { margin-top: 6rpx; color: #8a847b; font-size: 17rpx; }
-.completion-arrow { color: #5c2828; font-size: 28rpx; }
-.access-card { margin: 32rpx 0 0; padding: 32rpx; border: 1rpx solid rgba(180, 148, 96, .28); border-left: 4rpx solid #b49460; border-radius: 8rpx; color: #fcfbf8; background: #252d31; }
+.completion-title { color: #16191B; font-size: 21rpx; }
+.completion-desc { margin-top: 6rpx; color: #5E6264; font-size: 17rpx; }
+.completion-arrow { color: #5A2530; font-size: 28rpx; }
+.access-card { margin: 32rpx 0 0; padding: 32rpx; border: 1rpx solid rgba(168, 138, 88, .28); border-left: 4rpx solid #A88A58; border-radius: 8rpx; color: #fcfbf8; background: #16191B; }
 .access-card-top, .access-card-main, .access-card-stats { display: flex; align-items: center; justify-content: space-between; }
 .access-card-top, .access-card-main, .access-card-stats, .access-card-stats view { min-width: 0; }
 .access-kicker { color: rgba(252, 251, 248, .58); }
-.access-arrow { color: #d5b47d; font-size: 27rpx; }
+.access-arrow { color: #D5BD8A; font-size: 27rpx; }
 .access-card-main { align-items: flex-end; margin-top: 22rpx; gap: 14rpx; }
 .access-tier { font: 400 30rpx/1.1 'Songti SC', serif; }
 .access-copy { min-width: 0; flex: 1; overflow: hidden; color: rgba(252, 251, 248, .62); font-size: 17rpx; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
@@ -259,31 +272,31 @@ void followCount
 .access-card-stats view { display: flex; flex-direction: column; gap: 5rpx; }
 .access-card-stats view text:first-child { font: 400 25rpx/1 Georgia, serif; }
 .access-card-stats view text:last-child { color: rgba(252, 251, 248, .54); font-size: 16rpx; }
-.intake-entry, .work-entry, .dashboard-entry, .invite-entry, .admin-entry { display: flex; align-items: center; gap: 15rpx; border-bottom: 1rpx solid rgba(30, 27, 22, .09); }
+.intake-entry, .work-entry, .dashboard-entry, .invite-entry, .admin-entry { display: flex; align-items: center; gap: 15rpx; border-bottom: 1rpx solid rgba(22, 25, 27, .09); }
 .intake-entry { padding: 24rpx 0; }
-.entry-mark, .work-entry-icon, .invite-mark { display: flex; width: 54rpx; height: 54rpx; flex: 0 0 54rpx; align-items: center; justify-content: center; border-radius: 4rpx; color: #5c2828; background: #f0eee8; font: 500 17rpx/1 Georgia, serif; }
+.entry-mark, .work-entry-icon, .invite-mark { display: flex; width: 54rpx; height: 54rpx; flex: 0 0 54rpx; align-items: center; justify-content: center; border-radius: 4rpx; color: #5A2530; background: #F6F2EA; font: 500 17rpx/1 Georgia, serif; }
 .entry-copy, .work-entry-copy { min-width: 0; flex: 1; }
 .entry-title, .entry-desc, .work-entry-title, .work-entry-desc, .invite-title, .invite-desc { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.entry-title, .work-entry-title, .invite-title { color: #3a342e; font-size: 22rpx; }
-.entry-desc, .work-entry-desc, .invite-desc { margin-top: 6rpx; color: #8a847b; font-size: 17rpx; }
-.entry-action, .work-entry-action, .invite-arrow { flex: 0 0 auto; color: #5c2828; font-size: 17rpx; }
+.entry-title, .work-entry-title, .invite-title { color: #16191B; font-size: 22rpx; }
+.entry-desc, .work-entry-desc, .invite-desc { margin-top: 6rpx; color: #5E6264; font-size: 17rpx; }
+.entry-action, .work-entry-action, .invite-arrow { flex: 0 0 auto; color: #5A2530; font-size: 17rpx; }
 .work-entry { padding: 22rpx 0; }
-.work-entry-icon { background: #f0eee8; }
+.work-entry-icon { background: #F6F2EA; }
 .work-entry-icon image { width: 30rpx; height: 30rpx; opacity: .65; }
 .dashboard-entry { position: relative; padding: 26rpx 0; }
 .dashboard-copy { min-width: 0; flex: 1; }
-.dashboard-title { display: block; margin-top: 9rpx; color: #25231f; font: 500 29rpx/1.2 'Songti SC', serif; }
-.dashboard-desc { display: block; margin-top: 7rpx; color: #8a847b; font-size: 17rpx; }
+.dashboard-title { display: block; margin-top: 9rpx; color: #16191B; font: 500 29rpx/1.2 'Songti SC', serif; }
+.dashboard-desc { display: block; margin-top: 7rpx; color: #5E6264; font-size: 17rpx; }
 .dashboard-entry > image { width: 34rpx; height: 34rpx; opacity: .58; }
-.dashboard-arrow { color: #5c2828; font-size: 27rpx; }
+.dashboard-arrow { color: #5A2530; font-size: 27rpx; }
 .invite-entry { padding: 20rpx 0; }
-.invite-mark { color: #8a653c; }
-.admin-entry { justify-content: space-between; padding: 22rpx 0; color: #8a847b; font-size: 18rpx; }
-.admin-entry text:last-child { color: #5c2828; }
-.account-actions { margin-top: 24rpx; border-top: 1rpx solid rgba(30, 27, 22, .09); }
-.settings-entry { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 24rpx 0; border-bottom: 1rpx solid rgba(30, 27, 22, .09); color: #3a342e; font-size: 20rpx; }
-.settings-entry text:last-child { color: #8a847b; font-size: 17rpx; }
-.logout-entry { margin-top: 18rpx; padding: 22rpx; border: 1rpx solid rgba(143, 73, 73, .18); border-radius: 5rpx; color: #8a5146; background: #f8efeb; text-align: center; font-size: 20rpx; }
+.invite-mark { color: #A47B42; }
+.admin-entry { justify-content: space-between; padding: 22rpx 0; color: #5E6264; font-size: 18rpx; }
+.admin-entry text:last-child { color: #5A2530; }
+.account-actions { margin-top: 24rpx; border-top: 1rpx solid rgba(22, 25, 27, .09); }
+.settings-entry { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 24rpx 0; border-bottom: 1rpx solid rgba(22, 25, 27, .09); color: #16191B; font-size: 20rpx; }
+.settings-entry text:last-child { color: #5E6264; font-size: 17rpx; }
+.logout-entry { margin-top: 18rpx; padding: 22rpx; border: 1rpx solid rgba(158, 59, 59, .18); border-radius: 5rpx; color: #9E3B3B; background: #F6F2EA; text-align: center; font-size: 20rpx; }
 .account-page .identity-emblem { filter: none; }
 .ai-plan-entry { border-radius: 6rpx; }
 .account-page .service-promotion { border-radius: 8rpx; }

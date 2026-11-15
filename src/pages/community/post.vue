@@ -133,13 +133,13 @@ async function submit() {
 .add-text { font-size: 22rpx; color: #999488; margin-top: 8rpx; }
 
 .notice { background: #FCFBF8; border: 1rpx solid rgba(22,25,27,.12); border-left: 3rpx solid #A88A58; border-radius: 2rpx; padding: 20rpx; margin-bottom: 24rpx; }
-.notice-title { font-size: 26rpx; font-weight: 600; color: #735D3C; display: block; margin-bottom: 12rpx; }
+.notice-title { font-size: 26rpx; font-weight: 600; color: #A47B42; display: block; margin-bottom: 12rpx; }
 .notice-item { font-size: 24rpx; color: #5E6264; display: block; margin-bottom: 8rpx; line-height: 1.55; }
 
 .submit-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 20rpx 24rpx; padding-bottom: calc(20rpx + env(safe-area-inset-bottom)); background: #FCFBF8; border-top: 1rpx solid rgba(22,25,27,.12); }
 .submit-btn { width: 100%; height: 84rpx; line-height: 84rpx; background: #5A2530; border-radius: 4rpx; font-size: 30rpx; font-weight: 600; letter-spacing: .08em; color: #FCFBF8; border: none; }
 .submit-btn::after { border: none; }
-.submit-btn[disabled] { background: #D8D2C8; color: #FCFBF8; opacity: 1; }
+.submit-btn[disabled] { background: #EEE7DA; color: #8C877E; opacity: 1; }
 
 /* 发布页的图片网格改为三列自适应，窄屏下不再把上传入口推出容器。 */
 .section,

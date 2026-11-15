@@ -47,6 +47,7 @@ const todayLeads = ref(0)
 const todayOrders = ref(0)
 
 const menuItems = ref([
+  { label: '社群建档审核', path: '/pages/admin/community-manage', icon: '/static/icons/users.svg', count: '审核', permission: 'admin.intakes.read' },
   { label: t('titles.demandManage'), path: '/pages/admin/demand-manage', icon: '/static/icons/tab/list.svg', count: 0, permission: 'admin.demands.read' },
   { label: t('titles.leadManage'), path: '/pages/admin/lead-manage', icon: '/static/icons/handshake.svg', count: 0, permission: 'admin.leads.read' },
   { label: t('titles.orderManage'), path: '/pages/admin/order-manage', icon: '/static/icons/tab/mall.svg', count: 0, permission: 'admin.orders.read' },
@@ -58,7 +59,9 @@ const menuItems = ref([
   { label: t('titles.newsManage'), path: '/pages/admin/news-manage', icon: '/static/icons/file.svg', count: 0, permission: 'admin.catalog.read' },
   { label: t('titles.userManage'), path: '/pages/admin/user-manage', icon: '/static/icons/user.svg', count: 0, permission: 'admin.users.read' },
   { label: '服务方审核', path: '/pages/admin/provider-manage', icon: '/static/icons/handshake.svg', count: 0, permission: 'admin.providers.read' },
+  { label: '企业准入与内测礼遇', path: '/pages/admin/circle-manage', icon: '/static/icons/membership/diamond.svg', count: '审核', permission: 'admin.intakes.read' },
   { label: '内测资料审核', path: '/pages/admin/intake-manage', icon: '/static/icons/file.svg', count: 0, permission: 'admin.intakes.read' },
+  { label: '合作项目审核', path: '/pages/admin/project-manage', icon: '/static/icons/file.svg', count: 0, permission: 'admin.intakes.read' },
   { label: '举报处理', path: '/pages/admin/report-manage', icon: '/static/icons/shield.svg', count: '安全', permission: 'admin.reports.read' },
   { label: '申诉复核', path: '/pages/admin/appeal-manage', icon: '/static/icons/shield.svg', count: '安全', permission: 'admin.reports.read' },
   { label: '运营指标', path: '/pages/admin/screen', icon: '/static/icons/dashboard.svg', count: '7天', permission: 'admin.metrics.read' },
@@ -69,7 +72,7 @@ const { state: loadState, run: loadRequest } = useRequest(async () => {
   const access = await bridge.admin.access()
   const permissions = access?.permissions || ['*']
   const can = (permission) => permissions.includes('*') || permissions.includes(permission)
-  const [demands, leads, orders, products, resources, categories, banners, campaigns, news, users, providers, intakes] = await Promise.all([
+  const [demands, leads, orders, products, resources, categories, banners, campaigns, news, users, providers, intakes, projects] = await Promise.all([
     // 首页只展示各模块数量，不需要把整页业务记录一起拉下来。
     can('admin.demands.read') ? bridge.admin.demands.list({ page: 1, pageSize: 1 }) : Promise.resolve({ total: 0 }),
     can('admin.leads.read') ? bridge.admin.leads.list({ page: 1, pageSize: 1 }) : Promise.resolve({ total: 0 }),
@@ -82,9 +85,10 @@ const { state: loadState, run: loadRequest } = useRequest(async () => {
     can('admin.catalog.read') ? bridge.admin.news.list() : Promise.resolve([]),
     can('admin.users.read') ? bridge.admin.users.list({ page: 1, pageSize: 1 }) : Promise.resolve({ total: 0 }),
     can('admin.providers.read') ? bridge.admin.providers.list({ status: 'pending', page: 1, pageSize: 1 }) : Promise.resolve({ total: 0 }),
-    can('admin.intakes.read') ? bridge.admin.intakes.list({ status: 'submitted', page: 1, pageSize: 1 }) : Promise.resolve({ total: 0 })
+    can('admin.intakes.read') ? bridge.admin.intakes.list({ status: 'submitted', page: 1, pageSize: 1 }) : Promise.resolve({ total: 0 }),
+    can('admin.intakes.read') ? bridge.projects.adminPending().catch(() => ({ list: [] })) : Promise.resolve({ list: [] })
   ])
-  return { demands, leads, orders, products, resources, categories, banners, campaigns, news, users, providers, intakes, permissions }
+  return { demands, leads, orders, products, resources, categories, banners, campaigns, news, users, providers, intakes, projects, permissions }
 })
 
 async function reload() {
@@ -102,7 +106,8 @@ async function reload() {
       '/pages/admin/news-manage': data.news?.length || 0,
       '/pages/admin/user-manage': data.users?.total || 0,
       '/pages/admin/provider-manage': data.providers?.total || 0,
-      '/pages/admin/intake-manage': data.intakes?.total || 0
+      '/pages/admin/intake-manage': data.intakes?.total || 0,
+      '/pages/admin/project-manage': data.projects?.list?.length || 0
     }
     menuItems.value = menuItems.value.map((item) => countByPath[item.path] === undefined
       ? item
@@ -123,33 +128,33 @@ function goPage(url) { uni.navigateTo({ url }) }
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #f6f3ec; padding: 24rpx; padding-bottom: 120rpx; }
-.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
+.page { min-height: 100vh; background: #F7F4EE; padding: 24rpx; padding-bottom: 120rpx; }
+.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8C877E; }
 .page-state-icon { width: 72rpx; height: 72rpx; }
-.error-state { color: #FF6B35; }
-.page-state-action { font-size: 24rpx; color: rgba(0,0,0,0.45); }
+.error-state { color: #5A2530; }
+.page-state-action { font-size: 24rpx; color: #8C877E; }
 .header { margin-bottom: 24rpx; }
-.header-title { font-size: 40rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
+.header-title { font-size: 40rpx; font-weight: bold; color: #16191B; }
 
 .menu-grid { display: flex; flex-wrap: wrap; margin-bottom: 24rpx; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.menu-item { width: calc(50% - 8rpx); background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; display: flex; flex-direction: column; align-items: center; box-shadow: none; opacity: 0; }
+.menu-item { width: calc(50% - 8rpx); background: #FCFBF8; border-radius: 8rpx; padding: 24rpx; display: flex; flex-direction: column; align-items: center; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 .menu-icon-box { width: 64rpx; height: 64rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-bottom: 12rpx; }
-.menu-color-0 { background: rgba(255,107,53,0.1); }
-.menu-color-1 { background: rgba(99,102,241,0.1); }
-.menu-color-2 { background: rgba(16,185,129,0.1); }
-.menu-color-3 { background: rgba(236,72,153,0.1); }
+.menu-color-0 { background: rgba(90, 37, 48, 0.1); }
+.menu-color-1 { background: rgba(90, 37, 48, 0.1); }
+.menu-color-2 { background: rgba(82, 97, 83, 0.1); }
+.menu-color-3 { background: rgba(90, 37, 48, 0.1); }
 .menu-icon { width: 32rpx; height: 32rpx; }
-.menu-label { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); margin-bottom: 8rpx; }
-.menu-count { font-size: 24rpx; color: #FF6B35; }
+.menu-label { font-size: 28rpx; font-weight: bold; color: #16191B; margin-bottom: 8rpx; }
+.menu-count { font-size: 24rpx; color: #5A2530; }
 
-.stats-card { background: #FFFFFF; border-radius: 8rpx; padding: 24rpx; box-shadow: none; opacity: 0; }
-.stats-title { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 16rpx; }
+.stats-card { background: #FCFBF8; border-radius: 8rpx; padding: 24rpx; box-shadow: none; opacity: 0; }
+.stats-title { font-size: 28rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 16rpx; }
 .stats-row { display: flex; justify-content: space-around; }
 .stats-item { display: flex; flex-direction: column; align-items: center; }
-.stats-num { font-size: 36rpx; font-weight: bold; color: #FF6B35; }
-.stats-label { font-size: 22rpx; color: rgba(0,0,0,0.5); margin-top: 4rpx; }
+.stats-num { font-size: 36rpx; font-weight: bold; color: #5A2530; }
+.stats-label { font-size: 22rpx; color: #8C877E; margin-top: 4rpx; }
 
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }
 /* Overflow guard: menu labels and metric values must remain inside their grid cells. */

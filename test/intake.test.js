@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createPinia } from 'pinia'
 import { useUserStore } from '@/stores/user'
-import { derivePoolTags, emptyIntakeForm, frontValidate, INTAKE_OPTIONS, poolLabel, pruneRoleSpecificFields, shouldQueueDraftSave, shouldResetPublicIntakeSession } from '@/utils/intake'
+import { derivePoolTags, emptyIntakeForm, frontValidate, initialIntakeRole, INTAKE_OPTIONS, poolLabel, pruneRoleSpecificFields, shouldQueueDraftSave, shouldResetPublicIntakeSession } from '@/utils/intake'
 
 describe('内测资料表单契约', () => {
   it('只填写三项身份信息和背调授权也可以提交', () => {
@@ -72,11 +72,18 @@ describe('内测资料表单契约', () => {
     })).toBe(false)
   })
 
-  it('档案保存后同步业务角色，但不覆盖机构类型', () => {
+  it('档案保存只同步联系信息，不覆盖甲乙方业务角色或机构类型', () => {
     const store = useUserStore(createPinia())
     store.applySession({ token: 'test-token', user: { id: 'user-1', company: '旧企业', organization_type: 'brand', workflow_role: 'service_provider' } })
     store.mergeProfileSnapshot({ company: '新机构', title: '投资总监', city: '上海', workflow_role: 'demand_owner', organization_type: 'capital' })
-    expect(store.userInfo).toMatchObject({ company: '新机构', title: '投资总监', city: '上海', workflow_role: 'demand_owner', organization_type: 'brand' })
+    expect(store.userInfo).toMatchObject({ company: '新机构', title: '投资总监', city: '上海', workflow_role: 'service_provider', organization_type: 'brand' })
+  })
+
+  it('档案按机构类型初始化，企业甲方不会进入资金档案', () => {
+    expect(initialIntakeRole({ workflow_role: 'demand_owner', organization_type: 'brand' })).toBe('project')
+    expect(initialIntakeRole({ workflow_role: 'demand_owner', organization_type: 'capital' })).toBe('capital')
+    expect(initialIntakeRole({ workflow_role: 'service_provider', organization_type: 'agency' })).toBe('project')
+    expect(initialIntakeRole({ workflow_role: 'demand_owner' })).toBe('')
   })
 
   it('固定选项与筛选池标签可读', () => {

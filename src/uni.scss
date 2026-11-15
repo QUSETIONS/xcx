@@ -1,33 +1,33 @@
 // MediaMatch · Quiet Intelligence 设计令牌
 // 暖纸白、精密网格与克制强调色，供所有 UniApp 页面共享。
 
-// 色彩：午夜蓝负责秩序，深酒红负责品牌，香槟金只用于关键节点。
-$bg-primary: #F6F2EA;
-$bg-secondary: #FCFAF5;
+// 色彩：墨色负责秩序，深酒红负责品牌，香槟金只用于关键节点。
+$bg-primary: #F7F4EE;
+$bg-secondary: #FCFBF8;
 $bg-tertiary: #EEE7DA;
-$bg-elevated: #FCFAF5;
-$bg-card: #FCFAF5;
-$bg-card-hover: #F2EBDD;
+$bg-elevated: #FCFBF8;
+$bg-card: #FCFBF8;
+$bg-card-hover: #F6F2EA;
 
 $color-primary: #5A2530;
-$color-primary-light: #8A5A61;
+$color-primary-light: #5A2530;
 $color-primary-dark: #3E1922;
-$color-secondary: #5F6C73;
-$color-secondary-light: #8E9799;
-$color-accent: #B49460;
+$color-secondary: #5E6264;
+$color-secondary-light: #999488;
+$color-accent: #A88A58;
 $color-accent-light: #D5BD8A;
 $color-success: #526153;
 $color-warning: #A47B42;
-$color-danger: #8A4C46;
-$color-info: #536A78;
+$color-danger: #9E3B3B;
+$color-info: #5E6264;
 
-$text-primary: #17232D;
-$text-secondary: #626B6D;
-$text-tertiary: #968F83;
-$text-placeholder: #B1A99D;
-$border-color: rgba(23, 35, 45, .13);
-$border-color-light: rgba(23, 35, 45, .075);
-$border-highlight: rgba(180, 148, 96, .42);
+$text-primary: #16191B;
+$text-secondary: #5E6264;
+$text-tertiary: #8C877E;
+$text-placeholder: #999488;
+$border-color: rgba(22, 25, 27, .12);
+$border-color-light: rgba(22, 25, 27, .075);
+$border-highlight: rgba(168, 138, 88, .42);
 
 // 旧页面仍引用这些别名；保留别名可以让改版按页面渐进迁移，不破坏业务。
 $color-bg-page: $bg-primary;

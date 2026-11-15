@@ -162,33 +162,33 @@ async function submit() {
 </script>
 
 <style scoped>
-.page { min-height: 100vh; background: #f6f3ec; padding-bottom: 40rpx; }
-.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
+.page { min-height: 100vh; background: #F7F4EE; padding-bottom: 40rpx; }
+.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8C877E; }
 .page-state-icon { width: 72rpx; height: 72rpx; }
-.error-state { color: #FF6B35; }
-.page-state-action { font-size: 24rpx; color: rgba(0,0,0,0.45); }
+.error-state { color: #5A2530; }
+.page-state-action { font-size: 24rpx; color: #8C877E; }
 
 .banner { background: #5A2530; padding: 48rpx 32rpx; display: flex; flex-direction: column; align-items: center; }
 .banner-icon { width: 52rpx; height: 52rpx; margin-bottom: 16rpx; padding: 12rpx; border-radius: 10rpx; background: #FCFBF8; }
 .banner-title { font-size: 36rpx; font-weight: bold; color: #FFFFFF; margin-bottom: 8rpx; }
 .banner-desc { font-size: 24rpx; color: rgba(255,255,255,0.9); }
 
-.benefits { background: #FFFFFF; margin: 16rpx 24rpx; border-radius: 6rpx; padding: 24rpx; }
+.benefits { background: #FCFBF8; margin: 16rpx 24rpx; border-radius: 6rpx; padding: 24rpx; }
 .benefit-item { display: flex; align-items: center; padding: 16rpx 0; }
-.b-icon { width: 56rpx; height: 56rpx; background: rgba(255,107,53,0.1); border-radius: 6rpx; display: flex; align-items: center; justify-content: center; font-size: 28rpx; color: #FF6B35; margin-right: 16rpx; }
+.b-icon { width: 56rpx; height: 56rpx; background: rgba(90, 37, 48, 0.1); border-radius: 6rpx; display: flex; align-items: center; justify-content: center; font-size: 28rpx; color: #5A2530; margin-right: 16rpx; }
 .b-icon image { width: 30rpx; height: 30rpx; }
-.b-title { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; }
-.b-desc { font-size: 22rpx; color: rgba(0,0,0,0.4); }
+.b-title { font-size: 28rpx; font-weight: bold; color: #16191B; display: block; }
+.b-desc { font-size: 22rpx; color: #999488; }
 
 .form-section { margin: 16rpx 24rpx; }
-.section-title { font-size: 30rpx; font-weight: bold; color: rgba(0,0,0,0.85); display: block; margin-bottom: 16rpx; }
-.form-card { background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
-.form-label { font-size: 24rpx; color: rgba(0,0,0,0.5); display: block; margin-bottom: 8rpx; }
-.form-input { font-size: 28rpx; color: rgba(0,0,0,0.85); padding: 8rpx 0; }
+.section-title { font-size: 30rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 16rpx; }
+.form-card { background: #FCFBF8; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.form-label { font-size: 24rpx; color: #8C877E; display: block; margin-bottom: 8rpx; }
+.form-input { font-size: 28rpx; color: #16191B; padding: 8rpx 0; }
 .upload-box { border: 2rpx dashed rgba(0,0,0,0.15); border-radius: 6rpx; padding: 32rpx; display: flex; align-items: center; justify-content: center; }
-.upload-text { display: flex; align-items: center; gap: 10rpx; font-size: 26rpx; color: rgba(0,0,0,0.4); }
+.upload-text { display: flex; align-items: center; gap: 10rpx; font-size: 26rpx; color: #999488; }
 .upload-text image { width: 30rpx; height: 30rpx; }
-.upload-done { font-size: 26rpx; color: #10B981; font-weight: bold; }
+.upload-done { font-size: 26rpx; color: #526153; font-weight: bold; }
 
 .submit-btn { margin: 24rpx; background: #5A2530; border-radius: 8rpx; padding: 24rpx; text-align: center; }
 .submit-btn.disabled { opacity: 0.65; }
@@ -199,41 +199,41 @@ async function submit() {
 /* Maison 状态徽记：发丝圆环 + 线绘内符，取代 ⏳ emoji 与巨型 ✓ 字符。 */
 .status-seal { position: relative; display: flex; align-items: center; justify-content: center; width: 128rpx; height: 128rpx; border: 1.5rpx solid currentColor; border-radius: 50%; box-sizing: border-box; color: #A88A58; }
 .status-seal::before { position: absolute; inset: 8rpx; border: 1rpx solid currentColor; border-radius: 50%; opacity: .35; content: ''; }
-.status-seal.verified { color: #087F5B; }
+.status-seal.verified { color: #526153; }
 .seal-check { width: 22rpx; height: 42rpx; margin-top: -10rpx; border-right: 3rpx solid currentColor; border-bottom: 3rpx solid currentColor; transform: rotate(45deg); }
 .seal-clock { position: relative; width: 44rpx; height: 44rpx; }
 .seal-clock::before,
 .seal-clock::after { position: absolute; left: 50%; bottom: 50%; width: 3rpx; margin-left: -1.5rpx; background: currentColor; transform-origin: bottom center; content: ''; }
 .seal-clock::before { height: 20rpx; }
 .seal-clock::after { height: 14rpx; transform: rotate(90deg); }
-.status-title { font-size: 36rpx; font-weight: bold; color: rgba(0,0,0,0.85); margin-bottom: 12rpx; }
-.status-title.verified { color: #10B981; }
-.status-desc { font-size: 26rpx; color: rgba(0,0,0,0.5); text-align: center; line-height: 1.6; margin-bottom: 32rpx; }
+.status-title { font-size: 36rpx; font-weight: bold; color: #16191B; margin-bottom: 12rpx; }
+.status-title.verified { color: #526153; }
+.status-desc { font-size: 26rpx; color: #8C877E; text-align: center; line-height: 1.6; margin-bottom: 32rpx; }
 
 .verified-badge { background: #5A2530; padding: 12rpx 32rpx; border-radius: 8rpx; margin-bottom: 32rpx; }
 .verified-badge text { font-size: 26rpx; color: #FFFFFF; font-weight: bold; }
 
-.status-info { width: 100%; background: #FFFFFF; border-radius: 6rpx; padding: 24rpx; }
-.info-row { display: flex; justify-content: space-between; padding: 12rpx 0; border-bottom: 1rpx solid #f6f3ec; }
+.status-info { width: 100%; background: #FCFBF8; border-radius: 6rpx; padding: 24rpx; }
+.info-row { display: flex; justify-content: space-between; padding: 12rpx 0; border-bottom: 1rpx solid #F7F4EE; }
 .info-row:last-child { border-bottom: none; }
-.info-label { font-size: 26rpx; color: rgba(0,0,0,0.5); }
-.info-value { font-size: 26rpx; color: rgba(0,0,0,0.85); }
+.info-label { font-size: 26rpx; color: #8C877E; }
+.info-value { font-size: 26rpx; color: #16191B; }
 
-.review-note { display: flex; align-items: flex-start; width: 100%; box-sizing: border-box; margin-top: 30rpx; padding: 18rpx; border-radius: 6rpx; color: rgba(0,0,0,.52); background: #FFF8EE; font-size: 22rpx; line-height: 1.55; }
-.review-note-mark { display: flex; align-items: center; justify-content: center; flex: 0 0 27rpx; width: 27rpx; height: 27rpx; margin: 1rpx 9rpx 0 0; border: 1rpx solid #DCA65F; border-radius: 50%; color: #C4802D; font-size: 17rpx; }
-.verified-tip { font-size: 24rpx; color: #10B981; margin-top: 24rpx; }
+.review-note { display: flex; align-items: flex-start; width: 100%; box-sizing: border-box; margin-top: 30rpx; padding: 18rpx; border-radius: 6rpx; color: #8C877E; background: #FCFBF8; font-size: 22rpx; line-height: 1.55; }
+.review-note-mark { display: flex; align-items: center; justify-content: center; flex: 0 0 27rpx; width: 27rpx; height: 27rpx; margin: 1rpx 9rpx 0 0; border: 1rpx solid #D5BD8A; border-radius: 50%; color: #A47B42; font-size: 17rpx; }
+.verified-tip { font-size: 24rpx; color: #526153; margin-top: 24rpx; }
 
 /* Enterprise workflow pass: verification should feel trustworthy and procedural. */
-.page { background: #f6f3ec; color: #1F2329; }
-.error-state { color: #D4380D; }
-.banner { background: #172B4D; border-bottom: 3rpx solid #5a2530; }
-.benefits, .form-card, .status-info { border: 1rpx solid #E5E6EB; border-radius: 6rpx; box-shadow: none; }
-.b-icon { color: #0958D9; background: #f5f0e8; border-radius: 10rpx; }
-.b-title, .section-title, .status-title, .info-value { color: #1F2329; }
-.b-desc, .form-label, .info-label, .status-desc { color: #86909C; }
-.upload-box { border-color: #91CAFF; background: #faf7f1; }
+.page { background: #F7F4EE; color: #16191B; }
+.error-state { color: #9E3B3B; }
+.banner { background: #16191B; border-bottom: 3rpx solid #5a2530; }
+.benefits, .form-card, .status-info { border: 1rpx solid #EEE7DA; border-radius: 6rpx; box-shadow: none; }
+.b-icon { color: #5A2530; background: #F6F2EA; border-radius: 10rpx; }
+.b-title, .section-title, .status-title, .info-value { color: #16191B; }
+.b-desc, .form-label, .info-label, .status-desc { color: #5E6264; }
+.upload-box { border-color: #8C877E; background: #FCFBF8; }
 .submit-btn, .verified-badge { background: #5a2530; border-radius: 8rpx; }
-.verified-tip, .status-icon.verified, .status-title.verified, .upload-done { color: #087F5B; }
+.verified-tip, .status-icon.verified, .status-title.verified, .upload-done { color: #526153; }
 
 /* 认证页的权益行、信息行和上传操作在小屏自动收缩，避免内容撑破卡片。 */
 .page, .banner, .benefits, .benefit-item, .form-section, .form-card, .status-box, .status-info,

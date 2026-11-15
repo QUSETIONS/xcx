@@ -129,9 +129,15 @@ export const INTAKE_OPTIONS = Object.freeze({
 })
 
 export const ROLE_OPTIONS = Object.freeze([
-  { value: 'capital', label: '甲方 / 资金方', desc: '银行、基金、券商、FA 或产业资本，寻找投资与合作机会。' },
-  { value: 'project', label: '乙方 / 项目企业', desc: '企业或创业项目，寻找融资、渠道、资源或业务合作。' }
+  { value: 'capital', label: '资金 / 投资机构档案', desc: '记录投资方向与机构背景；资金规模可以稍后自愿补充。' },
+  { value: 'project', label: '企业 / 团队档案', desc: '记录企业、项目或服务能力；不融资也可以填写，财务材料可留空。' }
 ])
+
+// 档案类别描述机构，不决定甲方发布需求或乙方提供服务的业务身份。
+export function initialIntakeRole(user = {}) {
+  if (user.organization_type === 'capital') return 'capital'
+  return ['project', 'brand', 'agency', 'other'].includes(user.organization_type) ? 'project' : ''
+}
 
 // 注册邀请码奖励只负责展示选择；最终可发放的类型和数值仍由服务端校验。
 export const REFERRAL_REWARD_OPTIONS = Object.freeze([
@@ -162,7 +168,7 @@ export const STATUS_LABELS = Object.freeze({
   rejected: '需重新整理'
 })
 
-export const ROLE_LABELS = Object.freeze({ project: '乙方 / 项目企业', capital: '甲方 / 资金方' })
+export const ROLE_LABELS = Object.freeze({ project: '企业 / 团队档案', capital: '资金 / 投资机构档案' })
 
 export function emptyIntakeForm(role = '') {
   return {
@@ -290,6 +296,7 @@ export function derivePoolTags(form) {
   const tags = [
     form.role,
     form.primary_industry && `industry:${form.primary_industry}`,
+    ...normalizeIndustryInterests(form).map(value => `industry:${value}`),
     form.role === 'project' && form.enterprise_nature && `enterprise:${form.enterprise_nature}`,
     form.role === 'project' && form.listing_status && `listing:${form.listing_status}`,
     form.city && `city:${form.city}`,
@@ -313,8 +320,8 @@ export function derivePoolTags(form) {
 export function poolLabel(value) {
   const [prefix, raw] = String(value || '').split(':')
   const labels = {
-    project: '乙方项目池',
-    capital: '甲方资金池',
+    project: '企业 / 团队池',
+    capital: '资金机构池',
     industry: '行业',
     city: '城市',
     target_city: '期待交流城市',
@@ -350,4 +357,18 @@ export function poolLabel(value) {
               : prefix === 'circle' ? 'circles'
                 : ''
   return `${labels[prefix] || prefix} · ${optionLabel(group, raw) || raw}`
+}
+
+// Interests describe matching preferences, never an account identity or permission.
+export function normalizeIndustryInterests(profile = {}) {
+  const values = Array.isArray(profile.industry_tags) && profile.industry_tags.length
+    ? profile.industry_tags : [profile.primary_industry]
+  const allowed = new Set(INTAKE_OPTIONS.industries.map(item => item.value))
+  return [...new Set(values.filter(value => allowed.has(value)))]
+}
+export function toggleIndustryInterest(profile, value) {
+  if (!INTAKE_OPTIONS.industries.some(item => item.value === value)) return profile
+  const selected = normalizeIndustryInterests(profile)
+  const next = selected.includes(value) ? selected.filter(item => item !== value) : [...selected, value]
+  return { ...profile, industry_tags: next, primary_industry: next.includes(profile.primary_industry) ? profile.primary_industry : (next[0] || '') }
 }

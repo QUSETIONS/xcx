@@ -58,8 +58,10 @@ describe('内页真实使用回归', () => {
 
   it('需求详情的正文和时间应在白色卡片上保持可读', () => {
     const detail = read('src', 'pages', 'demand', 'detail.vue')
-    expect(detail).toMatch(/\.desc-text\s*\{[^}]*color:\s*rgba\(0,0,0,0\.68\)/s)
-    expect(detail).toMatch(/\.time-value\s*\{[^}]*color:\s*rgba\(0,0,0,0\.68\)/s)
+    // 正文与时间用 Maison 次级墨色（原为 rgba(0,0,0,.68) 的纯黑叠加），
+    // 在纸白卡片上对比度足够，且不再是纯黑。
+    expect(detail).toMatch(/\.desc-text\s*\{[^}]*color:\s*#5E6264;/s)
+    expect(detail).toMatch(/\.time-value\s*\{[^}]*color:\s*#5E6264;/s)
     expect(detail).not.toMatch(/\.desc-text\s*\{[^}]*rgba\(255,255,255/s)
     expect(detail).not.toMatch(/\.time-value\s*\{[^}]*rgba\(255,255,255/s)
   })
@@ -74,7 +76,9 @@ describe('内页真实使用回归', () => {
 
   it('私聊输入框回车不会把输入事件误当成消息幂等 ID', () => {
     const chat = read('src', 'pages', 'chat', 'index.vue')
-    expect(chat).toContain('@confirm="sendFromInput"')
+    expect(chat).toContain('@confirm="onComposerConfirm"')
+    expect(chat).toContain('useBrowserComposer(composerInput, sendFromInput)')
+    expect(chat).toContain('@tap="sendFromInput"')
     expect(chat).toMatch(/function sendFromInput\(\)\s*\{\s*send\(\)\s*\}/)
   })
 
@@ -83,10 +87,10 @@ describe('内页真实使用回归', () => {
     const discover = read('src', 'pages', 'network', 'discover.vue')
     const profile = read('src', 'pages', 'profile', 'index.vue')
     const chat = read('src', 'pages', 'chat', 'index.vue')
-    // 关注是次级操作：浅底 + 品牌酒红字，不做实心按钮，避免与主操作争抢视线。
-    expect(network).toMatch(/\.follow-button\s*\{[^}]*color:\s*#5a2530;[^}]*background:\s*#FFF;/si)
-    expect(discover).toMatch(/\.person-action\s*\{[^}]*color:\s*#5a2530;[^}]*background:\s*#fff;/si)
-    expect(profile).toMatch(/\.follow-action\s*\{[^}]*color:\s*#5a2530;[^}]*background:\s*#fff;/si)
+    // 关注是次级操作：纸白底 + 品牌酒红字，不做实心按钮，避免与主操作争抢视线。
+    expect(network).toMatch(/\.follow-button\s*\{[^}]*color:\s*#5a2530;[^}]*background:\s*#FCFBF8;/si)
+    expect(discover).toMatch(/\.person-action\s*\{[^}]*color:\s*#5a2530;[^}]*background:\s*#FCFBF8;/si)
+    expect(profile).toMatch(/\.follow-action\s*\{[^}]*color:\s*#5a2530;[^}]*background:\s*#FCFBF8;/si)
     // 旧蓝已随改版退役，不允许回流。
     for (const source of [network, discover, profile]) expect(source).not.toMatch(/#4964c8/i)
     expect(chat).toContain('createOptimisticMessage')
@@ -104,7 +108,7 @@ describe('内页真实使用回归', () => {
     const group = read('src', 'pages', 'network', 'group-chat.vue')
     expect(agent).toContain('<view class="message-avatar" v-if="message.role === \'assistant\'">栖</view>')
     expect(agent).toContain('<view class="message-avatar user-avatar" v-if="message.role === \'user\'">我</view>')
-    expect(agent).toContain('.message-row.user .message-avatar { margin-right: 0; margin-left: 12rpx; background: #646A73; }')
+    expect(agent).toContain('.message-row.user .message-avatar { margin-right: 0; margin-left: 12rpx; background: #5E6264; }')
     expect(group).toContain('v-if="!message.is_mine" class="avatar"')
     expect(group).toContain('v-if="message.is_mine" class="avatar mine-avatar"')
     expect(group).toContain('.message-row.mine { justify-content: flex-end; }')

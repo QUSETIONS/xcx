@@ -1,5 +1,6 @@
 <template>
   <view class="level-page" :style="a11yStyle">
+    <view class="circle-link"><text class="benefits-title">黄金 · 钻石 · 黑金</text><text class="benefits-desc">新的合作圈身份与内测邀请礼遇已独立设置，下方保留历史权益记录。</text><button class="circle-entry-button" @tap="goCircle">进入会员与服务中心</button></view>
     <view class="level-heading"><text class="page-title">我的身份等级</text><text class="page-desc">普通、蓝标、金标，让每一次连接多一些合作可能。</text></view>
     <view v-if="loadState === 'loading'" class="page-state">正在读取等级…</view>
     <view v-else-if="loadState === 'error'" class="page-state"><text>等级信息加载失败</text><button @tap="reload">重新加载</button></view>
@@ -34,6 +35,7 @@ import { requirePageLogin } from '@/utils/require-login'
 import { a11yStyle } from '@/utils/accessibility'
 import { MEMBER_LEVELS, getMemberLevel } from '../../../../Package/Member/levels.mjs'
 import { IDENTITY_OFFERS } from '@/data/service-offers'
+function goCircle(){uni.navigateTo({url:'/pages/circle/index?tab=member'})}
 const userStore = useUserStore()
 const current = ref({ tier: 'free' })
 const offerFor = (id) => IDENTITY_OFFERS.find(item => item.id === id) || IDENTITY_OFFERS[0]
@@ -65,46 +67,46 @@ onMounted(reload)
 </script>
 
 <style scoped>
-.identity-price { display: block; margin-top: 18px; font-size: 30px; color: #5a2530; }.price-period { font-size: 13px; color: #696762; }.ai-packages { margin: 28px auto 0; max-width: 1440px; }.ai-packages .upgrade-button { margin-top: 20px; }
+.identity-price { display: block; margin-top: 18px; font-size: 30px; color: #5a2530; }.price-period { font-size: 13px; color: #5E6264; }.ai-packages { margin: 28px auto 0; max-width: 1440px; }.ai-packages .upgrade-button { margin-top: 20px; }
 /* 与主站 Quiet Intelligence 令牌一致：暖纸白底、酒红主色、香槟金点缀。 */
-.level-page { box-sizing: border-box; min-height: 100vh; padding: 32px 28px 80px; background: #F6F2EA; color: #17232D; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.level-page { box-sizing: border-box; min-height: 100vh; padding: 32px 28px 80px; background: #F6F2EA; color: #16191B; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
 .level-heading, .level-roadmap, .level-explanation, .account-benefits { width: 100%; max-width: 1440px; margin: 0 auto; box-sizing: border-box; }
-.page-title { display: block; color: #3E1922; font-size: 28px; font-weight: 700; line-height: 1.4; }
-.page-desc { display: block; margin-top: 8px; color: #626B6D; font-size: 15px; }
+.page-title { display: block; color: #5A2530; font-size: 28px; font-weight: 700; line-height: 1.4; }
+.page-desc { display: block; margin-top: 8px; color: #5E6264; font-size: 15px; }
 .level-roadmap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
-.level-card { display: flex; flex-direction: column; min-width: 0; min-height: 292px; padding: 28px; border: 2px solid rgba(23, 35, 45, .13); border-radius: 4px; box-sizing: border-box; background: #FCFAF5; }
+.level-card { display: flex; flex-direction: column; min-width: 0; min-height: 292px; padding: 28px; border: 2px solid rgba(22, 25, 27, .13); border-radius: 4px; box-sizing: border-box; background: #FCFBF8; }
 .level-card.current { border-color: #5A2530; box-shadow: none; }
-.level-card.locked { background: #FCFAF5; color: #626B6D; }
+.level-card.locked { background: #FCFBF8; color: #5E6264; }
 .level-card-heading { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; }
 .level-card-heading image { width: 64px; height: 64px; flex-shrink: 0; }
-.level-number { display: block; font-size: 12px; letter-spacing: 1px; color: #968F83; margin-bottom: 4px; }
-.level-tagline { display: block; margin-top: 16px; color: #626B6D; font-size: 14px; line-height: 1.6; }
-.upgrade-button { margin: 0; padding: 6px 12px; border-radius: 3px; background: #F2EBDD; color: #5A2530; font-size: 13px; line-height: 1.5; }
+.level-number { display: block; font-size: 12px; letter-spacing: 1px; color: #8C877E; margin-bottom: 4px; }
+.level-tagline { display: block; margin-top: 16px; color: #5E6264; font-size: 14px; line-height: 1.6; }
+.upgrade-button { margin: 0; padding: 6px 12px; border-radius: 3px; background: #F6F2EA; color: #5A2530; font-size: 13px; line-height: 1.5; }
 .upgrade-button::after { border: 0; }
 .locked .level-card-heading image { opacity: 1; }
 .lock-label { margin-left: auto; color: #A47B42; font-size: 12px; font-weight: 400; white-space: nowrap; }
 .level-benefits { display: flex; flex-direction: column; gap: 16px; padding: 32px 0; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
-.level-footer { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(23, 35, 45, .1); font-size: 14px; font-weight: 600; }
+.level-footer { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(22, 25, 27, .1); font-size: 14px; font-weight: 600; }
 .level-note { font-size: 12px; font-weight: 400; }
-.level-explanation { display: flex; align-items: flex-start; gap: 10px; padding: 22px 0; color: #626B6D; font-size: 13px; line-height: 1.7; }
+.level-explanation { display: flex; align-items: flex-start; gap: 10px; padding: 22px 0; color: #5E6264; font-size: 13px; line-height: 1.7; }
 .level-explanation image { width: 20px; height: 20px; flex-shrink: 0; }
-.account-benefits { padding: 24px; border: 1px solid rgba(23, 35, 45, .13); border-radius: 4px; background: #FCFAF5; }
+.account-benefits { padding: 24px; border: 1px solid rgba(22, 25, 27, .13); border-radius: 4px; background: #FCFBF8; }
 .benefits-title, .benefits-desc, .benefits-value { display: block; }
 .benefits-title { font-size: 19px; font-weight: 700; }
-.benefits-desc { margin-top: 8px; font-size: 14px; color: #626B6D; }
-.benefits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 24px 0; font-size: 13px; color: #626B6D; }
-.benefits-value { color: #3E1922; font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.benefits-desc { margin-top: 8px; font-size: 14px; color: #5E6264; }
+.benefits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 24px 0; font-size: 13px; color: #5E6264; }
+.benefits-value { color: #5A2530; font-size: 20px; font-weight: 600; margin-bottom: 8px; }
 .benefits-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
-.benefits-actions button, .page-state button { margin: 0; padding: 10px 20px; background: #5A2530; color: #FCFAF5; border-radius: 3px; font-size: 14px; line-height: 1.5; }
+.benefits-actions button, .page-state button { margin: 0; padding: 10px 20px; background: #5A2530; color: #FCFBF8; border-radius: 3px; font-size: 14px; line-height: 1.5; }
 .benefits-actions button::after { border: 0; }
-.page-state { padding: 80px 0; display: flex; align-items: center; flex-direction: column; gap: 20px; color: #626B6D; }
-.level-pro { border-top-color: #6489a5; }
-.level-enterprise { border-top-color: #b49460; }
+.page-state { padding: 80px 0; display: flex; align-items: center; flex-direction: column; gap: 20px; color: #5E6264; }
+.level-pro { border-top-color: #8C877E; }
+.level-enterprise { border-top-color: #A88A58; }
 .level-benefits > text { position: relative; padding-left: 18px; }
-.level-benefits > text::before { content: '·'; position: absolute; left: 0; color: #9d7942; font-size: 22px; line-height: 1; }
+.level-benefits > text::before { content: '·'; position: absolute; left: 0; color: #A47B42; font-size: 22px; line-height: 1; }
 .identity-price { font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
 .level-page .upgrade-button { min-height: 40px; display: flex; align-items: center; justify-content: center; padding: 8px 14px; }
-.ai-packages { box-sizing: border-box; padding: 24px; border: 1px solid rgba(23,35,45,.13); border-radius: 4px; background: #fcfaf5; }
+.ai-packages { box-sizing: border-box; padding: 24px; border: 1px solid rgba(22, 25, 27, .13); border-radius: 4px; background: #FCFBF8; }
 .ai-packages .upgrade-button { display: inline-flex; }
 @media (max-width: 760px) { .level-page { padding: 24px 16px 60px; }.page-title { font-size: 23px; }.level-roadmap { grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }.level-card { padding: 24px; min-height: 250px; }.level-benefits { padding: 24px 0; }.level-card-heading { font-size: 21px; } }
 </style>

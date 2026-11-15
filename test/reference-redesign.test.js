@@ -5,6 +5,7 @@ import MemberPage from '@/pages/member/index.vue'
 import InformationPage from '@/pages/information/index.vue'
 import ServicesPage from '@/pages/services/index.vue'
 import AgentPlansPage from '@/pages/agent-plans/index.vue'
+import agentPlansSource from '@/pages/agent-plans/index.vue?raw'
 import { AGENT_PLANS } from '@/data/agent-plans'
 import userPageSource from '@/pages/user/index.vue?raw'
 import pagesConfig from '@/pages.json'
@@ -173,6 +174,75 @@ describe('参考图改版实际交互', () => {
     expect(wrapper.text()).toContain('暂未开放购买')
     expect(wrapper.findAll('button')).toHaveLength(0)
     expect(uni.navigateTo).not.toHaveBeenCalled()
+  })
+
+  it('三档额度卡的内容行跨卡对齐，不被描述长度差异挤偏', () => {
+    // 基础版描述 1 行、Lite/Pro 2 行；卡片等高（grid 拉伸）。
+    // 必须由描述块吸收这一行的差额，否则额度数字与明细会整体上移一行
+    // （实测 quota top 404/429/429）。用 flex-grow 而非写死 min-height，
+    // 这样描述在窄屏换成 3 行时依然对齐。
+    expect(agentPlansSource).toMatch(/\.plan-description\s*\{[^}]*flex:\s*1\s+1\s+auto/)
+    // 按钮继续贴底，不能因为描述块撑开而变成跟随内容。
+    expect(agentPlansSource).toMatch(/\.plan-status\s*\{[^}]*margin-top:\s*auto/)
+  })
+
+  it('额度卡入场动效只做增强：静止态即终态，不留下常驻位移', () => {
+    // 必须用 backwards 填充。动画被禁用或还没跑完时都停在 from 帧，
+    // 而 from 帧只是透明度 + 12px 位移，transform 不参与布局，所以首屏坐标不变
+    // （实测桌面 quota top 429 在有无动效时完全一致）。不能用 forwards，
+    // 那会让 transform 常驻，压掉后续 hover 的位移。
+    expect(agentPlansSource).toMatch(/\.plan-card\s*\{[^}]*animation:\s*plan-enter[^;}]*backwards/)
+    expect(agentPlansSource).not.toMatch(/animation:\s*plan-enter[^;}]*forwards/)
+    expect(agentPlansSource).toMatch(/@keyframes\s+plan-enter\s*\{[^@]*opacity:\s*0[^@]*opacity:\s*1/)
+  })
+
+  it('推荐卡呼吸光晕必须写 backwards 填充', () => {
+    // 实测缺陷：不写 backwards 时，1.2s 延迟期内 opacity 取基准值 1，
+    // 比呼吸峰值 .88 还亮，动画一启动会先「跳暗一下」再开始呼吸。
+    // backwards 让延迟期停在 0% 帧（.34），首屏亮度才是稳定的。
+    expect(agentPlansSource).toMatch(/animation:\s*plan-glow[^;}]*backwards/)
+  })
+
+  it('呼吸光晕的渐变中心落在卡片内部，否则只露出最外圈尾巴', () => {
+    // 实测缺陷：写成 top:-40% / height:160% 时，渐变中心跑到卡片上沿之上 40% 处，
+    // 卡内只剩半径外圈的尾巴（alpha 不足峰值的 1/3），峰值通道差只有 6/255，肉眼不可见。
+    const glow = agentPlansSource.match(/\.plan-card-featured::before\s*\{([^}]*)\}/)
+    expect(glow).toBeTruthy()
+    expect(glow[1]).toMatch(/top:\s*0;/)
+    expect(glow[1]).toMatch(/height:\s*100%;/)
+    expect(glow[1]).toMatch(/radial-gradient\([^)]*at\s+[\d.]+%\s+0%/)
+  })
+
+  it('装饰性伪元素压在正文之下，且卡片自身建立层叠上下文', () => {
+    // z-index:-1 只有父元素建立层叠上下文时，才落在「父背景之上、正文之下」。
+    // 若父元素不是层叠上下文，负 z-index 子层会逃到祖先上下文里，
+    // 被卡片自己的不透明背景整个盖住 —— 光晕会彻底消失且无从察觉。
+    expect(agentPlansSource).toMatch(/\.plan-card\s*\{[^}]*position:\s*relative;[^}]*z-index:\s*0;/)
+    for (const pseudo of ['::before', '::after']) {
+      expect(agentPlansSource).toMatch(new RegExp(`\\.plan-card-featured${pseudo}\\s*\\{[^}]*z-index:\\s*-1;`))
+    }
+  })
+
+  it('悬浮位移只在指针设备生效，触屏保持纯按压反馈', () => {
+    // 触屏上 hover 会「粘住」：点过一次后卡片一直保持上浮。用 (hover: hover) 门控，
+    // 小程序端该媒体查询永不匹配，天然走 :active 分支。
+    expect(agentPlansSource).toMatch(/@media\s*\(hover:\s*hover\)\s*\{[^}]*\.plan-card:hover\s*\{[^}]*transform:\s*translate3d\(0,\s*-2px,\s*0\)/)
+    expect(agentPlansSource).toMatch(/\.plan-card:active\s*\{[^}]*transform:\s*none/)
+  })
+
+  it('偏好低动效时入场与呼吸光晕都停掉，且动效不引入投影', () => {
+    const reduced = agentPlansSource.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)[^\n]*/)
+    expect(reduced).toBeTruthy()
+    expect(reduced[0]).toMatch(/\.plan-card\s*\{[^}]*animation:\s*none/)
+    expect(reduced[0]).toMatch(/\.plan-card-featured::before\s*\{[^}]*animation:\s*none/)
+    // 动效写法约束：Maison 全域禁投影；@keyframes 无法插值 var()，
+    // 且动效令牌挂在 #app 上（小程序端取不到），所以只能写死字面量。
+    const style = agentPlansSource.slice(agentPlansSource.indexOf('<style'))
+    // 注意别写成 /box-shadow:\s*(?!none)/：\s* 可以回溯取空，把 "box-shadow: none"
+    // 也判成命中。先取出声明值再逐个比较。
+    const shadows = [...style.matchAll(/box-shadow\s*:\s*([^;}]*)/g)].map((m) => m[1].trim())
+    expect(shadows.every((value) => value === 'none')).toBe(true)
+    expect(style).not.toMatch(/@keyframes[^@]*var\(--mm-motion/)
   })
 
   it('我的页面广告与额度包绑定不同入口，新页面已注册', () => {

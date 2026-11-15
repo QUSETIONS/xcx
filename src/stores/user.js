@@ -66,6 +66,12 @@ export const useUserStore = defineStore('user', {
       return res
     },
 
+    async loginWithSms(payload = {}) {
+      const res = await bridge.user.loginSms(payload)
+      this.applySession(res)
+      return res
+    },
+
     /** 更新服务端资料，并同步当前 Pinia 会话中的用户快照。 */
     async updateProfile(payload = {}) {
       const user = await bridge.user.updateProfile(payload)
@@ -76,10 +82,10 @@ export const useUserStore = defineStore('user', {
       return user
     },
 
-    /** 合并由档案接口确认的账号摘要，避免身份切换后其他页面继续读取旧快照。 */
+    /** 档案仅同步联系信息；甲乙方身份只能在账号资料中主动修改。 */
     mergeProfileSnapshot(payload = {}) {
       if (!this.userInfo) return null
-      const allowed = ['company', 'title', 'city', 'workflow_role']
+      const allowed = ['company', 'title', 'city']
       const next = {}
       allowed.forEach((field) => {
         if (payload[field] !== undefined) next[field] = payload[field]

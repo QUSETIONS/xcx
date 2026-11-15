@@ -11,6 +11,7 @@
 
 import { isDev, baseURL } from '@/config/env'
 import { STORAGE_KEYS } from '@/config/constants'
+import { requestFailure } from '@/utils/request-errors'
 
 // ========== 默认配置 ==========
 const defaults = {
@@ -31,7 +32,8 @@ const responseInterceptors = []
 const pendingRequests = new Map()
 
 function getRequestKey(config) {
-  return `${config.method}:${config.url}:${JSON.stringify(config.data || config.params || '')}`
+  // Authorization is an in-memory scope only; never log this key.
+  return `${config.header?.Authorization || ''}:${config.method}:${config.url}:${JSON.stringify(config.data || config.params || '')}`
 }
 
 function getRetryLimit(config) {
@@ -83,7 +85,7 @@ function saveRefreshedSession(session = {}) {
   }
 }
 
-let refreshPromise = null
+const refreshPromises = new Map()
 let authRedirecting = false
 
 function clearExpiredSession() {
@@ -95,11 +97,12 @@ function clearExpiredSession() {
   }
 }
 
-function refreshAccessToken() {
-  if (refreshPromise) return refreshPromise
+function refreshAccessToken(expectedToken) {
   const refreshToken = getRefreshToken()
-  if (!refreshToken) return Promise.resolve(null)
-  refreshPromise = new Promise((resolve) => {
+  if (!refreshToken || getToken() !== expectedToken) return Promise.resolve(null)
+  const scope = `${expectedToken}:${refreshToken}`
+  if (refreshPromises.has(scope)) return refreshPromises.get(scope)
+  const promise = new Promise((resolve) => {
     uni.request({
       url: `${baseURL}/auth/refresh`,
       method: 'POST',
@@ -107,16 +110,31 @@ function refreshAccessToken() {
       header: { 'Content-Type': 'application/json' },
       timeout: 10000,
       success: (res) => {
+        // A late refresh must never re-establish a logged-out or replaced session.
+        if (getToken() !== expectedToken || getRefreshToken() !== refreshToken) return resolve(null)
         const data = res?.data?.data
         if (res?.statusCode >= 200 && res?.statusCode < 300 && res?.data?.code === 0 && data?.token) {
-          saveRefreshedSession(data)
+          if (!saveRefreshedSession(data)) return resolve(null)
           resolve(data)
         } else resolve(null)
       },
       fail: () => resolve(null)
     })
-  }).finally(() => { refreshPromise = null })
-  return refreshPromise
+  }).finally(() => { if (refreshPromises.get(scope) === promise) refreshPromises.delete(scope) })
+  refreshPromises.set(scope, promise)
+  return promise
+}
+
+function sessionChangedError() {
+  const error = new Error('账号状态已变化，请在当前账号下重新加载')
+  error.code = 'SESSION_CHANGED'
+  error.isSessionChanged = true
+  error.retryable = false
+  return error
+}
+
+function isCredentialRequest(config) {
+  return /\/auth\/(?:login|login-password|register|register\/request-code|password-reset\/(?:request-code|confirm))$/.test(config.url.split('?')[0])
 }
 
 function createAuthError(hadToken) {
@@ -124,6 +142,15 @@ function createAuthError(hadToken) {
   error.statusCode = 401
   error.hadToken = hadToken
   return error
+}
+
+// WX GET serialization turns null/undefined filters into literal query strings.
+// Omit unset query fields, but preserve 0, false, empty strings and all write payloads.
+function requestPayload(config) {
+  const payload = config.data || config.params
+  if (!['GET', 'HEAD'].includes(String(config.method || 'GET').toUpperCase()) ||
+      Object.prototype.toString.call(payload) !== '[object Object]') return payload
+  return Object.fromEntries(Object.entries(payload).filter(([, value]) => value !== null && value !== undefined))
 }
 
 // ========== 核心请求 ==========
@@ -164,11 +191,12 @@ function request(config) {
     uni.request({
       url: config.url,
       method: config.method || 'GET',
-      data: config.data || config.params,
+      data: requestPayload(config),
       header: config.header,
       timeout: config.timeout,
 
       success: (res) => {
+        if (getToken() !== token) return reject(sessionChangedError())
         // 执行响应拦截器
         for (const interceptor of responseInterceptors) {
           res = interceptor(res) || res
@@ -187,21 +215,31 @@ function request(config) {
             err.code = data.code
             err.data = data
             err.hadToken = Boolean(token)
-            handleError(err)
+            if (!(Number(err.code) === 401 && isCredentialRequest(config))) handleError(err)
             reject(err)
           }
+        } else if (statusCode === 401 && isCredentialRequest(config)) {
+          // Credential rejection belongs to this form, not the global expired-session flow.
+          const err = new Error(data?.message || '账号或密码验证失败')
+          err.statusCode = 401
+          err.code = data?.code || 401
+          err.data = data
+          reject(err)
         } else if (statusCode === 401 && !config._authRetried) {
-          refreshAccessToken().then((session) => {
+          refreshAccessToken(token).then((session) => {
             if (!session) {
+              if (getToken() !== token) return reject(sessionChangedError())
               const err = createAuthError(Boolean(token))
               handleError(err)
               reject(err)
               return
             }
+            if (getToken() !== session.token) return reject(sessionChangedError())
             // 当前请求仍在 pendingRequests 中，重试时必须关闭去重，否则会
             // 重新拿到当前 promise，形成自引用等待。
             resolve(request({ ...config, _authRetried: true, _retryCount: 0, dedupe: false }))
           }).catch(() => {
+            if (getToken() !== token) return reject(sessionChangedError())
             const err = createAuthError(Boolean(token))
             handleError(err)
             reject(err)
@@ -225,6 +263,10 @@ function request(config) {
       },
 
       fail: (err) => {
+        if (getToken() !== token) return reject(sessionChangedError())
+        const error = requestFailure(err)
+        // Domain/certificate failures are configuration errors, not a flaky database.
+        if (!error.retryable) { handleError(error); reject(error); return }
         // 网络错误重试
         if (config._retryCount === undefined) config._retryCount = 0
         const retryLimit = getRetryLimit(config)
@@ -232,13 +274,12 @@ function request(config) {
           config._retryCount++
           const delay = Math.pow(2, config._retryCount) * 1000
           setTimeout(() => {
+            if (getToken() !== token) return reject(sessionChangedError())
             resolve(request({ ...config, dedupe: false }))
           }, delay)
           return
         }
 
-        const error = new Error('网络异常，请检查网络连接')
-        error.isNetworkError = true
         handleError(error)
         reject(error)
       }
@@ -264,7 +305,9 @@ function handleError(err) {
     if (authRedirecting) return
     authRedirecting = true
     uni.showToast({ title: err.hadToken ? '登录已过期，请重新登录' : '请先登录后再继续', icon: 'none' })
+    const redirectSession = getToken()
     setTimeout(() => {
+      if (getToken() !== redirectSession) { authRedirecting = false; return }
       uni.reLaunch({ url: '/pages/user/login' })
       authRedirecting = false
     }, 800)
@@ -273,6 +316,11 @@ function handleError(err) {
 
   if (statusCode === 403 || code === 403) {
     uni.showToast({ title: '无权限访问', icon: 'none' })
+    return
+  }
+
+  if (err.isConfigurationError) {
+    uni.showToast({ title: err.message, icon: 'none', duration: 3000 })
     return
   }
 

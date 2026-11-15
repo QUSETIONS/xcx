@@ -1,6 +1,18 @@
 <template>
   <view class="page">
-    <view class="header"><view><text class="header-title">资料管理</text><text class="header-subtitle">维护资料、访问权限与发布状态</text></view><view class="add-btn" @tap="goAdd"><text>+ 新增</text></view></view>
+    <view class="header"><view><text class="header-title">资料管理</text><text class="header-subtitle">维护资料、访问权限与发布状态</text></view><view class="admin-resource-actions"><view class="add-btn" @tap="toggleBpInbox"><text>{{ bpInbox ? '资料管理' : 'BP 收件箱' }}</text></view><view v-if="!bpInbox" class="add-btn" @tap="goAdd"><text>+ 新增</text></view></view></view>
+    <scroll-view v-if="bpInbox" class="list-scroll" scroll-y>
+      <view class="resource-item" v-for="item in bpRows" :key="item.id">
+        <text class="resource-title">{{ item.title }}</text>
+        <text class="resource-summary">{{ item.file_name }} · {{ item.created_at }}</text>
+        <text class="resource-meta">提交人 ID：{{ item.user_id }}</text>
+        <view class="actions"><text class="action" @tap="openBp(item)">下载 BP</text></view>
+      </view>
+      <text v-if="bpError" class="empty" @tap="loadBp()">{{ bpError }} · 重试</text>
+      <text v-else-if="!bpRows.length" class="empty">{{ bpBusy ? '正在加载…' : '暂无 BP 提交' }}</text>
+      <button v-if="bpRows.length < bpTotal" :disabled="bpBusy" @tap="loadBp(bpPage + 1)">加载更多</button>
+    </scroll-view>
+    <template v-else>
     <view class="toolbar"><view class="search"><text class="search-icon">⌕</text><input v-model="keyword" placeholder="搜索标题、摘要或标签" @confirm="load" /><text v-if="keyword" class="clear" @tap="keyword = ''; load()">×</text></view><view class="status-tabs"><text v-for="item in statuses" :key="item.value" :class="{ active: status === item.value }" @tap="selectStatus(item.value)">{{ item.label }}</text></view></view>
     <view class="summary"><text>当前显示 <strong>{{ total }}</strong> 份</text><text>精选 <strong>{{ featuredCount }}</strong></text></view>
     <scroll-view class="list-scroll" scroll-y :refresher-enabled="true" :refresher-triggered="refreshing" @refresherrefresh="onRefresh">
@@ -13,14 +25,43 @@
       </view>
       <view v-if="!list.length" class="empty">暂无资料</view>
     </scroll-view>
+    </template>
   </view>
 </template>
 
 <script setup>
+import { bpSubmissions } from '@/api/bp-submissions'
 import { computed, onMounted, ref } from 'vue'
 import { bridge } from '@/api/bridge'
 import { useNavTitle } from '@/hooks/useNavTitle'
 useNavTitle('titles.resourceManage')
+
+const bpInbox = ref(false)
+const bpRows = ref([])
+const bpTotal = ref(0)
+const bpPage = ref(1)
+const bpBusy = ref(false)
+const bpError = ref('')
+function toggleBpInbox() {
+  bpInbox.value = !bpInbox.value
+  if (bpInbox.value) { bpRows.value = []; bpTotal.value = 0; void loadBp() }
+}
+async function loadBp(nextPage = 1) {
+  if (bpBusy.value) return
+  bpBusy.value = true
+  bpError.value = ''
+  try {
+    const data = await bpSubmissions.review(nextPage)
+    bpRows.value = nextPage === 1 ? data.list : [...bpRows.value, ...data.list]
+    bpTotal.value = data.total
+    bpPage.value = nextPage
+  } catch (error) { bpError.value = error?.message || 'BP 记录读取失败' }
+  finally { bpBusy.value = false }
+}
+async function openBp(item) {
+  try { await bpSubmissions.open(item) }
+  catch (error) { uni.showToast({ title: error?.message || '文件读取失败', icon: 'none' }) }
+}
 
 const list = ref([])
 const total = ref(0)
@@ -51,22 +92,22 @@ function remove(item) {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding-bottom: 120rpx; background: #f6f3ec; }.header { display: flex; justify-content: space-between; align-items: center; padding: 24rpx; }
-.header-title { color: rgba(0,0,0,.85); font-size: 36rpx; font-weight: 700; }
-.header-subtitle { display: block; margin-top: 6rpx; color: rgba(0,0,0,.42); font-size: 21rpx; }
-.add-btn { padding: 10rpx 24rpx; border-radius: 8rpx; color: #fff; background: #FF6B35; font-size: 24rpx; }
-.toolbar { padding: 0 24rpx 12rpx; }.search { display: flex; align-items: center; padding: 0 16rpx; height: 68rpx; border: 1rpx solid #e9e3d8; border-radius: 6rpx; background: #FFF; }.search-icon { margin-right: 9rpx; color: #94A0B4; font-size: 36rpx; }.search input { flex: 1; color: #36435D; font-size: 23rpx; }.clear { color: #9AA6B8; font-size: 30rpx; }.status-tabs { display: flex; margin-top: 12rpx; }.status-tabs text { margin-right: 10rpx; padding: 8rpx 14rpx; border-radius: 10rpx; color: #8995A8; background: #FFF; font-size: 20rpx; }.status-tabs text.active { color: #5a2530; background: #f5f0e8; font-weight: 700; }.summary { display: flex; gap: 22rpx; padding: 0 24rpx 12rpx; color: #9AA6B8; font-size: 20rpx; }.summary strong { color: #5a2530; font-size: 24rpx; }
+.page { min-height: 100vh; padding-bottom: 120rpx; background: #F7F4EE; }.header { display: flex; justify-content: space-between; align-items: center; padding: 24rpx; }
+.header-title { color: #16191B; font-size: 36rpx; font-weight: 700; }
+.header-subtitle { display: block; margin-top: 6rpx; color: #8C877E; font-size: 21rpx; }
+.add-btn { padding: 10rpx 24rpx; border-radius: 8rpx; color: #fff; background: #5A2530; font-size: 24rpx; }
+.toolbar { padding: 0 24rpx 12rpx; }.search { display: flex; align-items: center; padding: 0 16rpx; height: 68rpx; border: 1rpx solid #EEE7DA; border-radius: 6rpx; background: #FCFBF8; }.search-icon { margin-right: 9rpx; color: #A39E94; font-size: 36rpx; }.search input { flex: 1; color: #5E6264; font-size: 23rpx; }.clear { color: #8C877E; font-size: 30rpx; }.status-tabs { display: flex; margin-top: 12rpx; }.status-tabs text { margin-right: 10rpx; padding: 8rpx 14rpx; border-radius: 10rpx; color: #8C877E; background: #FCFBF8; font-size: 20rpx; }.status-tabs text.active { color: #5a2530; background: #F6F2EA; font-weight: 700; }.summary { display: flex; gap: 22rpx; padding: 0 24rpx 12rpx; color: #8C877E; font-size: 20rpx; }.summary strong { color: #5a2530; font-size: 24rpx; }
 .list-scroll { height: calc(100vh - 270rpx); padding: 0 24rpx; box-sizing: border-box; }
-.resource-item { margin-bottom: 14rpx; padding: 22rpx; border-radius: 6rpx; background: #fff; box-shadow: none; animation: rise .35s ease-out both; }
+.resource-item { margin-bottom: 14rpx; padding: 22rpx; border-radius: 6rpx; background: #FCFBF8; box-shadow: none; animation: rise .35s ease-out both; }
 .resource-head, .actions { display: flex; justify-content: space-between; align-items: center; }
-.resource-title { flex: 1; color: rgba(0,0,0,.85); font-size: 29rpx; font-weight: 700; }
-.status { margin-left: 14rpx; padding: 5rpx 12rpx; border-radius: 10rpx; color: #10B981; background: rgba(16,185,129,.1); font-size: 20rpx; }
-.status.draft { color: #F59E0B; background: rgba(245,158,11,.1); }.status.offline { color: #8A94A6; background: #F2F4F7; }
-.resource-meta, .resource-summary { display: block; margin-top: 10rpx; color: rgba(0,0,0,.48); font-size: 22rpx; line-height: 1.5; }.resource-summary { color: rgba(0,0,0,.62); }
-.resource-counts { display: flex; gap: 18rpx; margin-top: 10rpx; color: #b3ab9c; font-size: 19rpx; }
-.actions { justify-content: flex-end; gap: 16rpx; margin-top: 16rpx; padding-top: 14rpx; border-top: 1rpx solid #f0ebe1; }
-.action { padding: 8rpx 18rpx; border-radius: 6rpx; color: #5a2530; background: #f5f0e8; font-size: 23rpx; }.action.danger { color: #EF4444; background: #FFF0F0; }
-.empty { padding: 80rpx; color: rgba(0,0,0,.45); text-align: center; font-size: 28rpx; }
+.resource-title { flex: 1; color: #16191B; font-size: 29rpx; font-weight: 700; }
+.status { margin-left: 14rpx; padding: 5rpx 12rpx; border-radius: 10rpx; color: #526153; background: rgba(82, 97, 83, .1); font-size: 20rpx; }
+.status.draft { color: #A47B42; background: rgba(164, 123, 66, .1); }.status.offline { color: #8C877E; background: #F7F4EE; }
+.resource-meta, .resource-summary { display: block; margin-top: 10rpx; color: #8C877E; font-size: 22rpx; line-height: 1.5; }.resource-summary { color: #5E6264; }
+.resource-counts { display: flex; gap: 18rpx; margin-top: 10rpx; color: #999488; font-size: 19rpx; }
+.actions { justify-content: flex-end; gap: 16rpx; margin-top: 16rpx; padding-top: 14rpx; border-top: 1rpx solid #F6F2EA; }
+.action { padding: 8rpx 18rpx; border-radius: 6rpx; color: #5a2530; background: #F6F2EA; font-size: 23rpx; }.action.danger { color: #9E3B3B; background: rgba(158,59,59,.08); }
+.empty { padding: 80rpx; color: #8C877E; text-align: center; font-size: 28rpx; }
 @keyframes rise { from { opacity: 0; transform: translateY(14rpx); } to { opacity: 1; transform: translateY(0); } }
 /* 后台列表统一采用“固定页面 + 剩余空间滚动”，筛选条和操作列在窄屏自动收缩。 */
 .page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; box-sizing: border-box; }
@@ -90,4 +131,5 @@ function remove(item) {
 .resource-head .status { margin-left: 0; }
 .resource-counts { flex-wrap: wrap; gap: 8rpx 18rpx; }
 .actions { flex-wrap: wrap; }
+.admin-resource-actions { display: flex; gap: 8rpx; flex-wrap: wrap; justify-content: flex-end; }
 </style>

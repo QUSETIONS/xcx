@@ -565,7 +565,7 @@ export default {
     contact: 'Contact',
     dealTime: 'Deal Time',
     review: 'Review',
-    reviewed: 'Reviewed ✓',
+    reviewed: 'Reviewed',
     empty: 'No deals yet',
     reviewTitle: 'Rate this collaboration',
     reviewPlaceholder: 'Share your experience...',
@@ -641,7 +641,7 @@ export default {
     payWip: 'Payment processing'
   },
   campaign: {
-    heroDesc: 'Deals · Limited time',
+    heroDesc: 'Events and growth tasks',
     flash: 'Flash sale live',
     taskTitle: 'Do tasks, earn points',
     pointsUnit: ' pts',

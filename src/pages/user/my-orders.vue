@@ -54,38 +54,38 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-.page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; background: #f6f3ec; padding-bottom: 120rpx; box-sizing: border-box; }
+.page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; background: #F7F4EE; padding-bottom: 120rpx; box-sizing: border-box; }
 /* #ifdef H5 */
 .page { height: calc(100vh - 44px); }
 /* #endif */
 .header { padding: 24rpx; }
-.header-title { font-size: 36rpx; font-weight: bold; color: rgba(0,0,0,0.85); }
+.header-title { font-size: 36rpx; font-weight: bold; color: #16191B; }
 
 .list-scroll { flex: 1; min-height: 0; height: auto; padding: 0 24rpx; }
 .order-list { display: flex; flex-direction: column; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.order-item { margin-bottom: 12rpx; background: #FFFFFF; border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
+.order-item { margin-bottom: 12rpx; background: #FCFBF8; border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 
 .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12rpx; }
-.order-product { font-size: 28rpx; font-weight: bold; color: rgba(0,0,0,0.85); flex: 1; }
+.order-product { font-size: 28rpx; font-weight: bold; color: #16191B; flex: 1; }
 .status-tag { font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 8rpx; }
-.status-created { background: rgba(59,130,246,0.1); color: #5a2530; }
-.status-paid { background: rgba(99,102,241,0.1); color: #6366F1; }
-.status-confirmed { background: rgba(245,158,11,0.1); color: #F59E0B; }
-.status-serving { background: rgba(16,185,129,0.1); color: #10B981; }
-.status-completed { background: rgba(16,185,129,0.15); color: #10B981; }
-.status-cancelled { background: #f6f3ec; color: rgba(0,0,0,0.45); }
+.status-created { background: rgba(90, 37, 48, 0.1); color: #5a2530; }
+.status-paid { background: rgba(90, 37, 48, 0.1); color: #5A2530; }
+.status-confirmed { background: rgba(164, 123, 66, 0.1); color: #A47B42; }
+.status-serving { background: rgba(82, 97, 83, 0.1); color: #526153; }
+.status-completed { background: rgba(82, 97, 83, 0.15); color: #526153; }
+.status-cancelled { background: #F7F4EE; color: #8C877E; }
 
 .order-bottom { display: flex; justify-content: space-between; align-items: center; }
-.order-amount { font-size: 30rpx; font-weight: bold; color: #FF6B35; }
-.order-time { font-size: 22rpx; color: rgba(0,0,0,0.4); }
+.order-amount { font-size: 30rpx; font-weight: bold; color: #5A2530; }
+.order-time { font-size: 22rpx; color: #999488; }
 
 .empty { text-align: center; padding: 64rpx; }
 .empty-icon { width: 64rpx; height: 64rpx; display: block; margin-bottom: 16rpx; }
-.empty-text { font-size: 28rpx; color: rgba(0,0,0,0.5); display: block; margin-bottom: 16rpx; }
-.empty-btn { font-size: 24rpx; color: #FF6B35; background: rgba(255,107,53,0.1); padding: 12rpx 32rpx; border-radius: 8rpx; display: inline-flex; }
-.loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: rgba(0,0,0,0.5); }
+.empty-text { font-size: 28rpx; color: #8C877E; display: block; margin-bottom: 16rpx; }
+.empty-btn { font-size: 24rpx; color: #5A2530; background: rgba(90, 37, 48, 0.1); padding: 12rpx 32rpx; border-radius: 8rpx; display: inline-flex; }
+.loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: #8C877E; }
 
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }
 

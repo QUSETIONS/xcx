@@ -50,7 +50,7 @@ export const DEMAND_CATEGORIES = [
   { id: 'cat_11', name: '投融资与资本', icon: '/static/icons/cat/cat_11.svg' },
   { id: 'cat_12', name: '半导体与芯片', icon: '/static/icons/cat/cat_12.svg' },
   { id: 'cat_13', name: '通信与连接', icon: '/static/icons/cat/cat_13.svg' },
-  { id: 'cat_14', name: '医药与健康', icon: '/static/icons/cat/cat_14.svg' },
+  { id: 'cat_14', name: '医疗健康', icon: '/static/icons/cat/cat_14.svg' },
   { id: 'cat_15', name: '先进制造', icon: '/static/icons/cat/cat_15.svg' },
   { id: 'cat_16', name: '量子科技', icon: '/static/icons/cat/cat_16.svg' },
   { id: 'cat_17', name: '商业航天', icon: '/static/icons/cat/cat_17.svg' }
@@ -102,21 +102,21 @@ export const STORAGE_KEYS = {
 
 // ========== 主题色板 ==========
 export const THEME = {
-  primary: '#FF6B35',
-  primaryLight: '#FF9A5C',
+  primary: '#5A2530',
+  primaryLight: '#A88A58',
   // 分类/图表配色
-  palette: ['#FF6B35', '#6366F1', '#10B981', '#F59E0B', '#5a2530', '#EC4899'],
+  palette: ['#5A2530', '#5A2530', '#526153', '#A47B42', '#5a2530', '#5A2530'],
   // 语义色
-  success: '#10B981',
-  warning: '#F59E0B',
-  danger: '#EF4444',
+  success: '#526153',
+  warning: '#A47B42',
+  danger: '#9E3B3B',
   info: '#5a2530',
   // 头像渐变
   avatarGradients: [
     '#5A2530',
-    '#1F2427',
-    '#5E6B4E',
+    '#16191B',
+    '#526153',
     '#5A2530',
-    '#1F2427'
+    '#16191B'
   ]
 }

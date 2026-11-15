@@ -25,7 +25,7 @@
   transition: background 0.15s ease;
 }
 .list-press:active {
-  background: #F0F1F5 !important;
+  background: #F7F4EE !important;
 }
 
 /* 页面淡入 */
@@ -48,7 +48,7 @@
 
 /* 骨架屏通用样式 */
 .skeleton-block {
-  background: #F0F1F5;
+  background: #F7F4EE;
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: 8rpx;
@@ -77,8 +77,8 @@
 }
 .empty-state-btn {
   font-size: 26rpx;
-  color: #FF6B35;
-  background: rgba(255,107,53,0.1);
+  color: #5A2530;
+  background: rgba(90, 37, 48, 0.1);
   padding: 14rpx 40rpx;
   border-radius: 8rpx;
 }
@@ -89,7 +89,7 @@
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
-  background: #FF6B35;
+  background: #5A2530;
   margin: 0 4rpx;
   animation: dotPulse 1.4s infinite ease-in-out both;
 }
@@ -132,11 +132,11 @@
   border-radius: 8rpx;
   margin-right: 8rpx;
 }
-.tag-primary { color: #FF6B35; background: rgba(255,107,53,0.1); }
-.tag-blue { color: #6366F1; background: rgba(99,102,241,0.1); }
-.tag-green { color: #10B981; background: rgba(16,185,129,0.1); }
-.tag-orange { color: #F59E0B; background: rgba(245,158,11,0.1); }
-.tag-pink { color: #EC4899; background: rgba(236,72,153,0.1); }
+.tag-primary { color: #5A2530; background: rgba(90, 37, 48, 0.1); }
+.tag-blue { color: #5A2530; background: rgba(90, 37, 48, 0.1); }
+.tag-green { color: #526153; background: rgba(82, 97, 83, 0.1); }
+.tag-orange { color: #A47B42; background: rgba(164, 123, 66, 0.1); }
+.tag-pink { color: #5A2530; background: rgba(90, 37, 48, 0.1); }
 
 /* ------------------------------------------
    图标统一规范

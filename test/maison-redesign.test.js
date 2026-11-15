@@ -51,6 +51,17 @@ describe('Maison 改版 · 字形', () => {
     expect(offenders(scriptOf, glyphs)).toEqual([])
   })
 
+  it('语言包文案同样不含 unicode 符号（compareData 为未渲染的旧表格数据，单独豁免）', () => {
+    const glyphs = /[▾✕↻✓→←⌄○●⏳]/
+    const hits = []
+    for (const file of ['i18n/locales/zh.js', 'i18n/locales/en.js']) {
+      source(file).split('\n').forEach((line, i) => {
+        if (glyphs.test(line) && !/\bfree:\s*'/.test(line)) hits.push(`${file}:${i + 1}  ${line.trim()}`)
+      })
+    }
+    expect(hits).toEqual([])
+  })
+
   it('字形库提供勾选、单选与既有四种字形，并对小程序端生效', () => {
     const app = source('App.vue')
     for (const glyph of ['mm-chevron', 'mm-caret', 'mm-close', 'mm-check', 'mm-ring', 'mm-mark']) {
@@ -72,7 +83,8 @@ describe('Maison 改版 · 字形', () => {
 describe('Maison 改版 · 几何', () => {
   it('圆角收敛：除进度条外不再有 ≥16rpx 的大圆角', () => {
     // 进度条是细长条，胶囊端头是正确语义，保留。
-    const ALLOWED = [/\.progress-track\b/]
+    // 独立东石邀请沿用已批准的粉紫品牌；不改变全产业业务页面。
+    const ALLOWED = [/\.progress-track\b/, /^pages\/invitation\/index\.vue:/]
     const hits = offenders(styleOf, /border-radius:\s*(1[6-9]|[2-9]\d|\d{3,})rpx/)
       .filter((hit) => !ALLOWED.some((re) => re.test(hit)))
     expect(hits).toEqual([])
@@ -84,6 +96,101 @@ describe('Maison 改版 · 几何', () => {
     expect(tokens).toMatch(/\$shadow-md:\s*none;/)
     expect(tokens).toMatch(/\$shadow-lg:\s*none;/)
     expect(tokens).toMatch(/\$radius-md:\s*4rpx;/)
+  })
+})
+
+describe('Maison 改版 · 色板', () => {
+  /**
+   * 色板收敛后的唯一合法取色集合。
+   *
+   * 改版前全站散落着 900 余种色值：旧品牌橙 #FF6B35、Tailwind 亮色
+   * （#10B981 / #F59E0B / #EF4444 / #6366F1）、蓝靛强调、以及一条
+   * 十余级的暖棕文字梯度。它们让同一套界面看起来像多个产品拼起来的。
+   * 这里做全域扫描，禁止新代码再引入色板外的颜色。
+   */
+  const PALETTE = new Set([
+    // 纸面
+    '#F7F4EE', '#FCFBF8', '#F6F2EA', '#EEE7DA', '#F2E7DF', '#F0E5DF',
+    // 墨色梯度
+    '#16191B', '#5E6264', '#8C877E', '#999488', '#A39E94',
+    // 品牌与强调
+    '#5A2530', '#3E1922', '#A88A58', '#D5BD8A', '#EFE2DD', '#E9DEC9',
+    // 语义
+    '#9E3B3B', '#526153', '#A47B42',
+    // 中性
+    '#FFFFFF', '#000000', '#DFE6E6',
+  ].map((c) => c.toLowerCase()))
+
+  // 注意：不要写成 {3,6}——那样会把 SVG 渐变 id 引用 url(#face) 误判成色值。
+  const DONGSHI_PALETTE = new Set(('fffcf8 f8e5f0 eeddf3 c3a06f dbc3b4 926151 d9b5ce fffafc c8a2be 954779 4e3046 80516d 73586a fffaf7 f9edf4 f0e8f7 d8bdac 86594e cba8c4 fff9fc 974d7d 604c5b f5e6f2 dcc1d7 704166 e4ccd9 8b6046 725d6c faf2f6 ac3e73 80539a fffafd 734361 d4b7ca 765c6c 8e2448').split(' ').map(x => '#' + x))
+  const COLOR = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g
+  const normalize = (hex) => {
+    const h = hex.toLowerCase()
+    return h.length === 4 ? `#${[...h.slice(1)].map((c) => c + c).join('')}` : h
+  }
+
+  const SCAN_EXTS = ['.vue', '.js', '.scss', '.wxss', '.json', '.css', '.svg', '.html']
+
+  function walkAll(dir, out = []) {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name)
+      if (statSync(full).isDirectory()) walkAll(full, out)
+      else if (SCAN_EXTS.includes(name.slice(name.lastIndexOf('.')))) out.push(full)
+    }
+    return out
+  }
+
+  it('全站只使用 Maison 色板，旧色板不再回流', () => {
+    const hits = []
+    for (const full of walkAll(SRC)) {
+      const rel = relative(SRC, full)
+      readFileSync(full, 'utf8')
+        .split('\n')
+        .forEach((line, i) => {
+          for (const [hex] of line.matchAll(COLOR)) {
+            const branded = ['pages/invitation/index.vue', 'pages/invitation/static/dongshi-share.svg'].includes(rel)
+            const ownColor = branded && DONGSHI_PALETTE.has(normalize(hex))
+            const ownNavigation = rel === 'pages.json' && normalize(hex) === '#fff8fb'
+            if (!PALETTE.has(normalize(hex)) && !ownColor && !ownNavigation) hits.push(`${rel}:${i + 1}  ${hex}  ${line.trim().slice(0, 70)}`)
+          }
+        })
+    }
+    expect(hits).toEqual([])
+  })
+
+  it('根变量与 scss 令牌已对齐 Maison', () => {
+    const app = source('App.vue')
+    for (const decl of [
+      '--page-bg: #F7F4EE;',
+      '--surface: #FCFBF8;',
+      '--ink: #16191B;',
+      '--ink-soft: #5E6264;',
+      '--ink-muted: #999488;',
+      '--accent: #A88A58;',
+    ]) expect(app).toContain(decl)
+
+    const tokens = source('uni.scss')
+    expect(tokens).toMatch(/\$bg-primary:\s*#F7F4EE;/)
+    expect(tokens).toMatch(/\$text-primary:\s*#16191B;/)
+    expect(tokens).toMatch(/\$color-accent:\s*#A88A58;/)
+    expect(tokens).toMatch(/\$color-danger:\s*#9E3B3B;/)
+  })
+
+  it('高对比度模式的品牌色确实比常规态更深', () => {
+    // 收敛过程中两个分支一度取到同一个 #5A2530，等于高对比度失效。
+    const a11y = source('utils/accessibility.js')
+    expect(a11y).toMatch(/highContrast\.value\s*\?\s*\{[\s\S]*?primary:\s*'#3E1922'/)
+    expect(a11y).toMatch(/\}\s*:\s*\{[\s\S]*?primary:\s*'#5A2530'/)
+  })
+
+  it('站点图标与会员等级徽章也已对齐色板', () => {
+    expect(source('static/favicon.svg')).toContain('fill="#5A2530"')
+    // 三个等级在 Maison 里是「中性 / 酒红 / 香槟金」三档，不再有蓝靛。
+    expect(source('static/icons/levels/free.svg')).toContain('#8C877E')
+    expect(source('static/icons/levels/pro.svg')).toContain('#5A2530')
+    expect(source('static/icons/levels/enterprise.svg')).toContain('#A88A58')
+    // 线绘图标统一墨色，不再用暖棕 #3A3531。
+    expect(source('static/icons/user.svg')).toContain('#16191B')
   })
 })
 
@@ -112,5 +219,138 @@ describe('Maison 改版 · 社群模块对比度', () => {
   it('社群模块不再使用深灰 #333333 作文字色', () => {
     const offending = offenders(styleOf, /color:\s*#333333/i).filter((hit) => hit.startsWith('pages/community/'))
     expect(offending).toEqual([])
+  })
+})
+
+describe('Maison 改版 · 明暗极性', () => {
+  /**
+   * 色板收敛时出现过两类系统性缺陷，这里固化成守卫：
+   *   1. 深色主视觉卡被归进浅色表面池 —— 合作生态页首屏一度变成「墨底墨字」；
+   *   2. 背景翻浅后文字没跟着翻，或前后景被归成同一个色。
+   * 逐条规则比较亮度，比字符串断言更能拦住同类问题在新页面复发。
+   */
+  const IVORY = [247, 244, 238] // 带 alpha 的色值先叠到象牙纸底上再比
+  const COLOR_TOKEN = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b|rgba?\([^)]*\)/g
+  const TRANSPARENT = /(?<![-\w])background(?:-color)?\s*:\s*(transparent|none|inherit|currentcolor)\b/i
+
+  const toRgb = (hex) => {
+    const h = hex.replace('#', '')
+    const full = h.length === 3 ? [...h].map((c) => c + c).join('') : h
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16))
+  }
+
+  const resolveColor = (token) => {
+    const fn = token.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/i)
+    if (!fn) return toRgb(token)
+    const alpha = fn[4] === undefined ? 1 : Number(fn[4])
+    return [1, 2, 3].map((i) => Math.round(IVORY[i - 1] * (1 - alpha) + Number(fn[i]) * alpha))
+  }
+
+  const luminance = ([r, g, b]) => {
+    const f = (v) => {
+      const c = v / 255
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+  }
+
+  /** 扫出一个文件里所有规则的 color / background（含 @media 前缀）。 */
+  function rules(css) {
+    const out = []
+    const walk = (from, to, prefix) => {
+      let i = from
+      while (i < to) {
+        const open = css.indexOf('{', i)
+        if (open === -1 || open >= to) break
+        const selector = css.slice(i, open).trim()
+        let depth = 1
+        let k = open + 1
+        while (k < to && depth) {
+          if (css[k] === '{') depth += 1
+          else if (css[k] === '}') depth -= 1
+          k += 1
+        }
+        const body = css.slice(open + 1, k - 1)
+        if (selector.startsWith('@')) {
+          walk(open + 1, k - 1, `${prefix}${selector} `)
+        } else {
+          // 前面的 (?<![-\w]) 让 border-color / background-color 不会被当成 color。
+          const pick = (prop) => {
+            const m = body.match(new RegExp(`(?<![-\\w])${prop}\\s*:\\s*([^;{}]*)`, 'i'))
+            return m ? (m[1].match(COLOR_TOKEN) || [])[0] : undefined
+          }
+          out.push({
+            selector: `${prefix}${selector}`,
+            color: pick('color'),
+            background: pick('background') || pick('background-color'),
+            transparent: TRANSPARENT.test(body),
+          })
+        }
+        i = k
+      }
+    }
+    walk(0, css.length, '')
+    return out
+  }
+
+  const STYLE_EXTS = ['.vue', '.wxss', '.scss', '.css']
+  const styleFiles = () => {
+    const out = []
+    const visit = (dir) => {
+      for (const name of readdirSync(dir)) {
+        const full = join(dir, name)
+        if (statSync(full).isDirectory()) visit(full)
+        else if (STYLE_EXTS.includes(name.slice(name.lastIndexOf('.')))) out.push(full)
+      }
+    }
+    visit(SRC)
+    return out.map((full) => {
+      const text = readFileSync(full, 'utf8')
+      const css = full.endsWith('.vue') ? styleOf(text) : text
+      return { rel: relative(SRC, full), rules: rules(stripComments(css)) }
+    })
+  }
+
+  const allRules = () => styleFiles().flatMap((f) => f.rules.map((r) => ({ rel: f.rel, ...r })))
+  const withBothColors = () => allRules().filter((r) => r.color && r.background && !r.transparent)
+
+  /** 半透明背景的真实对比度取决于父层，静态无法判定，跳过。 */
+  const isOpaque = (token) => {
+    const fn = token.match(/rgba?\([^)]*\)/i)
+    if (!fn) return true
+    const parts = token.match(/[\d.]+/g) || []
+    return parts.length < 4 || Number(parts[3]) >= 1
+  }
+
+  it('没有任何规则把前景与背景设成同一个颜色', () => {
+    // 收敛时 `.copy-button` 一类规则一度前后景同色，等于把文字抹掉。
+    const bad = withBothColors()
+      .filter((r) => resolveColor(r.color).join() === resolveColor(r.background).join())
+      .map((r) => `${r.rel}  ${r.selector}  ${r.color} on ${r.background}`)
+    expect(bad).toEqual([])
+  })
+
+  it('深色底上的文字必须是浅色', () => {
+    // 深色主视觉卡（墨 / 深酒红）上的字若仍是墨色，说明极性被反转。
+    const bad = withBothColors()
+      .filter((r) => luminance(resolveColor(r.background)) < 0.1)
+      .filter((r) => luminance(resolveColor(r.color)) < 0.5)
+      .map((r) => `${r.rel}  ${r.selector}  ${r.color} on ${r.background}`)
+    expect(bad).toEqual([])
+  })
+
+  it('浅色纸面上的正文不会被压到 2.5:1 以下', () => {
+    // 只守「不透明浅底 + 非禁用态」这一档；禁用态按 WCAG 1.4.3 豁免。
+    const ratio = (a, b) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+      return (hi + 0.05) / (lo + 0.05)
+    }
+    const bad = withBothColors()
+      .filter((r) => isOpaque(r.background) && isOpaque(r.color))
+      .filter((r) => !/disabled|\[disabled\]/.test(r.selector))
+      .filter((r) => luminance(resolveColor(r.background)) > 0.5)
+      .filter((r) => ratio(resolveColor(r.color), resolveColor(r.background)) < 2.5)
+      .map((r) => `${r.rel}  ${r.selector}  ${r.color} on ${r.background}`)
+    expect(bad).toEqual([])
   })
 })

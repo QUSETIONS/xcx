@@ -1,109 +1,811 @@
 {
   "pages": [
-    { "path": "pages/index/index", "style": { "navigationBarTitleText": "MediaMatch", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/services/index", "style": { "navigationBarTitleText": "专属 Agent 与 OPC 分身", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/agent-plans/index", "style": { "navigationBarTitleText": "AI Agent 额度服务包", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/agent/index", "style": { "navigationBarTitleText": "需求对话", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/demand-agent/index", "style": { "navigationBarTitleText": "需求 Agent", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/demand/list", "style": { "navigationBarTitleText": "需求大厅", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/demand/detail", "style": { "navigationBarTitleText": "需求详情", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black", "enableShareAppMessage": true, "enableShareTimeline": true } },
-    { "path": "pages/demand/publish", "style": { "navigationBarTitleText": "发布需求", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/community/index", "style": { "navigationBarTitleText": "社区", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/community/post", "style": { "navigationBarTitleText": "发布动态", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/community/detail", "style": { "navigationBarTitleText": "动态详情", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black", "enableShareAppMessage": true, "enableShareTimeline": true } },
-    { "path": "pages/network/index", "style": { "navigationBarTitleText": "人脉圈", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/cooperation/index", "style": { "navigationBarTitleText": "合作生态", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/network/detail", "style": { "navigationBarTitleText": "社群详情", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black", "enableShareAppMessage": true, "enableShareTimeline": true } },
-    { "path": "pages/network/friends", "style": { "navigationBarTitleText": "关系管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/network/discover", "style": { "navigationBarTitleText": "认识新朋友", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/network/add-friend", "style": { "navigationBarTitleText": "添加好友", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/network/create", "style": { "navigationBarTitleText": "创建社群", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/network/manage", "style": { "navigationBarTitleText": "社群运营台", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/network/group-chat", "style": { "navigationBarTitleText": "社群群聊", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/information/index", "style": { "navigationBarTitleText": "资讯", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/mall/list", "style": { "navigationBarTitleText": "商城", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/mall/detail", "style": { "navigationBarTitleText": "商品详情", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/mall/order-confirm", "style": { "navigationBarTitleText": "订单确认", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/user/index", "style": { "navigationBarTitleText": "我的", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/user/login", "style": { "navigationBarTitleText": "登录", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/user/register-a", "style": { "navigationBarTitleText": "甲方注册", "navigationBarBackgroundColor": "#FFFFFF", "navigationBarTextStyle": "black" } },
-    { "path": "pages/user/register-b", "style": { "navigationBarTitleText": "乙方注册", "navigationBarBackgroundColor": "#FFFFFF", "navigationBarTextStyle": "black" } },
-    { "path": "pages/user/profile", "style": { "navigationBarTitleText": "个人资料", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/intake/index", "style": { "navigationBarTitleText": "甲乙方档案", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black", "enableShareAppMessage": true } },
-    { "path": "pages/provider/onboard", "style": { "navigationBarTitleText": "服务方入驻", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/legal/index", "style": { "navigationBarTitleText": "协议与隐私", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/user/my-demands", "style": { "navigationBarTitleText": "我的需求", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/user/my-leads", "style": { "navigationBarTitleText": "我的对接", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/user/my-orders", "style": { "navigationBarTitleText": "我的订单", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/user/my-favorites", "style": { "navigationBarTitleText": "我的收藏", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/user/my-resources", "style": { "navigationBarTitleText": "我的资料", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/proposal/inbox", "style": { "navigationBarTitleText": "项目提案", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/message/index", "style": { "navigationBarTitleText": "消息中心", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/dashboard/index", "style": { "navigationBarTitleText": "数据看板", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/points/index", "style": { "navigationBarTitleText": "积分中心", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/coupon/index", "style": { "navigationBarTitleText": "我的优惠券", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/follow/index", "style": { "navigationBarTitleText": "我的关注", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/deals/index", "style": { "navigationBarTitleText": "成交管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/deals/workspace", "style": { "navigationBarTitleText": "项目协作室", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/profile/index", "style": { "navigationBarTitleText": "用户主页", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/cart/index", "style": { "navigationBarTitleText": "购物车", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/order/index", "style": { "navigationBarTitleText": "我的订单", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/verify/index", "style": { "navigationBarTitleText": "企业认证", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/search/index", "style": { "navigationBarTitleText": "搜索", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/member/index", "style": { "navigationBarTitleText": "等级权益", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/campaign/index", "style": { "navigationBarTitleText": "活动中心", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/campaign/detail", "style": { "navigationBarTitleText": "活动详情", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/chat/index", "style": { "navigationBarTitleText": "在线客服", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/governance/index", "style": { "navigationBarTitleText": "举报与申诉", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-    { "path": "pages/settings/index", "style": { "navigationBarTitleText": "设置", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } }
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "MediaMatch",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/circle/index",
+      "style": {
+        "navigationBarTitleText": "合作圈与会员服务",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/services/index",
+      "style": {
+        "navigationBarTitleText": "专属 Agent 与 OPC 分身",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/agent-plans/index",
+      "style": {
+        "navigationBarTitleText": "AI Agent 额度服务包",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/demand/list",
+      "style": {
+        "navigationBarTitleText": "需求大厅",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/demand/detail",
+      "style": {
+        "navigationBarTitleText": "需求详情",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black",
+        "enableShareAppMessage": true,
+        "enableShareTimeline": true
+      }
+    },
+    {
+      "path": "pages/demand/publish",
+      "style": {
+        "navigationBarTitleText": "发布需求",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/network/index",
+      "style": {
+        "navigationBarTitleText": "人脉圈",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/cooperation/index",
+      "style": {
+        "navigationBarTitleText": "合作生态",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/network/detail",
+      "style": {
+        "navigationBarTitleText": "社群详情",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black",
+        "enableShareAppMessage": true,
+        "enableShareTimeline": true
+      }
+    },
+    {
+      "path": "pages/network/friends",
+      "style": {
+        "navigationBarTitleText": "关系管理",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/network/discover",
+      "style": {
+        "navigationBarTitleText": "认识新朋友",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/network/add-friend",
+      "style": {
+        "navigationBarTitleText": "添加好友",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/network/create",
+      "style": {
+        "navigationBarTitleText": "创建社群",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/network/manage",
+      "style": {
+        "navigationBarTitleText": "社群运营台",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/network/group-chat",
+      "style": {
+        "navigationBarTitleText": "社群群聊",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/information/index",
+      "style": {
+        "navigationBarTitleText": "资讯",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/user/index",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/user/login",
+      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/user/register-a",
+      "style": {
+        "navigationBarTitleText": "甲方注册",
+        "navigationBarBackgroundColor": "#FFFFFF",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/user/register-b",
+      "style": {
+        "navigationBarTitleText": "乙方注册",
+        "navigationBarBackgroundColor": "#FFFFFF",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/user/profile",
+      "style": {
+        "navigationBarTitleText": "个人资料",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/legal/index",
+      "style": {
+        "navigationBarTitleText": "协议与隐私",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/user/my-demands",
+      "style": {
+        "navigationBarTitleText": "我的需求",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/user/my-leads",
+      "style": {
+        "navigationBarTitleText": "我的对接",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/user/my-orders",
+      "style": {
+        "navigationBarTitleText": "我的订单",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/user/my-favorites",
+      "style": {
+        "navigationBarTitleText": "我的收藏",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/user/my-resources",
+      "style": {
+        "navigationBarTitleText": "我的资料",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/message/index",
+      "style": {
+        "navigationBarTitleText": "消息中心",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/dashboard/index",
+      "style": {
+        "navigationBarTitleText": "数据看板",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/points/index",
+      "style": {
+        "navigationBarTitleText": "积分中心",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/coupon/index",
+      "style": {
+        "navigationBarTitleText": "我的优惠券",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/follow/index",
+      "style": {
+        "navigationBarTitleText": "我的关注",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/cart/index",
+      "style": {
+        "navigationBarTitleText": "购物车",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/order/index",
+      "style": {
+        "navigationBarTitleText": "我的订单",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/search/index",
+      "style": {
+        "navigationBarTitleText": "搜索",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/member/index",
+      "style": {
+        "navigationBarTitleText": "等级权益",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/governance/index",
+      "style": {
+        "navigationBarTitleText": "举报与申诉",
+        "navigationBarBackgroundColor": "#FCFBF8",
+        "navigationBarTextStyle": "black"
+      }
+    }
   ],
   "subPackages": [
     {
       "root": "pages/admin",
       "pages": [
-        { "path": "index", "style": { "navigationBarTitleText": "后台管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "demand-manage", "style": { "navigationBarTitleText": "需求管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "lead-manage", "style": { "navigationBarTitleText": "对接管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "order-manage", "style": { "navigationBarTitleText": "订单管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "product-manage", "style": { "navigationBarTitleText": "商品管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "product-edit", "style": { "navigationBarTitleText": "商品编辑", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "resource-manage", "style": { "navigationBarTitleText": "资料管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "resource-edit", "style": { "navigationBarTitleText": "资料编辑", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "category-manage", "style": { "navigationBarTitleText": "分类管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "banner-manage", "style": { "navigationBarTitleText": "Banner 管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "banner-edit", "style": { "navigationBarTitleText": "Banner 编辑", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "campaign-manage", "style": { "navigationBarTitleText": "活动管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "campaign-edit", "style": { "navigationBarTitleText": "活动编辑", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "news-manage", "style": { "navigationBarTitleText": "资讯管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "news-edit", "style": { "navigationBarTitleText": "资讯编辑", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "user-manage", "style": { "navigationBarTitleText": "用户管理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "intake-manage", "style": { "navigationBarTitleText": "甲乙方资料审核", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "provider-manage", "style": { "navigationBarTitleText": "服务方审核", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "report-manage", "style": { "navigationBarTitleText": "举报处理", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "appeal-manage", "style": { "navigationBarTitleText": "申诉复核", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "system-config", "style": { "navigationBarTitleText": "系统配置", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "screen", "style": { "navigationBarTitleText": "运营数据中心", "navigationBarBackgroundColor": "#0F172A", "navigationBarTextStyle": "white" } }
+        {
+          "path": "community-manage",
+          "style": {
+            "navigationBarTitleText": "社群建档审核",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "project-manage",
+          "style": {
+            "navigationBarTitleText": "合作项目审核",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "circle-manage",
+          "style": {
+            "navigationBarTitleText": "企业准入与内测礼遇",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "后台管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "demand-manage",
+          "style": {
+            "navigationBarTitleText": "需求管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "lead-manage",
+          "style": {
+            "navigationBarTitleText": "对接管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "order-manage",
+          "style": {
+            "navigationBarTitleText": "订单管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "product-manage",
+          "style": {
+            "navigationBarTitleText": "商品管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "product-edit",
+          "style": {
+            "navigationBarTitleText": "商品编辑",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "resource-manage",
+          "style": {
+            "navigationBarTitleText": "资料管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "resource-edit",
+          "style": {
+            "navigationBarTitleText": "资料编辑",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "category-manage",
+          "style": {
+            "navigationBarTitleText": "分类管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "banner-manage",
+          "style": {
+            "navigationBarTitleText": "Banner 管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "banner-edit",
+          "style": {
+            "navigationBarTitleText": "Banner 编辑",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "campaign-manage",
+          "style": {
+            "navigationBarTitleText": "活动管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "campaign-edit",
+          "style": {
+            "navigationBarTitleText": "活动编辑",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "news-manage",
+          "style": {
+            "navigationBarTitleText": "资讯管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "news-edit",
+          "style": {
+            "navigationBarTitleText": "资讯编辑",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "user-manage",
+          "style": {
+            "navigationBarTitleText": "用户管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "intake-manage",
+          "style": {
+            "navigationBarTitleText": "甲乙方资料审核",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "provider-manage",
+          "style": {
+            "navigationBarTitleText": "服务方审核",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "report-manage",
+          "style": {
+            "navigationBarTitleText": "举报处理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "appeal-manage",
+          "style": {
+            "navigationBarTitleText": "申诉复核",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "system-config",
+          "style": {
+            "navigationBarTitleText": "系统配置",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "screen",
+          "style": {
+            "navigationBarTitleText": "运营数据中心",
+            "navigationBarBackgroundColor": "#16191B",
+            "navigationBarTextStyle": "white"
+          }
+        }
       ]
     },
     {
       "root": "pages/resource",
       "pages": [
-        { "path": "list", "style": { "navigationBarTitleText": "资料库", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } },
-        { "path": "detail", "style": { "navigationBarTitleText": "资料详情", "navigationBarBackgroundColor": "#FCFBF8", "navigationBarTextStyle": "black" } }
+        {
+          "path": "list",
+          "style": {
+            "navigationBarTitleText": "资料库",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "资料详情",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/deals",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "成交管理",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "workspace",
+          "style": {
+            "navigationBarTitleText": "项目协作室",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/agent",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "需求对话",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/intake",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "甲乙方档案",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black",
+            "enableShareAppMessage": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/mall",
+      "pages": [
+        {
+          "path": "list",
+          "style": {
+            "navigationBarTitleText": "商城",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "商品详情",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "order-confirm",
+          "style": {
+            "navigationBarTitleText": "订单确认",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/community",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "社区",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "post",
+          "style": {
+            "navigationBarTitleText": "发布动态",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "动态详情",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black",
+            "enableShareAppMessage": true,
+            "enableShareTimeline": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/profile",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "用户主页",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/chat",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "在线客服",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/campaign",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "活动中心",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "活动详情",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/projects",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "合作项目录入",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "公开咨询",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/proposal",
+      "pages": [
+        {
+          "path": "inbox",
+          "style": {
+            "navigationBarTitleText": "项目提案",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/verify",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "企业认证",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/settings",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "设置",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/demand-agent",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "需求 Agent",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/provider",
+      "pages": [
+        {
+          "path": "onboard",
+          "style": {
+            "navigationBarTitleText": "服务方入驻",
+            "navigationBarBackgroundColor": "#FCFBF8",
+            "navigationBarTextStyle": "black"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/invitation",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "东石传媒 · 合作邀请",
+            "navigationBarBackgroundColor": "#FFF8FB",
+            "navigationBarTextStyle": "black",
+            "enableShareAppMessage": true
+          }
+        }
       ]
     }
   ],
   "preloadRule": {
     "pages/user/index": {
       "network": "all",
-      "packages": ["pages/admin", "pages/resource"]
+      "packages": [
+        "pages/admin",
+        "pages/resource"
+      ]
     }
   },
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "MediaMatch",
     "navigationBarBackgroundColor": "#FCFBF8",
-    "backgroundColor": "#F7F6F2"
+    "backgroundColor": "#F7F4EE"
   },
   "tabBar": {
     "color": "#8C877E",
@@ -111,11 +813,36 @@
     "borderStyle": "white",
     "backgroundColor": "#F7F4EE",
     "list": [
-      { "pagePath": "pages/demand/list", "text": "需求", "iconPath": "static/icons/tab/list.svg", "selectedIconPath": "static/icons/tab/list-active.svg" },
-      { "pagePath": "pages/network/index", "text": "人脉", "iconPath": "static/icons/tab/community.svg", "selectedIconPath": "static/icons/tab/community-active.svg" },
-      { "pagePath": "pages/index/index", "text": "首页", "iconPath": "static/icons/tab/home.svg", "selectedIconPath": "static/icons/tab/home-active.svg" },
-      { "pagePath": "pages/information/index", "text": "资讯", "iconPath": "static/icons/tab/news.svg", "selectedIconPath": "static/icons/tab/news-active.svg" },
-      { "pagePath": "pages/user/index", "text": "我的", "iconPath": "static/icons/tab/user.svg", "selectedIconPath": "static/icons/tab/user-active.svg" }
+      {
+        "pagePath": "pages/demand/list",
+        "text": "需求",
+        "iconPath": "static/icons/tab/list.png",
+        "selectedIconPath": "static/icons/tab/list-active.png"
+      },
+      {
+        "pagePath": "pages/network/index",
+        "text": "人脉",
+        "iconPath": "static/icons/tab/community.png",
+        "selectedIconPath": "static/icons/tab/community-active.png"
+      },
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "static/icons/tab/home.png",
+        "selectedIconPath": "static/icons/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/information/index",
+        "text": "资讯",
+        "iconPath": "static/icons/tab/news.png",
+        "selectedIconPath": "static/icons/tab/news-active.png"
+      },
+      {
+        "pagePath": "pages/user/index",
+        "text": "我的",
+        "iconPath": "static/icons/tab/user.png",
+        "selectedIconPath": "static/icons/tab/user-active.png"
+      }
     ]
   },
   "easycom": {

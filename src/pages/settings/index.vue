@@ -40,22 +40,22 @@
         <view class="cell">
           <view class="cell-icon"><image src="/static/icons/bell.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.notifLead') }}</text>
-          <switch :checked="notify.lead" @change="(e) => toggleNotify('lead', e)" color="#FF6B35"/>
+          <switch :checked="notify.lead" @change="(e) => toggleNotify('lead', e)" color="#5A2530"/>
         </view>
         <view class="cell">
           <view class="cell-icon"><image src="/static/icons/package.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.notifOrder') }}</text>
-          <switch :checked="notify.order" @change="(e) => toggleNotify('order', e)" color="#FF6B35"/>
+          <switch :checked="notify.order" @change="(e) => toggleNotify('order', e)" color="#5A2530"/>
         </view>
         <view class="cell">
           <view class="cell-icon"><image src="/static/icons/chat.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.notifInteract') }}</text>
-          <switch :checked="notify.interact" @change="(e) => toggleNotify('interact', e)" color="#FF6B35"/>
+          <switch :checked="notify.interact" @change="(e) => toggleNotify('interact', e)" color="#5A2530"/>
         </view>
         <view class="cell">
           <view class="cell-icon"><image src="/static/icons/dashboard.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.notifCampaign') }}</text>
-          <switch :checked="notify.campaign" @change="(e) => toggleNotify('campaign', e)" color="#FF6B35"/>
+          <switch :checked="notify.campaign" @change="(e) => toggleNotify('campaign', e)" color="#5A2530"/>
         </view>
       </view>
     </view>
@@ -79,7 +79,7 @@
         <view class="cell">
           <view class="cell-icon"><image src="/static/icons/settings.svg" mode="aspectFit" /></view>
           <text class="cell-label">{{ t('settings.highContrast') }}</text>
-          <switch :checked="contrast" @change="onToggleContrast" color="#FF6B35"/>
+          <switch :checked="contrast" @change="onToggleContrast" color="#5A2530"/>
         </view>
       </view>
     </view>
@@ -309,7 +309,7 @@ function deleteAccount() {
     title: '确认注销账号？',
     content: '注销后将退出登录，个人资料、公开动态和联系方式会被匿名化，已完成的订单记录会保留为业务凭证。',
     confirmText: '确认注销',
-    confirmColor: '#EF4444',
+    confirmColor: '#9E3B3B',
     success: async ({ confirm }) => {
       if (!confirm) return
       try {
@@ -327,33 +327,33 @@ function deleteAccount() {
 </script>
 
 <style scoped>
-.page { min-height: 100vh; background: #f6f3ec; padding-bottom: 40rpx; }
-.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: rgba(0,0,0,0.5); }
+.page { min-height: 100vh; background: #F7F4EE; padding-bottom: 40rpx; }
+.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8C877E; }
 .page-state-icon { width: 72rpx; height: 72rpx; }
-.error-state { color: #FF6B35; }
-.page-state-action { font-size: 24rpx; color: rgba(0,0,0,0.45); }
+.error-state { color: #5A2530; }
+.page-state-action { font-size: 24rpx; color: #8C877E; }
 
 .section { margin-top: 24rpx; }
-.section-title { font-size: 26rpx; color: rgba(0,0,0,0.5); padding: 0 32rpx; margin-bottom: 12rpx; }
-.card { background: #FFFFFF; margin: 0 24rpx; border-radius: 6rpx; overflow: hidden; }
+.section-title { font-size: 26rpx; color: #8C877E; padding: 0 32rpx; margin-bottom: 12rpx; }
+.card { background: #FCFBF8; margin: 0 24rpx; border-radius: 6rpx; overflow: hidden; }
 
-.cell { display: flex; align-items: center; padding: 28rpx 24rpx; border-bottom: 1rpx solid #f6f3ec; }
+.cell { display: flex; align-items: center; padding: 28rpx 24rpx; border-bottom: 1rpx solid #F7F4EE; }
 .cell:last-child { border-bottom: none; }
-.cell-icon { display: flex; align-items: center; justify-content: center; width: 48rpx; height: 48rpx; flex: 0 0 48rpx; margin-right: 16rpx; border-radius: 6rpx; background: #f6f3ec; line-height: 1; }
+.cell-icon { display: flex; align-items: center; justify-content: center; width: 48rpx; height: 48rpx; flex: 0 0 48rpx; margin-right: 16rpx; border-radius: 6rpx; background: #F7F4EE; line-height: 1; }
 .cell-icon image { display: block; width: 30rpx; height: 30rpx; }
-.cell-label { flex: 1; font-size: 28rpx; color: rgba(0,0,0,0.85); }
-.cell-value { font-size: 26rpx; color: rgba(0,0,0,0.4); margin-right: 8rpx; }
-.cell-value.green { color: #10B981; }
-.cell-value.orange { color: #F59E0B; }
-.cell-value.gray { color: rgba(0,0,0,0.4); }
-.cell-arrow { font-size: 32rpx; color: rgba(0,0,0,0.2); }
-.cell-clear { font-size: 26rpx; color: #FF6B35; padding: 8rpx 20rpx; background: rgba(255,107,53,0.1); border-radius: 8rpx; }
+.cell-label { flex: 1; font-size: 28rpx; color: #16191B; }
+.cell-value { font-size: 26rpx; color: #999488; margin-right: 8rpx; }
+.cell-value.green { color: #526153; }
+.cell-value.orange { color: #A47B42; }
+.cell-value.gray { color: #999488; }
+.cell-arrow { font-size: 32rpx; color: #A39E94; }
+.cell-clear { font-size: 26rpx; color: #5A2530; padding: 8rpx 20rpx; background: rgba(90, 37, 48, 0.1); border-radius: 8rpx; }
 
-.logout-btn { margin: 40rpx 24rpx; background: #FFFFFF; border-radius: 6rpx; padding: 28rpx; text-align: center; }
-.logout-btn text { font-size: 30rpx; color: #EF4444; font-weight: bold; }
-.delete-account { display: flex; flex-direction: column; align-items: center; gap: 8rpx; margin: -24rpx 24rpx 26rpx; padding: 14rpx; color: #b3ab9c; font-size: 20rpx; text-align: center; }
-.delete-account text:first-child { color: #c66f6f; font-size: 22rpx; }
-.version-text { display: block; text-align: center; font-size: 22rpx; color: rgba(0,0,0,0.3); }
+.logout-btn { margin: 40rpx 24rpx; background: #FCFBF8; border-radius: 6rpx; padding: 28rpx; text-align: center; }
+.logout-btn text { font-size: 30rpx; color: #9E3B3B; font-weight: bold; }
+.delete-account { display: flex; flex-direction: column; align-items: center; gap: 8rpx; margin: -24rpx 24rpx 26rpx; padding: 14rpx; color: #999488; font-size: 20rpx; text-align: center; }
+.delete-account text:first-child { color: #9E3B3B; font-size: 22rpx; }
+.version-text { display: block; text-align: center; font-size: 22rpx; color: #A39E94; }
 
 /* 设置单元格的标签、状态和值按剩余空间排列，长账号信息不会把箭头或开关挤出卡片。 */
 .page, .section, .card, .cell, .cell-label, .cell-value { min-width: 0; }

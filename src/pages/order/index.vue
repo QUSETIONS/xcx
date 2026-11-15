@@ -173,64 +173,64 @@ function goMall() { uni.navigateTo({ url: '/pages/member/index' }) }
 </script>
 
 <style scoped>
-.page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; background: #f6f3ec; box-sizing: border-box; }
+.page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; background: #F7F4EE; box-sizing: border-box; }
 /* #ifdef H5 */
 .page { height: calc(100vh - 44px); }
 /* #endif */
 
-.tab-bar { display: flex; background: #FFFFFF; padding: 0 16rpx; position: sticky; top: 0; z-index: 10; }
-.tab-item { font-size: 28rpx; color: rgba(0,0,0,0.4); padding: 24rpx 24rpx; position: relative; }
-.tab-item.active { color: #FF6B35; font-weight: bold; }
-.tab-item.active::after { content: ''; position: absolute; bottom: 0; left: 24rpx; right: 24rpx; height: 4rpx; background: #FF6B35; border-radius: 2rpx; }
+.tab-bar { display: flex; background: #FCFBF8; padding: 0 16rpx; position: sticky; top: 0; z-index: 10; }
+.tab-item { font-size: 28rpx; color: #999488; padding: 24rpx 24rpx; position: relative; }
+.tab-item.active { color: #5A2530; font-weight: bold; }
+.tab-item.active::after { content: ''; position: absolute; bottom: 0; left: 24rpx; right: 24rpx; height: 4rpx; background: #5A2530; border-radius: 2rpx; }
 
 .list-scroll { flex: 1; min-height: 0; height: auto; padding: 16rpx 24rpx; }
 .order-list { display: flex; flex-direction: column; }
-.order-card { background: #FFFFFF; border-radius: 6rpx; padding: 24rpx; margin-bottom: 16rpx; }
+.order-card { background: #FCFBF8; border-radius: 6rpx; padding: 24rpx; margin-bottom: 16rpx; }
 
-.order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16rpx; padding-bottom: 16rpx; border-bottom: 1rpx solid #f6f3ec; }
-.order-no { font-size: 24rpx; color: rgba(0,0,0,0.4); }
+.order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16rpx; padding-bottom: 16rpx; border-bottom: 1rpx solid #F7F4EE; }
+.order-no { font-size: 24rpx; color: #999488; }
 .order-status { font-size: 26rpx; font-weight: bold; }
-.s-created { color: #F59E0B; }
+.s-created { color: #A47B42; }
 .s-paid { color: #5a2530; }
-.s-confirmed { color: #6366F1; }
-.s-serving { color: #FF6B35; }
-.s-completed { color: #10B981; }
-.s-cancelled { color: rgba(0,0,0,0.3); }
+.s-confirmed { color: #5A2530; }
+.s-serving { color: #5A2530; }
+.s-completed { color: #526153; }
+.s-cancelled { color: #A39E94; }
 
 .order-goods { display: flex; align-items: center; margin-bottom: 12rpx; }
 .goods-icon { width: 56rpx; height: 56rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
-.type-member { background: rgba(255,107,53,0.1); }
-.type-linker { background: rgba(99,102,241,0.1); }
-.type-survey { background: rgba(16,185,129,0.1); }
-.type-resource_pack { background: rgba(245,158,11,0.1); }
-.type-certification { background: rgba(236,72,153,0.1); }
+.type-member { background: rgba(90, 37, 48, 0.1); }
+.type-linker { background: rgba(90, 37, 48, 0.1); }
+.type-survey { background: rgba(82, 97, 83, 0.1); }
+.type-resource_pack { background: rgba(164, 123, 66, 0.1); }
+.type-certification { background: rgba(90, 37, 48, 0.1); }
 .gi-icon { display: block; width: 32rpx; height: 32rpx; }
 .goods-info { flex: 1; }
-.goods-title { font-size: 28rpx; color: rgba(0,0,0,0.85); display: block; margin-bottom: 4rpx; }
-.goods-price { font-size: 24rpx; color: rgba(0,0,0,0.5); }
+.goods-title { font-size: 28rpx; color: #16191B; display: block; margin-bottom: 4rpx; }
+.goods-price { font-size: 24rpx; color: #8C877E; }
 
 .order-discount { display: flex; margin-bottom: 12rpx; }
-.discount-item { font-size: 22rpx; color: #FF6B35; background: rgba(255,107,53,0.08); padding: 4rpx 12rpx; border-radius: 8rpx; margin-right: 8rpx; }
+.discount-item { font-size: 22rpx; color: #5A2530; background: rgba(90, 37, 48, 0.08); padding: 4rpx 12rpx; border-radius: 8rpx; margin-right: 8rpx; }
 
 .order-amount { display: flex; justify-content: flex-end; align-items: center; padding-top: 8rpx; }
-.amount-label { font-size: 24rpx; color: rgba(0,0,0,0.5); margin-right: 8rpx; }
-.amount-value { font-size: 36rpx; font-weight: bold; color: #FF6B35; }
+.amount-label { font-size: 24rpx; color: #8C877E; margin-right: 8rpx; }
+.amount-value { font-size: 36rpx; font-weight: bold; color: #5A2530; }
 
 .order-time { margin-top: 8rpx; }
-.time-text { font-size: 22rpx; color: rgba(0,0,0,0.3); }
+.time-text { font-size: 22rpx; color: #A39E94; }
 
-.order-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; margin-top: 16rpx; padding-top: 16rpx; border-top: 1rpx solid #f6f3ec; }
+.order-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; margin-top: 16rpx; padding-top: 16rpx; border-top: 1rpx solid #F7F4EE; }
 .action-btn-outline { border: 1rpx solid rgba(0,0,0,0.15); border-radius: 8rpx; padding: 12rpx 24rpx; margin-left: 12rpx; }
-.action-btn-outline text { font-size: 24rpx; color: rgba(0,0,0,0.6); }
+.action-btn-outline text { font-size: 24rpx; color: #5E6264; }
 .action-btn-fill { background: #5A2530; border-radius: 8rpx; padding: 12rpx 24rpx; margin-left: 12rpx; }
 .action-btn-fill text { font-size: 24rpx; color: #FFFFFF; font-weight: bold; }
 
 .empty { display: flex; flex-direction: column; align-items: center; padding-top: 160rpx; }
 .empty-icon { display: inline-flex; align-items: center; justify-content: center; width: 76rpx; height: 76rpx; margin-bottom: 24rpx; font-size: 44rpx; line-height: 1; }
-.empty-text { font-size: 28rpx; color: rgba(0,0,0,0.4); margin-bottom: 32rpx; }
+.empty-text { font-size: 28rpx; color: #999488; margin-bottom: 32rpx; }
 .empty-btn { background: #5A2530; border-radius: 8rpx; padding: 20rpx 56rpx; }
 .empty-btn text { font-size: 28rpx; color: #FFFFFF; font-weight: bold; }
-.loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: rgba(0,0,0,0.5); }
+.loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: #8C877E; }
 
 /* 订单列表固定保留筛选栏，卡片内标题和状态列按可用宽度收缩。 */
 .tab-bar,

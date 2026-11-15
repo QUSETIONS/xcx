@@ -25,17 +25,19 @@
       <view v-else class="activity-list">
         <view v-for="item in activities" :key="item.id || item._id" class="activity-card">
           <view v-if="validImage(item.cover)" class="activity-cover" @tap="openActivity(item)"><image :src="item.cover" mode="aspectFill" /><text class="activity-badge">{{ item.ended ? '已结束' : item.tag || '开放中' }}</text></view>
-          <view v-else class="activity-cover activity-poster" @tap="openActivity(item)"><text class="activity-badge">{{ item.ended ? '已结束' : item.tag || '活动信息' }}</text><text class="poster-kicker">媒合智联</text><text class="poster-topic">{{ item.category || '交流活动' }}</text><text class="poster-city">{{ item.city || '线上交流' }}</text></view>
+          <view v-else class="activity-cover activity-poster" @tap="openActivity(item)"><text class="activity-badge">{{ item.ended ? '已结束' : item.tag || '活动信息' }}</text><text class="poster-kicker">MediaMatch</text><text class="poster-topic">{{ item.category || '交流活动' }}</text><text class="poster-city">{{ item.city || '线上交流' }}</text></view>
           <view class="activity-copy"><text class="activity-title" @tap="openActivity(item)">{{ item.title }}</text><text class="activity-desc">{{ activitySummary(item) }}</text><view class="activity-bottom"><view class="activity-meta"><text class="activity-category">{{ item.category || item.tag || '平台活动' }} · {{ item.tag || '活动' }}</text><text>{{ item.end || '时间以活动说明为准' }}{{ item.city ? ' · ' + item.city : '' }}</text><text v-if="item.registration_count != null">已有 {{ item.registration_count }} 人报名</text></view><button class="join-button" @tap="openActivity(item)">{{ !isActivityPreview(item) && !item.ended && !item.started && (item.group_id || validSignup(item.signup_url)) ? '立即参与' : '查看详情' }}</button></view></view>
         </view>
       </view>
     </view>
 
     <view v-if="selectedNews" class="detail-overlay" @tap="closeNews"><view class="news-detail" @tap.stop><view class="section-heading"><text class="section-title">快讯详情</text><button class="close-button" @tap="closeNews">关闭</button></view><scroll-view scroll-y class="detail-scroll"><text class="detail-title">{{ selectedNews.title }}</text><text class="news-meta">{{ selectedNews.source_name || '平台编辑' }} · {{ newsTime(selectedNews.published_at) }}</text><text class="detail-body">{{ selectedNews.content || selectedNews.summary }}</text></scroll-view><button v-if="hasSourceUrl" class="source-button" @tap="copySource">复制原文链接</button></view></view>
+  <AiFloatingEntry />
   </view>
 </template>
 
 <script setup>
+import AiFloatingEntry from '@/components/AiFloatingEntry.vue'
 import { onMounted, ref, computed } from 'vue'
 import { bridge } from '@/api/bridge'
 import { a11yStyle } from '@/utils/accessibility'
@@ -81,53 +83,53 @@ onMounted(load)
 
 <style scoped>
 /* 资讯页和首页、人脉页共用同一套安静的米白底、深酒红行动色和细边框。 */
-.information-page { box-sizing: border-box; min-height: 100vh; padding: 0 24px calc(76px + env(safe-area-inset-bottom)); background: var(--page-bg, #f6f2ea); color: var(--ink, #17232d); font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.information-page { box-sizing: border-box; min-height: 100vh; padding: 0 24px calc(76px + env(safe-area-inset-bottom)); background: var(--page-bg, #f6f2ea); color: var(--ink, #16191B); font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
 .news-half, .activities-half { width: 100%; max-width: 1040px; margin-right: auto; margin-left: auto; }
 .news-half { min-height: 46vh; padding-top: 18px; }
-.news-header { padding: 0 0 20px; border-bottom: 1px solid var(--line, rgba(23, 35, 45, .13)); background: transparent; color: var(--ink, #17232d); }
+.news-header { padding: 0 0 20px; border-bottom: 1px solid var(--line, rgba(22, 25, 27, .13)); background: transparent; color: var(--ink, #16191B); }
 .news-header-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.page-title { color: var(--ink, #17232d); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 30px; font-weight: 400; letter-spacing: -.04em; }
-.refresh-button { flex: 0 0 auto; margin: 0; padding: 5px 13px; border: 1px solid var(--line, rgba(23, 35, 45, .13)); border-radius: 4px; background: var(--surface, #fcfaf5); color: var(--brand, #5a2530); font-size: 13px; line-height: 1.5; }
+.page-title { color: var(--ink, #16191B); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 30px; font-weight: 400; letter-spacing: -.04em; }
+.refresh-button { flex: 0 0 auto; margin: 0; padding: 5px 13px; border: 1px solid var(--line, rgba(22, 25, 27, .13)); border-radius: 4px; background: var(--surface, #FCFBF8); color: var(--brand, #5a2530); font-size: 13px; line-height: 1.5; }
 .refresh-button::after, .news-item::after, .join-button::after, .close-button::after, .source-button::after, .empty-state button::after { border: 0; }
-.today { display: block; margin-top: 16px; color: var(--ink-soft, #626b6d); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: .03em; }
-.news-subtitle { display: block; margin-top: 5px; color: var(--ink-muted, #968f83); font-size: 13px; }
+.today { display: block; margin-top: 16px; color: var(--ink-soft, #5E6264); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: .03em; }
+.news-subtitle { display: block; margin-top: 5px; color: var(--ink-muted, #8C877E); font-size: 13px; }
 .news-panel { box-sizing: border-box; position: relative; margin: 20px 0 0; padding: 20px; border: 1px solid var(--line-soft); border-radius: 4px; background: var(--surface); box-shadow: none; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.section-title { padding-left: 11px; border-left: 2px solid var(--accent, #b49460); color: var(--ink, #17232d); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 22px; font-weight: 400; letter-spacing: -.025em; line-height: 1.25; }
-.section-count { color: var(--ink-muted, #968f83); font-size: 12px; white-space: nowrap; }
+.section-title { padding-left: 11px; border-left: 2px solid var(--accent, #A88A58); color: var(--ink, #16191B); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 22px; font-weight: 400; letter-spacing: -.025em; line-height: 1.25; }
+.section-count { color: var(--ink-muted, #8C877E); font-size: 12px; white-space: nowrap; }
 .news-feed { height: 240px; max-height: 30vh; }
-.editorial-note { display: block; margin: -4px 0 10px; color: #626b6d; font-size: 11px; line-height: 1.6; }
-.activity-poster { display: flex; box-sizing: border-box; flex-direction: column; justify-content: center; gap: 10px; padding: 30px 16px 12px; background: #A88A58; border: 1px solid #dfd1b9; color: #5a2530; }
-.poster-kicker { font-size: 9px; letter-spacing: .34em; color: #8b7655; }
+.editorial-note { display: block; margin: -4px 0 10px; color: #5E6264; font-size: 11px; line-height: 1.6; }
+.activity-poster { display: flex; box-sizing: border-box; flex-direction: column; justify-content: center; gap: 10px; padding: 30px 16px 12px; background: #A88A58; border: 1px solid #EEE7DA; color: #5a2530; }
+.poster-kicker { font-size: 9px; letter-spacing: .34em; color: #A47B42; }
 .poster-topic { font-family: 'Songti SC', serif; font-size: 22px; line-height: 1.3; }
-.poster-city { font-size: 12px; color: #626b6d; }
-.news-item { display: block; width: 100%; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line-soft, rgba(23, 35, 45, .075)); border-radius: 0; background: transparent; text-align: left; line-height: 1.6; }
+.poster-city { font-size: 12px; color: #5E6264; }
+.news-item { display: block; width: 100%; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line-soft, rgba(22, 25, 27, .075)); border-radius: 0; background: transparent; text-align: left; line-height: 1.6; }
 .news-item:active { opacity: .7; }
-.news-meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--ink-muted, #968f83); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .02em; }
-.news-title { display: block; margin-top: 6px; color: var(--ink, #17232d); font-size: 16px; font-weight: 500; line-height: 1.5; }
-.news-summary { display: block; margin-top: 5px; color: var(--ink-soft, #626b6d); font-size: 13px; line-height: 1.55; }
-.activities-half { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line, rgba(23, 35, 45, .13)); }
+.news-meta { display: flex; flex-wrap: wrap; gap: 12px; color: var(--ink-muted, #8C877E); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .02em; }
+.news-title { display: block; margin-top: 6px; color: var(--ink, #16191B); font-size: 16px; font-weight: 500; line-height: 1.5; }
+.news-summary { display: block; margin-top: 5px; color: var(--ink-soft, #5E6264); font-size: 13px; line-height: 1.55; }
+.activities-half { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line, rgba(22, 25, 27, .13)); }
 .activity-list { display: flex; flex-direction: column; gap: 10px; }
-.activity-card { display: flex; gap: 18px; min-width: 0; padding: 18px; border: 1px solid var(--line-soft, rgba(23, 35, 45, .075)); border-radius: 4px; background: var(--surface, #fcfaf5); }
+.activity-card { display: flex; gap: 18px; min-width: 0; padding: 18px; border: 1px solid var(--line-soft, rgba(22, 25, 27, .075)); border-radius: 4px; background: var(--surface, #FCFBF8); }
 .activity-card:active { opacity: .86; }
 .activity-cover { position: relative; width: 180px; height: 140px; flex-shrink: 0; overflow: hidden; border-radius: 4px; background: var(--surface-muted, #eee7da); }
 .activity-cover image { width: 100%; height: 100%; }
 .activity-cover image.activity-icon { width: 50%; height: 50%; margin: 25%; }
-.activity-badge { position: absolute; top: 0; left: 0; padding: 4px 8px; background: var(--brand, #5a2530); color: var(--surface, #fcfaf5); font-size: 11px; }
+.activity-badge { position: absolute; top: 0; left: 0; padding: 4px 8px; background: var(--brand, #5a2530); color: var(--surface, #FCFBF8); font-size: 11px; }
 .activity-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; }
-.activity-title { color: var(--ink, #17232d); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 18px; font-weight: 400; line-height: 1.45; overflow-wrap: anywhere; }
-.activity-desc { margin-top: 6px; color: var(--ink-soft, #626b6d); font-size: 13px; line-height: 1.55; }
+.activity-title { color: var(--ink, #16191B); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 18px; font-weight: 400; line-height: 1.45; overflow-wrap: anywhere; }
+.activity-desc { margin-top: 6px; color: var(--ink-soft, #5E6264); font-size: 13px; line-height: 1.55; }
 .activity-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .activity-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 14px; }
-.activity-meta { display: flex; min-width: 0; flex-direction: column; gap: 4px; color: var(--ink-muted, #968f83); font-size: 11px; line-height: 1.45; }
+.activity-meta { display: flex; min-width: 0; flex-direction: column; gap: 4px; color: var(--ink-muted, #8C877E); font-size: 11px; line-height: 1.45; }
 .activity-category { color: var(--brand, #5a2530); font-size: 12px; }
-.join-button, .source-button { display: flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 40px; box-sizing: border-box; margin: 0; padding: 8px 16px; border-radius: 3px; background: var(--brand, #5a2530); color: var(--surface, #fcfaf5); font-size: 13px; line-height: 1.5; }
-.join-button:active, .source-button:active { background: var(--brand-deep, #3e1922); }
-.empty-state { display: flex; min-height: 160px; align-items: center; justify-content: center; flex-direction: column; gap: 12px; color: var(--ink-muted, #968f83); font-size: 14px; text-align: center; }
+.join-button, .source-button { display: flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 40px; box-sizing: border-box; margin: 0; padding: 8px 16px; border-radius: 3px; background: var(--brand, #5a2530); color: var(--surface, #FCFBF8); font-size: 13px; line-height: 1.5; }
+.join-button:active, .source-button:active { background: var(--brand-deep, #5A2530); }
+.empty-state { display: flex; min-height: 160px; align-items: center; justify-content: center; flex-direction: column; gap: 12px; color: var(--ink-muted, #8C877E); font-size: 14px; text-align: center; }
 .empty-state button { padding: 5px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--brand); font-size: 13px; }
 .empty-hint { font-size: 12px; }
-.detail-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(23, 35, 45, .58); }
-.news-detail { box-sizing: border-box; width: 100%; max-width: 680px; padding: 24px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface, #fcfaf5); }
+.detail-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(22, 25, 27, .58); }
+.news-detail { box-sizing: border-box; width: 100%; max-width: 680px; padding: 24px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface, #FCFBF8); }
 .detail-scroll { height: 50vh; max-height: 60vh; }
 .close-button { margin: 0; padding: 4px 12px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--brand); font-size: 13px; }
 .detail-title { display: block; margin: 12px 0; color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-size: 22px; font-weight: 400; line-height: 1.5; }

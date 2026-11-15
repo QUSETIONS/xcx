@@ -588,7 +588,7 @@ export default {
     contact: '联系方式',
     dealTime: '成交时间',
     review: '评价',
-    reviewed: '已评价 ✓',
+    reviewed: '已评价',
     empty: '暂无成交记录',
     reviewTitle: '评价本次合作',
     reviewPlaceholder: '请评价本次合作体验...',
@@ -668,7 +668,7 @@ export default {
   },
   // 活动中心
   campaign: {
-    heroDesc: '超值优惠 · 限时抢购',
+    heroDesc: '平台活动与成长任务',
     flash: '限时秒杀进行中',
     taskTitle: '做任务赚积分',
     pointsUnit: '积分',
@@ -769,7 +769,7 @@ export default {
     cat_11: '投融资与资本',
     cat_12: '半导体与芯片',
     cat_13: '通信与连接',
-    cat_14: '医药与健康',
+    cat_14: '医疗健康',
     cat_15: '先进制造',
     cat_16: '量子科技',
     cat_17: '商业航天'

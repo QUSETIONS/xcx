@@ -1,0 +1,75 @@
+/* MP-WEIXIN only. Native tabBar occupies its own viewport; do not reserve H5 tabBar space twice. */
+.home.home { padding: 24rpx 28rpx 32rpx; }
+.home.home .home-header { gap: 14rpx; min-width: 0; padding: 8rpx 0 20rpx; }
+.home.home .brand-name { font-size: 24rpx; letter-spacing: .16em; }
+.home.home .brand-caption { font-size: 24rpx; letter-spacing: .08em; }
+.home.home .circle-admission { margin: 18rpx 0 24rpx; padding: 20rpx; }
+.home.home .ai-home-stage { padding-top: 16rpx; }
+.home.home .stage-title-accent { display: block; }
+.home.home .stage-title { font-size: 52rpx; line-height: 1.35; overflow-wrap: break-word; }
+.home.home .stage-desc { margin-top: 18rpx; font-size: 28rpx; line-height: 1.75; }
+.home.home .brief-launcher { margin-top: 28rpx; padding-top: 24rpx; }
+.home.home .brief-launcher-input { height: 88rpx; font-size: 30rpx; }
+.home.home .brief-launcher-send { min-height: 88rpx; padding: 0 28rpx; }
+.home.home .brief-examples { margin-top: 24rpx; }
+.page.demand-page { padding: 22rpx 28rpx 0; }
+.page.demand-page .header { margin-bottom: 18rpx; flex-shrink: 0; }
+.page.demand-page .header-eyebrow { display: none; }
+.page.demand-page .header-title { font-size: 38rpx; line-height: 1.4; margin-top: 0; }
+.page.demand-page .directory-tabs { gap: 14rpx; margin-bottom: 16rpx; flex-shrink: 0; }
+.page.demand-page .directory-tabs button { min-height: 88rpx; padding: 18rpx 12rpx; font-size: 28rpx; }
+.page.demand-page .search-row { margin-bottom: 16rpx; flex-shrink: 0; }
+.page.demand-page .search-box { height: 88rpx; }
+.page.demand-page .search-input { font-size: 28rpx; }
+.page.demand-page .list-intro { display: none; }
+.page.demand-page .intro-kicker, .page.demand-page .intro-desc { display: none; }
+.page.demand-page .intro-title { font-size: 28rpx; line-height: 1.5; }
+.page.demand-page .project-entry { margin: 0 0 14rpx; padding: 18rpx 20rpx; min-height: 88rpx; box-sizing: border-box; flex-shrink: 0; }
+.page.demand-page .project-entry-title { font-size: 28rpx; }
+.page.demand-page .project-entry-sub { display: none; }
+.page.demand-page .intent-scroll { margin-bottom: 12rpx; flex-shrink: 0; }
+.page.demand-page .filter-bar { margin-bottom: 12rpx; flex-shrink: 0; }
+.page.demand-page .filter-item { min-height: 88rpx; padding: 12rpx 8rpx; box-sizing: border-box; font-size: 24rpx; }
+.page.demand-page .saved-toolbar { margin-bottom: 12rpx; padding: 10rpx 14rpx; flex-shrink: 0; }
+.page.demand-page .saved-toolbar-desc { display: none; }
+.page.demand-page .mp-filter-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 88rpx; margin: 0 0 12rpx; padding: 12rpx 4rpx; box-sizing: border-box; flex-shrink: 0; border: 0; background: transparent; color: #5A2530; font-size: 25rpx; text-align: left; }
+.page.demand-page .mp-filter-toggle::after { border: 0; }
+.page.demand-page .advanced-filters { max-height: 280rpx; flex-shrink: 0; }
+.page.demand-page .list-scroll { flex: 1; min-height: 0; padding-bottom: 104rpx; box-sizing: border-box; }
+.page.demand-page .showcase-demand-notice { padding: 12rpx 16rpx; font-size: 24rpx; line-height: 1.55; }
+.page.demand-page .showcase-notice-title { font-size: 26rpx; }
+.page.demand-page .item-company { font-size: 26rpx; }
+.page.demand-page .item-title { font-size: 32rpx; line-height: 1.5; }
+.page.demand-page .item-region, .page.demand-page .item-cat-tag, .page.demand-page .item-quote-tag, .page.demand-page .showcase-item-action { font-size: 24rpx; }
+.page.demand-page .item-tag-row { flex-wrap: wrap; gap: 8rpx; }
+.page.demand-page .item-time { display: none; }
+.page.demand-page .publish-fab { bottom: 24rpx; min-height: 88rpx; }
+.page.network-page .topbar { padding: 22rpx 28rpx 18rpx; }
+.page.network-page .network-content { padding: 0 28rpx 28rpx; }
+.page.network-page .hero-card { padding: 24rpx; }
+.page.network-page .hero-title { font-size: 36rpx; line-height: 1.4; }
+.page.network-page .hero-desc { font-size: 26rpx; line-height: 1.65; }
+.page.network-page .topbar-actions { gap: 8rpx; flex-wrap: wrap; justify-content: flex-end; }
+.page.network-page .top-action { min-width: 88rpx; width: auto; padding: 0 10rpx; min-height: 80rpx; }
+.page.network-page .top-action text { font-size: 24rpx; }
+.information-page.information-page { padding: 22rpx 28rpx 32rpx; }
+.information-page.information-page .news-panel { padding: 24rpx; margin-top: 20rpx; }
+.information-page.information-page .news-title { font-size: 30rpx; line-height: 1.6; }
+.information-page.information-page .news-summary { font-size: 26rpx; line-height: 1.65; }
+.information-page.information-page .activity-cover { width: 144rpx; height: 184rpx; }
+.page.account-page { padding: 24rpx 28rpx 32rpx; }
+.page.account-page .header { margin-bottom: 20rpx; }
+.page.account-page .page-title { font-size: 40rpx; line-height: 1.4; }
+.page.account-page .identity-summary, .page.account-page .profile-completion, .page.account-page .access-card { margin-bottom: 20rpx; }
+.page.account-page .account-actions { padding-bottom: 16rpx; }
+.login-page.login-page { padding: 28rpx; }
+.login-page.login-page .hero-copy { margin: 20rpx 0; }
+.login-page.login-page .hero-eyebrow { display: none; }
+.login-page.login-page .hero-accent { display: block; }
+.login-page.login-page .hero-title { font-size: 38rpx; line-height: 1.4; }
+.login-page.login-page .hero-desc { font-size: 26rpx; line-height: 1.6; }
+.login-page.login-page .auth-card { padding: 24rpx; }
+.login-page.login-page .field-input { min-height: 88rpx; font-size: 30rpx; }
+
+.page.network-page .topbar { display:block; }.page.network-page .topbar-actions { margin-top:18rpx; justify-content:flex-start; }.page.network-page .top-action text { font-size:28rpx; color:#5A2530; }.page.network-page .top-action { min-height:88rpx; padding:0 16rpx; }
+.home.home { padding-bottom:200rpx; }.page.network-page .network-content { padding-bottom:200rpx; }.page.account-page { padding-bottom:200rpx; }.information-page.information-page { padding-bottom:200rpx; }

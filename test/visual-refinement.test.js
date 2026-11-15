@@ -10,11 +10,13 @@ describe('页面精修回归', () => {
     const previous = highContrast.value
     try {
       highContrast.value = false
-      expect(a11yStyle.value.background).toBe('#F6F2EA')
+      expect(a11yStyle.value.background).toBe('#F7F4EE')
       expect(contrastColors.value.primary).toBe('#5A2530')
       highContrast.value = true
       expect(a11yStyle.value.background).toBe('#FFFFFF')
       expect(a11yStyle.value.color).toBe('#000000')
+      // 高对比度必须真的更深，否则等于没开。
+      expect(contrastColors.value.primary).not.toBe('#5A2530')
     } finally { highContrast.value = previous }
   })
 

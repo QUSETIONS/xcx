@@ -16,6 +16,7 @@ import { ENV } from '@/utils/env'
 import { baseURL, isH5 } from '@/config/env'
 import http from '@/utils/request'
 import * as mock from '@/mock/service'
+import { projectMock } from '@/mock/projects'
 import { proposalService as proposalMock } from '@/mock/proposal'
 import { normalizeAgentResult, normalizeProviderMatches } from '@/api/contracts'
 import { normalizeProposal, normalizeProposalAction, normalizeProposalPool } from '@/api/contracts'
@@ -323,6 +324,22 @@ async function streamMockText(text, callbacks = {}) {
 }
 
 export const bridge = {
+  projects: {
+    my: adapt(() => projectMock.my(), () => http.get('/projects/my')),
+    detail: adapt((id) => projectMock.detail(id), (id) => http.get(`/projects/${encodeURIComponent(id)}`)),
+    create: adapt((data) => projectMock.create(data), (data) => http.post('/projects', data)),
+    update: adapt((id, data) => projectMock.update(id, data), (id, data) => http.put(`/projects/${encodeURIComponent(id)}`, data)),
+    remove: adapt((id) => projectMock.remove(id), (id) => http.delete(`/projects/${encodeURIComponent(id)}`)),
+    recommendations: adapt((id) => projectMock.recommendations(id), (id) => http.get(`/projects/${encodeURIComponent(id)}/recommendations`, { ai: 1 })),
+    publicList: adapt(() => projectMock.publicList(), (params) => http.get('/projects/public', params), { skipEnsureLogin: true }),
+    publicDetail: adapt((id) => projectMock.publicDetail(id), (id) => http.get(`/projects/public/${encodeURIComponent(id)}`), { skipEnsureLogin: true }),
+    ask: adapt((id, data) => projectMock.ask(id, data), (id, data) => http.post(`/projects/public/${encodeURIComponent(id)}/questions`, data)),
+    adminPending: adapt(() => ({ list: [] }), () => http.get('/projects/admin/pending')),
+    adminDetail: adapt((id) => projectMock.detail(id), (id) => http.get(`/projects/admin/${encodeURIComponent(id)}`)),
+    adminReview: adapt(() => ({ review_status: 'approved' }), (id, status) => http.put(`/projects/admin/${encodeURIComponent(id)}/review`, { status })),
+    adminVerifyCapital: adapt(() => ({ verified_capital_band: 0 }), (id, band, note) => http.put(`/projects/admin/${encodeURIComponent(id)}/verify-capital`, { verified_capital_band: band, verification_note: note })),
+    adminGroupRule: adapt(() => ({ min_verified_band: 0 }), (id, band) => http.put(`/projects/admin/groups/${encodeURIComponent(id)}/rule`, { min_verified_band: band }))
+  },
   // 需求
   demand: {
     list: adapt((p) => mock.demandService.list(p), (p) => http.get('/demand/list', p)),
@@ -431,6 +448,9 @@ export const bridge = {
       { skipEnsureLogin: true }
     ),
     loginPassword: adapt((d) => mock.userService.loginPassword(d), (d) => http.post('/auth/login-password', d), { skipEnsureLogin: true }),
+    smsLoginStatus: adapt(() => ({ enabled: false }), () => http.get('/auth/login-sms/status'), { skipEnsureLogin: true }),
+    requestSmsLoginCode: (d) => http.post('/auth/login-sms/request-code', d),
+    loginSms: (d) => http.post('/auth/login-sms', d),
     requestPasswordResetCode: adapt(
       (d) => mock.userService.requestPasswordResetCode(d),
       (d) => http.post('/auth/password-reset/request-code', d),
@@ -615,6 +635,15 @@ export const bridge = {
         client_message_id: clientMessageId
       }, { retry: 0 })
     ),
+    applyGroup: (data) => http.post('/network/group-applications', data, { retry: 0 }),
+    myGroupApplications: () => http.get('/network/group-applications/mine'),
+    myGroupDraft: () => http.get('/network/group-draft'),
+    saveGroupDraft: (payload, revision) => http.put('/network/group-draft', { payload, revision }, { retry: 0 }),
+    resubmitGroupApplication: (id, data) => http.put(`/network/group-applications/${encodeURIComponent(id)}/resubmit`, data, { retry: 0 }),
+    legacyGroupReviews: () => http.get('/network/group-applications/legacy-review'),
+    reviewLegacyGroup: (id, data) => http.put(`/network/group-applications/legacy-review/${encodeURIComponent(id)}`, data, { retry: 0 }),
+    reviewGroupApplications: (status = 'pending') => http.get('/network/group-applications/review', { status }),
+    reviewGroupApplication: (id, data) => http.put(`/network/group-applications/${encodeURIComponent(id)}/review`, data, { retry: 0 }),
     createGroup: adapt((data) => mock.networkService.createGroup(data), (data) => http.post('/network/groups', data)),
     updateGroup: adapt((id, data) => mock.networkService.updateGroup(id, data), (id, data) => http.put(`/network/groups/${id}`, data)),
     createBranch: adapt((id, data) => mock.networkService.createBranch(id, data), (id, data) => http.post(`/network/groups/${id}/branches`, data)),

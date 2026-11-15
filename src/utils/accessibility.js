@@ -31,9 +31,25 @@ function getInitialContrast() {
 export const fontScale = ref(getInitialFont())
 export const highContrast = ref(getInitialContrast())
 
+/**
+ * 构建期 scripts/postcss-font-floor.mjs 把所有字号改写成
+ * calc(字号 * var(--mm-font-scale, 1))，这里负责提供这个变量。
+ * H5 写到 <html>，所有页面生效；小程序只能通过页面根节点的 a11yStyle 生效。
+ */
+export const FONT_SCALE_VAR = '--mm-font-scale'
+
+function applyDocumentFontScale(scale) {
+  try {
+    if (typeof document === 'undefined' || !document.documentElement) return
+    document.documentElement.style.setProperty(FONT_SCALE_VAR, String(scale))
+  } catch {}
+}
+applyDocumentFontScale(fontScale.value)
+
 /** 设置字体缩放 */
 export function setFontScale(scale) {
   fontScale.value = scale
+  applyDocumentFontScale(scale)
   try { uni.setStorageSync(FONT_KEY, scale) } catch {}
 }
 
@@ -49,6 +65,7 @@ export function toggleContrast() {
  * 页面根节点 :style="rootStyle" 即可继承缩放
  */
 export const rootStyle = computed(() => ({
+  [FONT_SCALE_VAR]: String(fontScale.value),
   fontSize: (28 * fontScale.value) + 'rpx'
 }))
 
@@ -56,10 +73,11 @@ export const rootStyle = computed(() => ({
  * 页面根无障碍样式：字体缩放 + 高对比度底色/正文色。
  * 直接以 inline style 绑定到页面根 <view>（mp-weixin 内联样式 100% 生效，
  * 无需依赖 CSS 变量/calc 的兼容性风险）。高对比度时翻转为更高对比的底色与纯黑正文，
- * 字体缩放影响页面基准字号与未显式设定字号的文本。
+ * 字体缩放通过 --mm-font-scale 作用于页面内所有显式字号，也影响未设定字号的文本。
  *   <view class="page" :style="a11yStyle">
  */
 export const a11yStyle = computed(() => ({
+  [FONT_SCALE_VAR]: String(fontScale.value),
   fontSize: (28 * fontScale.value) + 'rpx',
   background: contrastColors.value.bg,
   color: contrastColors.value.text
@@ -70,13 +88,13 @@ export const a11yStyle = computed(() => ({
  */
 export const contrastColors = computed(() => highContrast.value ? {
   text: '#000000',
-  textSecondary: '#333333',
+  textSecondary: '#16191B',
   bg: '#FFFFFF',
-  primary: '#D94A1A' // 加深的橙色，对比度更高
+  primary: '#3E1922' // 品牌深酒红：比常规态 #5A2530 更深，保证高对比度下仍然可辨
 } : {
-  text: '#17232D',
-  textSecondary: '#626B6D',
-  bg: '#F6F2EA',
+  text: '#16191B',
+  textSecondary: '#5E6264',
+  bg: '#F7F4EE',
   primary: '#5A2530'
 })
 

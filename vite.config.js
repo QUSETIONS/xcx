@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import uni from '@dcloudio/vite-plugin-uni'
 import { createRequire } from 'module'
 import { dirname, resolve } from 'path'
+import fontFloor from './scripts/postcss-font-floor.mjs'
 
 const publicTunnelHost = String(process.env.PUBLIC_TUNNEL_HOST || '').trim()
 const require = createRequire(import.meta.url)
@@ -19,6 +20,9 @@ export default defineConfig({
     ]
   },
   css: {
+    // uni-app 以内联方式提供 PostCSS 配置，postcss.config.mjs 不会被读取；
+    // 这里的插件与 uni 的插件合并，并在 uni 换算 rpx（OnceExit）之前改写字号。
+    postcss: { plugins: [fontFloor()] },
     preprocessorOptions: {
       scss: {
         // uni-app 会自动注入 src/uni.scss；这里仅切换 Sass 现代 API，避免重复注入设计令牌。

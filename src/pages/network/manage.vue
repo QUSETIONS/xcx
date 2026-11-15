@@ -51,11 +51,6 @@
           ><view class="chip-row"
             ><text
               class="chip"
-              :class="{ active: form.join_mode === 'open' }"
-              @tap="form.join_mode = 'open'"
-              >直接加入</text
-            ><text
-              class="chip"
               :class="{ active: form.join_mode === 'approval' }"
               @tap="form.join_mode = 'approval'"
               >审核加入</text
@@ -459,7 +454,7 @@ const form = reactive({
   description: "",
   city: "",
   industry: "",
-  join_mode: "open",
+  join_mode: "approval",
 });
 const branchForm = reactive({ name: "", city: "", intro: "" });
 const eventForm = reactive({
@@ -491,7 +486,7 @@ async function load() {
     form.description = detail?.description || "";
     form.city = detail?.city || "";
     form.industry = detail?.industry || "";
-    form.join_mode = detail?.join_mode || "open";
+    form.join_mode = detail?.join_mode || "approval";
     branches.value = detail?.branches || [];
     events.value = eventResult?.list || detail?.events || [];
     members.value = manage?.members || [];
@@ -562,7 +557,7 @@ function removeBranch(branch) {
     title: "删除分会？",
     content: "有成员的分会不能删除，删除后不会影响社群本身。",
     confirmText: "确认删除",
-    confirmColor: "#d86b59",
+    confirmColor: "#9E3B3B",
     success: async ({ confirm }) => {
       if (!confirm) return;
       try {
@@ -716,7 +711,7 @@ function finishEvent(event) {
     title: "结束这场活动？",
     content: "结束后成员不能继续报名，但历史报名记录会保留。",
     confirmText: "确认结束",
-    confirmColor: "#d86b59",
+    confirmColor: "#9E3B3B",
     success: async ({ confirm }) => {
       if (!confirm) return;
       try {
@@ -814,7 +809,7 @@ function dissolveGroup() {
     content:
       "解散后将不能继续发动态、发消息或报名活动；历史内容会保留，但社群不会再出现在公开列表。",
     confirmText: "确认解散",
-    confirmColor: "#d86b59",
+    confirmColor: "#9E3B3B",
     success: async ({ confirm }) => {
       if (!confirm) return;
       dissolving.value = true;
@@ -857,7 +852,7 @@ onShow(() => {
   min-height: 100vh;
   padding: 28rpx 24rpx 120rpx;
   color: #16191b;
-  background: #f6f3ec;
+  background: #F7F4EE;
   box-sizing: border-box;
 }
 .topbar {
@@ -868,14 +863,14 @@ onShow(() => {
 }
 .eyebrow {
   display: block;
-  color: #b3ab9c;
+  color: #999488;
   font: 700 16rpx/1.2 monospace;
   letter-spacing: 0.1em;
 }
 .title {
   display: block;
   margin-top: 8rpx;
-  color: #303b57;
+  color: #16191B;
   font-size: 40rpx;
   font-weight: 600;
   letter-spacing: -0.05em;
@@ -890,15 +885,15 @@ onShow(() => {
   padding: 12rpx 17rpx;
   border-radius: 6rpx;
   color: #5a2530;
-  background: #f5f0e8;
+  background: #F6F2EA;
   font-size: 20rpx;
 }
 .section-card {
   margin-bottom: 14rpx;
   padding: 20rpx;
-  border: 1rpx solid #e9e3d8;
+  border: 1rpx solid #EEE7DA;
   border-radius: 8rpx;
-  background: #fff;
+  background: #FCFBF8;
   box-shadow: none;
 }
 .section-card.compact {
@@ -916,13 +911,13 @@ onShow(() => {
   display: block;
 }
 .section-title {
-  color: #4a5670;
+  color: #5E6264;
   font-size: 25rpx;
   font-weight: 600;
 }
 .section-desc {
   margin-top: 5rpx;
-  color: #b3ab9c;
+  color: #999488;
   font-size: 17rpx;
 }
 .status {
@@ -931,7 +926,7 @@ onShow(() => {
   font-size: 18rpx;
 }
 .status.accent {
-  color: #d27b59;
+  color: #9E3B3B;
 }
 .field {
   margin-top: 15rpx;
@@ -947,17 +942,17 @@ onShow(() => {
 .label {
   display: block;
   margin-bottom: 7rpx;
-  color: #68748a;
+  color: #8C877E;
   font-size: 18rpx;
 }
 .input,
 .textarea {
   width: 100%;
   padding: 12rpx 13rpx;
-  border: 1rpx solid #e9e3d8;
+  border: 1rpx solid #EEE7DA;
   border-radius: 6rpx;
-  color: #4b5872;
-  background: #fbf9f4;
+  color: #5E6264;
+  background: #FCFBF8;
   font-size: 20rpx;
   box-sizing: border-box;
 }
@@ -971,7 +966,7 @@ onShow(() => {
 }
 .chip {
   padding: 9rpx 16rpx;
-  border: 1rpx solid #e9e3d8;
+  border: 1rpx solid #EEE7DA;
   border-radius: 6rpx;
   color: #999488;
   font-size: 18rpx;
@@ -979,7 +974,7 @@ onShow(() => {
 .chip.active {
   border-color: #5a2530;
   color: #5a2530;
-  background: #f5f0e8;
+  background: #F6F2EA;
   font-weight: 700;
 }
 .save {
@@ -1024,7 +1019,7 @@ onShow(() => {
   height: 43rpx;
   border-radius: 6rpx;
   color: #5a2530;
-  background: #f5f0e8;
+  background: #F6F2EA;
   font-size: 24rpx;
 }
 .branch-copy {
@@ -1037,7 +1032,7 @@ onShow(() => {
   display: block;
 }
 .branch-name {
-  color: #55617a;
+  color: #5E6264;
   font-size: 20rpx;
   font-weight: 700;
 }
@@ -1049,7 +1044,7 @@ onShow(() => {
 .branch-intro {
   margin-top: 4rpx;
   overflow: hidden;
-  color: #b3ab9c;
+  color: #999488;
   font-size: 16rpx;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1063,28 +1058,28 @@ onShow(() => {
   font-size: 16rpx;
 }
 .branch-actions .danger {
-  color: #d86b59;
+  color: #9E3B3B;
 }
 .empty-line {
   padding: 18rpx 0;
-  color: #b3ab9c;
+  color: #999488;
   font-size: 18rpx;
   text-align: center;
 }
 .branch-form {
   margin-top: 17rpx;
   padding-top: 15rpx;
-  border-top: 1rpx solid #efe9df;
+  border-top: 1rpx solid #EEE7DA;
 }
 .form-caption {
   display: block;
   margin-bottom: 8rpx;
-  color: #68748a;
+  color: #8C877E;
   font-size: 18rpx;
   font-weight: 700;
 }
 .placeholder {
-  color: #b1bac7;
+  color: #999488;
 }
 .half-input {
   margin-top: 9rpx;
@@ -1097,7 +1092,7 @@ onShow(() => {
   margin-top: 12rpx;
 }
 .cancel {
-  color: #b3ab9c;
+  color: #999488;
   font-size: 18rpx;
 }
 .application-list {
@@ -1110,9 +1105,9 @@ onShow(() => {
   align-items: center;
   gap: 10rpx;
   padding: 12rpx;
-  border: 1rpx solid #f0e7dc;
+  border: 1rpx solid #EEE7DA;
   border-radius: 6rpx;
-  background: #fffaf5;
+  background: #FCFBF8;
 }
 .avatar {
   display: flex;
@@ -1122,7 +1117,7 @@ onShow(() => {
   height: 48rpx;
   border-radius: 6rpx;
   color: #fff;
-  background: #8A3A36;
+  background: #5A2530;
   font-size: 20rpx;
   font-weight: 700;
 }
@@ -1136,7 +1131,7 @@ onShow(() => {
   display: block;
 }
 .app-name {
-  color: #3a3531;
+  color: #16191B;
   font-size: 20rpx;
   font-weight: 700;
 }
@@ -1144,13 +1139,13 @@ onShow(() => {
 .app-intent {
   margin-top: 3rpx;
   overflow: hidden;
-  color: #b3ab9c;
+  color: #999488;
   font-size: 16rpx;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .app-intent {
-  color: #b38255;
+  color: #A88A58;
 }
 .app-actions {
   display: flex;
@@ -1161,10 +1156,10 @@ onShow(() => {
   font-size: 16rpx;
 }
 .approve {
-  color: #2f9b82;
+  color: #526153;
 }
 .reject {
-  color: #d86b59;
+  color: #9E3B3B;
 }
 .member-summary {
   display: flex;
@@ -1210,7 +1205,7 @@ onShow(() => {
   white-space: nowrap;
 }
 .event-name {
-  color: #55617a;
+  color: #5E6264;
   font-size: 20rpx;
   font-weight: 700;
 }
@@ -1229,12 +1224,12 @@ onShow(() => {
   font-size: 16rpx;
 }
 .event-actions .danger {
-  color: #d86b59;
+  color: #9E3B3B;
 }
 .event-form {
   margin-top: 17rpx;
   padding-top: 15rpx;
-  border-top: 1rpx solid #efe9df;
+  border-top: 1rpx solid #EEE7DA;
 }
 .event-intro-input {
   margin-top: 9rpx;
@@ -1243,18 +1238,18 @@ onShow(() => {
   display: block;
 }
 .lifecycle-card {
-  border-color: #ede6e2;
+  border-color: #EEE7DA;
 }
 .lifecycle-block {
   padding: 14rpx;
   border-radius: 6rpx;
-  background: #faf8ff;
+  background: #FCFBF8;
 }
 .lifecycle-hint,
 .danger-desc {
   display: block;
   margin-top: 6rpx;
-  color: #b3ab9c;
+  color: #999488;
   font-size: 16rpx;
   line-height: 1.55;
 }
@@ -1269,16 +1264,16 @@ onShow(() => {
   align-items: center;
   gap: 10rpx;
   padding: 11rpx;
-  border: 1rpx solid #eceafb;
+  border: 1rpx solid #EEE7DA;
   border-radius: 6rpx;
-  background: #fff;
+  background: #FCFBF8;
 }
 .transfer-avatar {
   flex: 0 0 auto;
   width: 43rpx;
   height: 43rpx;
   border-radius: 6rpx;
-  background: #1F2427;
+  background: #16191B;
 }
 .transfer-action {
   flex: 0 0 auto;
@@ -1293,13 +1288,13 @@ onShow(() => {
   gap: 14rpx;
   margin-top: 14rpx;
   padding: 14rpx;
-  border: 1rpx solid #f2dfda;
+  border: 1rpx solid #EEE7DA;
   border-radius: 6rpx;
-  background: #fffaf8;
+  background: #FCFBF8;
 }
 .danger-title {
   display: block;
-  color: #b95e50;
+  color: #9E3B3B;
   font-size: 19rpx;
   font-weight: 700;
 }
@@ -1308,7 +1303,7 @@ onShow(() => {
   padding: 9rpx 13rpx;
   border-radius: 6rpx;
   color: #fff;
-  background: #d86b59;
+  background: #9E3B3B;
   font-size: 17rpx;
 }
 .event-wrap {
@@ -1319,16 +1314,16 @@ onShow(() => {
 .checkin-panel,
 .recap-panel {
   padding: 13rpx;
-  border: 1rpx solid #e9e3d8;
+  border: 1rpx solid #EEE7DA;
   border-radius: 6rpx;
-  background: #fbf9f4;
+  background: #FCFBF8;
 }
 .panel-caption {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10rpx;
-  color: #68748a;
+  color: #8C877E;
   font-size: 17rpx;
   font-weight: 700;
 }
@@ -1350,7 +1345,7 @@ onShow(() => {
   gap: 10rpx;
   padding: 9rpx 10rpx;
   border-radius: 6rpx;
-  background: #fff;
+  background: #FCFBF8;
 }
 .checkin-copy {
   min-width: 0;
@@ -1364,8 +1359,8 @@ onShow(() => {
   font-size: 15rpx;
 }
 .checkin-action.checked {
-  color: #2f9b82;
-  background: #eef2ec;
+  color: #526153;
+  background: rgba(82,97,83,.10);
 }
 .recap-panel .textarea {
   margin-top: 10rpx;

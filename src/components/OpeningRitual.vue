@@ -19,14 +19,14 @@
         <view class="opening-ritual__stage-mark opening-ritual__stage-mark--bottom" />
         <view class="opening-ritual__stage-mark opening-ritual__stage-mark--left" />
         <view class="opening-ritual__edition">
-          <text>媒合智联 · 合作网络 01</text>
+          <text>MediaMatch · 合作网络 01</text>
           <text>上海 · 2024</text>
         </view>
         <view class="opening-ritual__card-shadow" />
         <view class="opening-ritual__card">
           <view class="opening-ritual__card-edge" />
           <view class="opening-ritual__card-topline">
-            <text>媒合智联</text>
+            <text>MediaMatch</text>
             <text>01</text>
           </view>
           <view class="opening-ritual__card-seal-frame">
@@ -131,8 +131,8 @@ onBeforeUnmount(() => {
   overflow: hidden;
   align-items: center;
   justify-content: center;
-  color: #24191A;
-  background: #EEE7DC;
+  color: #16191B;
+  background: #F7F4EE;
   opacity: 1;
   overscroll-behavior: none;
   touch-action: none;
@@ -166,9 +166,9 @@ onBeforeUnmount(() => {
   height: 680rpx;
   min-height: 560rpx;
   overflow: hidden;
-  border: 2rpx solid #B49460;
+  border: 2rpx solid #A88A58;
   border-radius: 4rpx;
-  background: #351A20;
+  background: #3E1922;
   box-shadow: none;
   transform: translateZ(0);
   transform-style: preserve-3d;
@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
 
 .opening-ritual__stage::before {
   inset: 16rpx;
-  border: 1rpx solid rgba(240, 226, 194, .76);
+  border: 1rpx solid rgba(238, 231, 218, .76);
   border-radius: 2rpx;
 }
 
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
   left: 50%;
   width: 74%;
   height: 58%;
-  border: 1rpx solid rgba(226, 196, 137, .34);
+  border: 1rpx solid rgba(213, 189, 138, .34);
   border-radius: 50%;
   opacity: .68;
   transform: translate(-50%, -50%) rotate(-14deg);
@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 50%;
   left: 50%;
-  border: 1rpx solid rgba(226, 196, 137, .2);
+  border: 1rpx solid rgba(213, 189, 138, .2);
   border-radius: 50%;
   content: '';
   transform: translate(-50%, -50%);
@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
   width: 2rpx;
   height: 2rpx;
   border: 0;
-  background: #F9E9C1;
+  background: #EEE7DA;
   box-shadow: none;
 }
 
@@ -239,8 +239,8 @@ onBeforeUnmount(() => {
   height: 12rpx;
   border: 1rpx solid #E9DEC9;
   border-radius: 50%;
-  background: #B49460;
-  box-shadow: 0 0 0 6rpx rgba(180, 148, 96, .1);
+  background: #A88A58;
+  box-shadow: 0 0 0 6rpx rgba(168, 138, 88, .1);
 }
 
 .opening-ritual__stage-mark--top { top: 19%; left: 50%; transform: translateX(-50%); }
@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: rgba(240, 226, 194, .58);
+  color: rgba(238, 231, 218, .58);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 16rpx;
   letter-spacing: .12em;
@@ -271,7 +271,7 @@ onBeforeUnmount(() => {
   left: 19%;
   height: 9%;
   border-radius: 50%;
-  background: rgba(21, 8, 12, .64);
+  background: rgba(22, 25, 27, .64);
   opacity: 0;
   filter: blur(5rpx);
   transition: opacity .7s ease;
@@ -284,8 +284,8 @@ onBeforeUnmount(() => {
   left: 50%;
   width: 58%;
   height: 61%;
-  border: 2rpx solid #B49460;
-  background: #F8F2E8;
+  border: 2rpx solid #A88A58;
+  background: #F6F2EA;
   box-shadow: none;
   opacity: 0;
   transform: translate3d(-50%, 56%, 0) rotateX(16deg) rotateZ(-4deg);
@@ -309,22 +309,22 @@ onBeforeUnmount(() => {
   right: -8rpx;
   bottom: -10rpx;
   left: 8rpx;
-  border: 1rpx solid rgba(180, 148, 96, .38);
-  background: #E5D8C8;
+  border: 1rpx solid rgba(168, 138, 88, .38);
+  background: #EEE7DA;
   transform: translateZ(-8rpx);
 }
 
 .opening-ritual__card::after {
   z-index: 4;
   inset: 12rpx;
-  border: 1rpx solid rgba(180, 148, 96, .4);
+  border: 1rpx solid rgba(168, 138, 88, .4);
 }
 
 .opening-ritual__card-edge {
   position: absolute;
   z-index: 1;
   inset: 22rpx;
-  border: 1rpx solid rgba(180, 148, 96, .26);
+  border: 1rpx solid rgba(168, 138, 88, .26);
 }
 
 .opening-ritual__card-topline {
@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: rgba(92, 40, 40, .58);
+  color: rgba(90, 37, 48, .58);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 14rpx;
   letter-spacing: .1em;
@@ -349,7 +349,7 @@ onBeforeUnmount(() => {
   left: 50%;
   width: 66%;
   height: 46%;
-  border: 1rpx solid rgba(180, 148, 96, .5);
+  border: 1rpx solid rgba(168, 138, 88, .5);
   border-radius: 50%;
   transform: translateX(-50%) rotate(-8deg);
 }
@@ -360,7 +360,7 @@ onBeforeUnmount(() => {
   top: 50%;
   width: 18rpx;
   height: 1rpx;
-  background: #B49460;
+  background: #A88A58;
   content: '';
 }
 
@@ -399,7 +399,7 @@ onBeforeUnmount(() => {
   right: 24rpx;
   bottom: 37rpx;
   left: 24rpx;
-  color: rgba(92, 40, 40, .52);
+  color: rgba(90, 37, 48, .52);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11rpx;
   letter-spacing: .08em;
@@ -414,7 +414,7 @@ onBeforeUnmount(() => {
   left: 34rpx;
   display: flex;
   align-items: center;
-  color: rgba(92, 40, 40, .46);
+  color: rgba(90, 37, 48, .46);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 10rpx;
   letter-spacing: .08em;
@@ -424,7 +424,7 @@ onBeforeUnmount(() => {
   flex: 1;
   height: 1rpx;
   margin: 0 10rpx;
-  background: rgba(180, 148, 96, .52);
+  background: rgba(168, 138, 88, .52);
 }
 
 .opening-ritual__light-sweep {
@@ -449,7 +449,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: rgba(240, 226, 194, .46);
+  color: rgba(238, 231, 218, .46);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 14rpx;
   letter-spacing: .1em;
@@ -467,7 +467,7 @@ onBeforeUnmount(() => {
 }
 
 .opening-ritual--locked .opening-ritual__card {
-  box-shadow: 0 0 0 1rpx rgba(226, 196, 137, .12);
+  box-shadow: 0 0 0 1rpx rgba(213, 189, 138, .12);
   transform: translate3d(-50%, 0, 0) rotateX(0deg) rotateZ(0deg);
 }
 
@@ -496,7 +496,7 @@ onBeforeUnmount(() => {
 }
 
 .opening-ritual--locked .opening-ritual__stage-caption {
-  color: rgba(240, 226, 194, .68);
+  color: rgba(238, 231, 218, .68);
 }
 
 .opening-ritual__lockup {
@@ -515,7 +515,7 @@ onBeforeUnmount(() => {
 }
 
 .opening-ritual__name {
-  color: #24191A;
+  color: #16191B;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 28rpx;
   letter-spacing: .24em;
@@ -533,7 +533,7 @@ onBeforeUnmount(() => {
 .opening-ritual__lockup-rule::after {
   width: 64rpx;
   height: 1rpx;
-  background: #B49460;
+  background: #A88A58;
   content: '';
 }
 
@@ -541,12 +541,12 @@ onBeforeUnmount(() => {
   width: 8rpx;
   height: 8rpx;
   margin: 0 12rpx;
-  background: #B49460;
+  background: #A88A58;
   transform: rotate(45deg);
 }
 
 .opening-ritual__caption {
-  color: #24191A;
+  color: #16191B;
   font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
   font-size: 36rpx;
   letter-spacing: .2em;
@@ -559,14 +559,14 @@ onBeforeUnmount(() => {
   margin-top: 58rpx;
   align-items: center;
   justify-content: center;
-  color: rgba(36, 25, 26, .52);
+  color: rgba(22, 25, 27, .52);
 }
 
 .opening-ritual__footer-rule {
   width: 72rpx;
   height: 1rpx;
   margin-right: 16rpx;
-  background: rgba(180, 148, 96, .7);
+  background: rgba(168, 138, 88, .7);
 }
 
 .opening-ritual__status {
@@ -579,7 +579,7 @@ onBeforeUnmount(() => {
   margin: 26rpx 0 0;
   padding: 4rpx 16rpx;
   border: 0;
-  color: rgba(36, 25, 26, .46);
+  color: rgba(22, 25, 27, .46);
   background: transparent;
   font-size: 18rpx;
   line-height: 1.8;
