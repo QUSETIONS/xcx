@@ -8,7 +8,8 @@ const UNI_CUSTOM_ELEMENTS = new Set([
   'view', 'text', 'image', 'scroll-view', 'swiper', 'swiper-item', 'switch', 'picker',
   'picker-view', 'picker-view-column', 'movable-area', 'movable-view', 'cover-view',
   'cover-image', 'web-view', 'rich-text', 'navigator', 'slider', 'progress', 'icon',
-  'map', 'canvas', 'block', 'skeleton'
+  'map', 'canvas', 'block', 'skeleton',
+  'checkbox', 'checkbox-group', 'radio', 'radio-group', 'editor', 'video'
 ])
 const isUniCustomElement = (tag) => UNI_CUSTOM_ELEMENTS.has(tag)
 
