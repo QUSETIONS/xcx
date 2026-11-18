@@ -81,13 +81,21 @@ html,
 body,
 page,
 .uni-page-wrapper,
-.uni-page-body,
+.uni-page-body {
+  max-width: 100%;
+  overflow-x: hidden;
+}/* #ifdef H5 */
 #app {
   max-width: 100%;
   overflow-x: hidden;
 }
 
-#app,
+
+#app {
+  min-width: 0;
+  box-sizing: border-box;
+}
+/* #endif */
 .uni-page-wrapper,
 .uni-page-body {
   min-width: 0;
@@ -206,7 +214,9 @@ image {
 .uni-tabbar-bottom .uni-tabbar { border-top: 1px solid rgba(22, 25, 27, .13); box-shadow: none; }
 /* #endif */
 
+/* #ifdef H5 */
 #app { background: var(--paper-warm); }
+/* #endif */
 
 button {
   padding: 0; margin: 0; background: transparent; border: none; border-radius: 0; line-height: inherit;
@@ -297,6 +307,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
  */
 
 /* 首页：像一页产品目录，而不是彩色运营看板。 */
+/* #ifdef H5 */
 #app .home {
   color: var(--ink);
   background: var(--page-bg) !important;
@@ -1494,6 +1505,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
     box-shadow var(--mm-motion-base) ease,
     background-color var(--mm-motion-base) ease;
 }
+/* #endif */
 
 @keyframes mm-page-enter {
   from { opacity: 0; transform: translate3d(0, 14rpx, 0); }
@@ -1526,6 +1538,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 /* Visual polish v3：用真实品牌印章做主视觉锚点，补足层次，但不把页面变成装饰展板。 */
+/* #ifdef H5 */
 #app .home .editorial-hero,
 #app .network-page .hero-card {
   position: relative;
@@ -1648,6 +1661,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .chat-page .msg-item:nth-child(4) { animation-delay: .12s; }
 #app .chat-page .msg-item:nth-child(5) { animation-delay: .16s; }
 #app .chat-page .msg-item:nth-child(6) { animation-delay: .2s; }
+/* #endif */
 
 @keyframes mm-seal-drift {
   from { opacity: .07; transform: rotate(9deg) scale(.98); }
@@ -1664,6 +1678,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
+/* #ifdef H5 */
 @media (prefers-reduced-motion: reduce) {
   #app .page,
   #app .home,
@@ -1812,6 +1827,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   #app .home .editorial-hero-visual { height: 316rpx; }
   #app .home .editorial-hero-title { font-size: 46rpx; }
 }
+/* #endif */
 
 @keyframes mm-porcelain-float {
   from { transform: translate3d(0, 0, 0) scale(1); }
@@ -1820,6 +1836,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 /* Quiet Atelier v5：消息、私聊与关系管理使用同一套“目录页”节奏。
  * 重点是边界、头像归属和窄屏收缩，不改变数据、路由或交互语义。 */
+/* #ifdef H5 */
 #app .message-page,
 #app .chat-page,
 #app .friends-page {
@@ -2051,6 +2068,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   transform: none !important;
   will-change: auto;
 }
+/* #endif */
 
 @keyframes mm-page-fade-in {
   from { opacity: 0; }
@@ -2059,6 +2077,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 /* H5 宽屏壳层使用整数边界直接定位，避免 translateX(-50%) 的子像素插值
  * 让细边框和文字边缘发虚。 */
+/* #ifdef H5 */
 @media (min-width: 561px) {
   #app .uni-page-head {
     left: calc((100vw - var(--h5-shell-width)) / 2) !important;
@@ -2098,6 +2117,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
     animation: none !important;
   }
 }
+/* #endif */
 
 /* ── Maison 全局层 ───────────────────────────────────────────
  * 参照高级时装屋官网的克制语汇：象牙纸底、墨色正文、酒红只作签名色、
@@ -2115,6 +2135,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app ::selection { background: rgba(90, 37, 48, .14); color: inherit; }
 /* #endif */
 
+/* #ifdef H5 */
 #app {
   letter-spacing: .01em;
   font-feature-settings: 'palt' 1;
@@ -2211,6 +2232,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .state-page {
   animation: maison-reveal .64s cubic-bezier(.19, 1, .22, 1) both;
 }
+/* #endif */
 
 @keyframes maison-reveal {
   from { opacity: 0; }
@@ -2218,12 +2240,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 /* 首页服务提示条沿用旧的全局揭示（含位移），改为纯透明度过场，保持版面静止。 */
+/* #ifdef H5 */
 #app .home .service-alert,
 #app .home .service-note { animation-name: maison-reveal; }
 
 /* 通用可点对象：按压只做透明度，时长放慢。 */
 #app .card-press { transition: border-color .36s ease, background-color .36s ease, opacity .36s ease; }
 #app .card-press:active { opacity: .72; transform: none; }
+/* #endif */
 
 /* #ifdef H5 */
 /* 原生导航：文字加字距，去掉上浮感，只留一根发丝线。 */
@@ -2246,6 +2270,7 @@ uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
 }
 /* #endif */
 
+/* #ifdef H5 */
 @media (prefers-reduced-motion: reduce) {
   #app .page,
   #app .chat-page,
@@ -2259,6 +2284,7 @@ uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
   #app .state-page { animation: none !important; }
   #app .maison-link::after { transition: none; }
 }
+/* #endif */
 
 /* Maison 字形：用发丝线绘制（不带 #app 前缀，小程序端同样生效），取代 → › ↗ ▾ ✕ ◎ ✦ 等 unicode 符号。 */
 .mm-chevron,

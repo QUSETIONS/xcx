@@ -1,71 +1,149 @@
 /**
- * 比较两次构建的样式产物是否等价，用来证明「把写死的色值换成 CSS 变量」这类重构没有改变任何样式。
+ * 比较两次构建的样式产物是否等价，用来证明纯重构（色值换成 CSS 变量、规则移到条件编译里、删除被覆盖的重复规则）
+ * 没有改变任何样式。
  *
  *   npm run build:h5 && cp -R dist/build/h5 /tmp/before-h5      # 重构前
  *   （重构）
- *   npm run build:h5 && node scripts/compare-style-builds.mjs /tmp/before-h5 dist/build/h5 scripts/tokenize-colors.mjs
+ *   npm run build:h5 && node scripts/compare-style-builds.mjs /tmp/before-h5 dist/build/h5
  *
- * 两侧都把 var(--token) 还原成色值，统一按文件内容生成的作用域编号（data-v-xxxx、动画名后缀）和色值写法，
- * 再删除「同一上下文里后面还有完全相同规则」的冗余规则（它设置的每个属性都会被后者覆盖，删除不改变结果），
- * 然后要求两侧全部样式文件的规则序列完全一致（按内容配对，H5 产物有多个同名 detail/index 文件）。
- * 不覆盖的情形：变量在使用处是否可继承（需单独检查 html/:root 规则）、变量定义里的自我引用。
+ * 选项：
+ *   --drop-before-selector=#app   比较前先从「重构前」一侧删掉含该片段的选择器（证明删掉的只是这些选择器）
+ *
+ * 做法：两侧都展开成「上下文（@media 等）+ 单个选择器 + 单条声明」的有序序列——对层叠结果等价，
+ * 所以压缩工具怎么拆分、合并规则都不影响比较；var(--色板变量) 还原成色值；统一按文件内容生成的
+ * 作用域编号（data-v-xxxx、动画名后缀）和色值写法；删除被「同一上下文、同一选择器、同一属性、
+ * 重要性不低于它」的后续声明覆盖的声明（选择器相同 → 匹配元素与优先级相同，它不可能胜出）。
+ * 然后要求两侧全部样式文件的序列完全一致（按内容配对，H5 产物有多个同名 detail/index 文件）。
+ *
+ * 不覆盖：变量在使用处是否可继承（需单独检查 html/:root 规则）、变量定义里的自我引用。
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { pathToFileURL } from 'node:url'
-const [beforeDir, afterDir, tokensFile] = process.argv.slice(2)
-const { TOKENS } = await import(new URL(tokensFile, pathToFileURL(process.cwd() + '/')).href)
+import { TOKENS } from './tokenize-colors.mjs'
+
+const args = process.argv.slice(2)
+const [beforeDir, afterDir] = args.filter((arg) => !arg.startsWith('--'))
+const dropSelector = args.find((arg) => arg.startsWith('--drop-before-selector='))?.split('=')[1]
 const byName = Object.fromEntries(Object.entries(TOKENS).map(([hex, name]) => [name, hex]))
-const list = (dir) => { const out = []; const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : /\.(css|wxss)$/.test(n) && out.push(relative(dir, p)) } }; walk(dir); return out.sort() }
-const norm = (css) => css
-  .replace(/var\(--([a-z0-9-]+)\)/g, (m, name) => byName[name] || m)
+
+const list = (dir) => {
+  const out = []
+  const walk = (d) => {
+    for (const name of readdirSync(d)) {
+      const path = join(d, name)
+      if (statSync(path).isDirectory()) walk(path)
+      else if (/\.(css|wxss)$/.test(name)) out.push(relative(dir, path))
+    }
+  }
+  walk(dir)
+  return out.sort()
+}
+
+const normalize = (css) => css
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/var\(--([a-z0-9-]+)\)/g, (match, name) => byName[name] || match)
   .replace(/data-v-[0-9a-f]{8}/g, 'data-v-X')
   .replace(/([A-Za-z_][\w-]*)-[0-9a-f]{8}\b/g, '$1-HASH')
-  .replace(/#[0-9a-fA-F]{6}\b/g, (h) => h.toLowerCase())
+  .replace(/#[0-9a-fA-F]{6}\b/g, (hex) => hex.toLowerCase())
   // #ffffff 与 #fff 是同一颜色：压缩工具在含 var() 的值里不再缩写其他色值。
   .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3\b/g, '#$1$2$3')
 
-// 把 CSS 拆成 [上下文, 规则文本] 序列；@media/@supports 等块作为上下文，@keyframes 整体当一条规则。
-function rules(css) {
+function splitTop(text, separator) {
+  const parts = []
+  let depth = 0
+  let quote = null
+  let current = ''
+  for (const char of text) {
+    if (quote) { if (char === quote) quote = null }
+    else if (char === '"' || char === "'") quote = char
+    else if (char === '(' || char === '[') depth++
+    else if (char === ')' || char === ']') depth--
+    else if (char === separator && depth === 0) { parts.push(current); current = ''; continue }
+    current += char
+  }
+  parts.push(current)
+  return parts.map((part) => part.trim()).filter(Boolean)
+}
+
+/** 展开成 [上下文, 选择器, 属性, 值, important] 序列；@keyframes/@font-face 等整体作为一项。 */
+function flatten(css) {
   const out = []
   const walk = (text, context) => {
     let i = 0
     while (i < text.length) {
       const open = text.indexOf('{', i)
-      if (open < 0) { const rest = text.slice(i).trim(); if (rest) out.push([context, rest]); break }
-      const head = text.slice(i, open).trim()
-      let depth = 1, j = open + 1
+      if (open < 0) { const rest = text.slice(i).trim(); if (rest) out.push([context, rest, '', '', false]); break }
+      let head = text.slice(i, open).trim()
+      let depth = 1
+      let j = open + 1
       while (j < text.length && depth) { if (text[j] === '{') depth++; else if (text[j] === '}') depth--; j++ }
       const body = text.slice(open + 1, j - 1)
-      const directives = head.match(/^(@[^;]*;)+/)
-      if (directives) { out.push([context, directives[0]]) }
-      const cleanHead = directives ? head.slice(directives[0].length).trim() : head
-      if (/^@(media|supports|layer|container)/.test(cleanHead)) walk(body, `${context}${cleanHead}|`)
-      else out.push([context, `${cleanHead}{${body}}`])
+      const statements = head.match(/^(@[^;{]*;\s*)+/)
+      if (statements) { for (const statement of statements[0].split(';').map((s) => s.trim()).filter(Boolean)) out.push([context, statement, '', '', false]); head = head.slice(statements[0].length).trim() }
+      if (/^@(media|supports|layer|container)/.test(head)) walk(body, `${context}${head}|`)
+      else if (head.startsWith('@')) out.push([context, `${head}{${body}}`, '', '', false])
+      else {
+        for (const selector of splitTop(head, ',')) {
+          for (const declaration of splitTop(body, ';')) {
+            const colon = declaration.indexOf(':')
+            if (colon < 0) continue
+            const property = declaration.slice(0, colon).trim().toLowerCase()
+            let value = declaration.slice(colon + 1).trim()
+            const important = /!\s*important$/i.test(value)
+            if (important) value = value.replace(/\s*!\s*important$/i, '')
+            out.push([context, selector, property, value, important])
+          }
+        }
+      }
       i = j
     }
   }
   walk(css, '')
   return out
 }
-function dedupe(list) {
-  const seenLater = new Set()
-  const kept = []
-  for (let k = list.length - 1; k >= 0; k--) {
-    const key = list[k].join('§')
-    if (seenLater.has(key) && !list[k][1].startsWith('@')) continue
-    seenLater.add(key)
-    kept.push(key)
-  }
-  return kept.reverse().join('\n')
+
+// 可能不被部分 WebView 支持的值：浏览器遇到不认识的值会忽略整条声明、沿用前一条，
+// 所以「height: 100vh; height: 100dvh」里的前一条是有意的回退，不能当成被覆盖。
+export const MAY_BE_UNSUPPORTED = /\b(dvh|svh|lvh|dvw|svw|lvw)\b|env\(|constant\(|clamp\(|\bmin\(|\bmax\(|color-mix\(|image-set\(|fit-content|-webkit-|-moz-|-ms-|@supports/i
+
+/** 后面的声明能确定覆盖前面的：值完全相同，或后者的值不含可能不被支持的写法。 */
+export function overrides(laterValue, earlierValue) {
+  return laterValue === earlierValue || !MAY_BE_UNSUPPORTED.test(laterValue)
 }
-const load = (dir) => list(dir).map((f) => ({ f, text: dedupe(rules(norm(readFileSync(join(dir, f), 'utf8')))) }))
-const before = load(beforeDir), after = load(afterDir)
-// 按内容配对（H5 产物有多个同名 detail/index 文件）：两侧内容的多重集合必须一致。
-const count = (items) => { const m = new Map(); for (const { text } of items) m.set(text, (m.get(text) || 0) + 1); return m }
-const b = count(before), a = count(after)
-let mismatched = 0
-for (const [text, n] of b) if (a.get(text) !== n) { mismatched++; if (mismatched <= 3) { const f = before.find((x) => x.text === text).f; console.log('UNMATCHED before:', f) } }
-for (const [text, n] of a) if (b.get(text) !== n) { mismatched++; if (mismatched <= 6) { const f = after.find((x) => x.text === text).f; console.log('UNMATCHED after:', f) } }
-console.log(`files ${before.length} vs ${after.length}; unmatched ${mismatched}`)
-process.exit(mismatched || before.length !== after.length ? 1 : 0)
+
+function dropOverridden(entries) {
+  // 从后往前：记录每个（上下文, 选择器, 属性）后面出现过的声明（值与重要性）。
+  const later = new Map()
+  const kept = []
+  for (let k = entries.length - 1; k >= 0; k--) {
+    const [context, selector, property, value, important] = entries[k]
+    if (!property) { kept.push(entries[k]); continue }
+    const key = `${context}§${selector}§${property}`
+    const seen = later.get(key) || []
+    const covered = seen.some((item) => (item.important || !important) && overrides(item.value, value))
+    seen.push({ value, important })
+    later.set(key, seen)
+    if (covered) continue
+    kept.push(entries[k])
+  }
+  return kept.reverse()
+}
+
+const canonical = (css, drop) => {
+  let entries = flatten(normalize(css))
+  if (drop) entries = entries.filter(([, selector, property]) => !property || !selector.includes(drop))
+  return dropOverridden(entries).map((entry) => entry.join('§')).join('\n')
+}
+
+const load = (dir, drop) => list(dir).map((file) => ({ file, text: canonical(readFileSync(join(dir, file), 'utf8'), drop) }))
+const before = load(beforeDir, dropSelector)
+const after = load(afterDir)
+const count = (items) => { const map = new Map(); for (const { text } of items) map.set(text, (map.get(text) || 0) + 1); return map }
+const beforeCounts = count(before)
+const afterCounts = count(after)
+const unmatched = []
+for (const [text, n] of beforeCounts) if (afterCounts.get(text) !== n) unmatched.push(`before: ${before.find((item) => item.text === text).file}`)
+for (const [text, n] of afterCounts) if (beforeCounts.get(text) !== n) unmatched.push(`after: ${after.find((item) => item.text === text).file}`)
+for (const line of unmatched.slice(0, 10)) console.log(`UNMATCHED ${line}`)
+console.log(`files ${before.length} vs ${after.length}; unmatched ${unmatched.length}`)
+process.exit(unmatched.length || before.length !== after.length ? 1 : 0)
