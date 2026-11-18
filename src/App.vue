@@ -90,7 +90,6 @@ page,
   overflow-x: hidden;
 }
 
-
 #app {
   min-width: 0;
   box-sizing: border-box;
@@ -132,10 +131,7 @@ image {
     isolation: isolate;
     overflow-x: hidden !important;
     background: var(--page-bg) !important;
-    box-shadow: none;
   }
-
-  body { background: var(--surface-muted); }
 
   #app .uni-page-head,
   #app .uni-page-head-hd,
@@ -147,9 +143,7 @@ image {
 
   /* 原生标题栏也必须和内容壳层同心，避免窗口变宽时标题向左漂移。 */
   #app .uni-page-head {
-    left: 50% !important;
     right: auto !important;
-    transform: translate3d(-50%, 0, 0) !important;
   }
 
   #app .uni-page-wrapper {
@@ -165,38 +159,32 @@ image {
   #app .submit-bar,
   #app .settle-bar,
   #app .comment-bar {
-    left: 50% !important;
     right: auto !important;
     top: auto !important;
     bottom: 0 !important;
     width: var(--h5-shell-width) !important;
     max-width: 100vw !important;
     box-sizing: border-box;
-    transform: translateX(-50%);
   }
 
   /* 导航栏必须固定在顶部；之前被误放进底部选择器，滚动后会跑位。 */
   #app .nav {
-    left: 50% !important;
     right: auto !important;
     top: 0 !important;
     bottom: auto !important;
     width: var(--h5-shell-width) !important;
     max-width: 100vw !important;
     box-sizing: border-box;
-    transform: translateX(-50%);
   }
 
   #app .modal-mask,
   #app .picker-mask,
   #app .sheet-mask {
-    left: 50% !important;
     right: auto !important;
     top: 0 !important;
     bottom: 0 !important;
     width: var(--h5-shell-width) !important;
     max-width: 100vw !important;
-    transform: translateX(-50%);
   }
 
   #app .publish-fab,
@@ -211,11 +199,7 @@ image {
 
 /* #ifdef H5 */
 .uni-page-wrapper { background: transparent; }
-.uni-tabbar-bottom .uni-tabbar { border-top: 1px solid rgba(22, 25, 27, .13); box-shadow: none; }
-/* #endif */
-
-/* #ifdef H5 */
-#app { background: var(--paper-warm); }
+.uni-tabbar-bottom .uni-tabbar { box-shadow: none; }
 /* #endif */
 
 button {
@@ -308,10 +292,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 /* 首页：像一页产品目录，而不是彩色运营看板。 */
 /* #ifdef H5 */
-#app .home {
-  color: var(--ink);
-  background: var(--page-bg) !important;
-}
 #app .home::before { border-color: rgba(90, 37, 48, .08); box-shadow: none; }
 #app .home .topbar {
   padding: 22rpx 24rpx 28rpx;
@@ -434,7 +414,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   box-shadow: none;
 }
 #app .home .stat-box + .stat-box { border-left: 1rpx solid var(--line-soft); }
-#app .home .stat-num { color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 500; }
+#app .home .stat-num { font-weight: 500; }
 #app .home .stat-label,
 #app .home .stat-trend,
 #app .home .section-eyebrow { color: var(--ink-muted); }
@@ -470,14 +450,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .agent-recommendation-score { border-radius: 6rpx; color: var(--surface); background: var(--secondary, var(--ink-soft)); }
 
 /* Agent：聊天是工作台，结果卡只在有足够信息后出现。 */
-#app .agent-page {
-  color: var(--ink);
-  background: var(--page-bg) !important;
-}
 #app .agent-page .agent-header {
-  padding: 24rpx 24rpx 20rpx;
   border-bottom-color: var(--line-soft);
-  background: var(--surface);
   box-shadow: none;
 }
 #app .agent-page .agent-eyebrow,
@@ -486,30 +460,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .agent-page .agent-title,
 #app .agent-page .result-summary,
 #app .agent-page .match-section-title { color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 500; }
-#app .agent-page .agent-title { font-size: 38rpx; }
 #app .agent-page .agent-subtitle { color: var(--ink-muted); }
 #app .agent-page .clear-button {
   border-color: var(--line);
-  border-radius: 6rpx;
   color: var(--brand);
   background: transparent;
 }
-#app .agent-page .conversation { padding: 28rpx 24rpx 18rpx; }
 #app .agent-page .message-avatar { border-radius: 8rpx; background: var(--brand); box-shadow: none; }
 #app .agent-page .message-row.user .message-avatar { background: var(--secondary); }
 #app .agent-page .message-bubble {
   border-color: var(--line-soft);
-  border-radius: 10rpx;
-  color: var(--ink);
-  background: var(--surface);
   box-shadow: none;
 }
-#app .agent-page .message-row.user .message-bubble { color: var(--surface); background: var(--brand); box-shadow: none; }
+#app .agent-page .message-row.user .message-bubble { box-shadow: none; }
 #app .agent-page .result-card {
   border-color: var(--line);
-  border-top: 2rpx solid var(--brand);
-  border-radius: 8rpx;
-  background: var(--surface);
 }
 #app .agent-page .result-label,
 #app .agent-page .result-confidence,
@@ -517,8 +482,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .agent-page .continue-button { color: var(--brand); }
 #app .agent-page .result-meter { border-radius: 0; background: var(--bg-tertiary, var(--paper-warm)); }
 #app .agent-page .result-meter-fill { border-radius: 0; background: var(--brand); }
-#app .agent-page .result-facts view,
-#app .agent-page .demand-match-card { border-radius: 6rpx; background: var(--bg-tertiary, var(--paper-warm)); }
 #app .agent-page .result-facts view text:first-child,
 #app .agent-page .result-missing,
 #app .agent-page .questions-title { color: var(--ink-muted); }
@@ -529,40 +492,25 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .agent-page .editor-submit,
 #app .agent-page .apply-button,
 #app .agent-page .invite-button { border-radius: 6rpx; background: var(--brand); }
-#app .agent-page .team-match-card { border-color: var(--line-soft); border-radius: 7rpx; background: var(--bg-secondary, var(--surface)); }
+#app .agent-page .team-match-card { border-color: var(--line-soft); }
 #app .agent-page .team-avatar { border-radius: 6rpx; background: var(--secondary); }
 #app .agent-page .team-score { color: var(--olive); }
-#app .agent-page .team-contact { min-width: 138rpx; border-radius: 6rpx; background: var(--brand); }
+#app .agent-page .team-contact { min-width: 138rpx; }
 #app .agent-page .quick-prompts,
-#app .agent-page .composer { border-color: var(--line-soft); background: var(--surface); }
+#app .agent-page .composer { border-color: var(--line-soft); }
 #app .agent-page .quick-prompt,
 #app .agent-page .attach-trigger { border-color: var(--line); border-radius: 6rpx; color: var(--brand); background: transparent; }
-#app .agent-page .composer-input { border-color: var(--line); border-radius: 7rpx; color: var(--ink); background: var(--bg-secondary, var(--surface)); }
+#app .agent-page .composer-input { border-color: var(--line); color: var(--ink); }
 #app .agent-page .send-button.active { border-radius: 6rpx; background: var(--brand); }
 
 /* 人脉圈：关系页使用目录式列表，让人、社群、分会有清楚的入口。 */
-#app .page {
-  color: var(--ink);
-  background: var(--page-bg) !important;
-}
-#app .page .topbar { background: transparent; }
-#app .page .eyebrow,
-#app .page .section-eyebrow { color: var(--ink-muted); }
-#app .page .page-title,
-#app .page .section-title { color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 500; }
 #app .page .page-title { font-size: 46rpx; }
-#app .page .top-action { border-color: var(--line-soft); border-radius: 7rpx; background: var(--surface); box-shadow: none; }
 #app .page .hero-card {
-  border-radius: 9rpx;
-  background: var(--ink) !important;
   box-shadow: none;
 }
 #app .page .hero-orb-one,
 #app .page .hero-orb-two { background: rgba(252, 251, 248, .08); }
-#app .page .hero-label { color: rgba(252, 251, 248, .64); }
-#app .page .hero-title { color: var(--surface); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 500; }
-#app .page .hero-desc { color: rgba(252, 251, 248, .66); }
-#app .page .search-box { border-color: rgba(252, 251, 248, .22); border-radius: 7rpx; background: rgba(252, 251, 248, .08); }
+#app .page .hero-title { font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; }
 #app .page .main-tab,
 #app .page .person-card,
 #app .page .group-card,
@@ -573,7 +521,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   background: var(--surface);
   box-shadow: none;
 }
-#app .page .main-tab.active { border-color: var(--brand); color: var(--brand); background: var(--brand-soft, var(--paper-rose-deep)); }
+#app .page .main-tab.active { border-color: var(--brand); }
 #app .page .person-name,
 #app .page .group-name,
 #app .page .section-title { color: var(--ink); }
@@ -582,10 +530,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .group-desc,
 #app .page .group-meta { color: var(--ink-muted); }
 #app .page .person-avatar,
-#app .page .group-cover { border-radius: 6rpx; background: var(--secondary); box-shadow: none; }
-#app .page .follow-button,
-#app .page .group-action { border-radius: 6rpx; color: var(--brand); background: transparent; }
-#app .page .follow-button { border-color: var(--brand); }
+#app .page .group-cover { box-shadow: none; }
 #app .page .follow-button.following { border-color: var(--line); color: var(--ink-muted); background: var(--bg-tertiary, var(--paper-warm)); }
 #app .page .interaction-note { border-color: rgba(168, 138, 88, .28); border-radius: 7rpx; background: rgba(168, 138, 88, .10); }
 
@@ -614,14 +559,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .provider-entry-action,
 #app .page .stat-num { color: var(--brand); }
 #app .page .network-entry { border: 1rpx solid var(--line); border-left: 3rpx solid var(--brand); border-radius: 8rpx; background: var(--surface); box-shadow: none; }
-#app .page .network-entry-icon { border-radius: 7rpx; background: var(--brand-soft, var(--paper-rose-deep)); }
 #app .page .network-entry-icon image { filter: none; opacity: .82; }
 #app .page .network-entry-title { color: var(--ink); }
 #app .page .network-entry-desc,
 #app .page .network-entry-stats text:last-child { color: var(--ink-muted); }
 #app .page .network-entry-stats text:first-child,
 #app .page .network-entry-arrow { color: var(--brand); }
-#app .page .menu-icon-box { border-radius: 7rpx; background: var(--bg-tertiary, var(--paper-warm)); }
 #app .page .menu-color-0,
 #app .page .menu-color-1,
 #app .page .menu-color-2,
@@ -633,24 +576,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .admin-desc { color: var(--ink-muted); }
 
 /* 聊天：用户消息固定在右侧，头像与气泡各自有明确归属。 */
-#app .chat-page { background: var(--page-bg) !important; }
 #app .chat-page .direct-header,
 #app .chat-page .quick-bar,
-#app .chat-page .input-bar { border-color: var(--line-soft); background: var(--surface); }
-#app .chat-page .direct-kicker { color: var(--ink-muted); }
-#app .chat-page .direct-title { color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 500; }
+#app .chat-page .input-bar { border-color: var(--line-soft); }
+#app .chat-page .direct-title { font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; }
 #app .chat-page .direct-status { border-radius: 5rpx; color: var(--olive); background: rgba(82, 97, 83, .10); }
-#app .chat-page .time-divider text { border-radius: 4rpx; color: var(--ink-muted); background: var(--bg-tertiary, var(--paper-warm)); }
-#app .chat-page .avatar { border-radius: 7rpx; background: var(--secondary); }
-#app .chat-page .user-avatar { background: var(--brand); }
+#app .chat-page .time-divider text { color: var(--ink-muted); }
+#app .chat-page .avatar { background: var(--secondary); }
 #app .chat-page .bubble { border-radius: 9rpx; box-shadow: none; }
-#app .chat-page .bubble.service { color: var(--ink); background: var(--surface); }
-#app .chat-page .bubble.user { color: var(--surface); background: var(--brand); }
 #app .chat-page .quick-item,
-#app .chat-page .attach-trigger { border-color: var(--line); border-radius: 6rpx; color: var(--brand); background: transparent; }
-#app .chat-page .msg-input { border-color: var(--line); border-radius: 7rpx; color: var(--ink); background: var(--bg-secondary, var(--surface)); }
-#app .chat-page .send-btn.active { border-radius: 6rpx; background: var(--brand); }
-#app .chat-page .service-action-panel { border-color: rgba(168, 138, 88, .28); border-radius: 7rpx; background: rgba(168, 138, 88, .10); }
+#app .chat-page .attach-trigger { border-radius: 6rpx; background: transparent; }
+#app .chat-page .msg-input { border-radius: 7rpx; color: var(--ink); }
+#app .chat-page .send-btn.active { border-radius: 6rpx; }
+#app .chat-page .service-action-panel { border-color: rgba(168, 138, 88, .28); }
 #app .chat-page .service-action { border-color: rgba(168, 138, 88, .40); border-radius: 5rpx; color: var(--secondary); background: transparent; }
 
 /* Quiet Intelligence v2：确保页面自己的编辑式结构高于旧版兼容层。 */
@@ -737,8 +675,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   min-height: 60rpx;
   padding: 12rpx 14rpx;
   border: 1rpx solid var(--line-soft);
-  border-radius: 4rpx;
-  background: var(--surface);
   box-sizing: border-box;
   font-size: 20rpx;
   line-height: 1.2;
@@ -767,13 +703,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .follow-button { border-color: var(--brand); border-radius: 4rpx; color: var(--brand); background: var(--surface); }
 #app .page .group-action { border-radius: 0; color: var(--brand); background: transparent; }
 
-#app .chat-page .direct-header { padding: 26rpx 36rpx 28rpx; background: var(--page-bg); }
-#app .chat-page .direct-title { font-size: 34rpx; font-weight: 400; }
+#app .chat-page .direct-title { font-weight: 400; }
 #app .chat-page .time-divider text { padding: 0; border-radius: 0; background: transparent; }
-#app .chat-page .bubble.service { color: var(--ink); background: transparent; }
-#app .chat-page .bubble.user { color: var(--ink); background: var(--bg-tertiary); }
-#app .chat-page .quick-bar { background: var(--page-bg); }
-#app .chat-page .input-bar { background: var(--surface); }
 #app .chat-page .service-action-panel { border-right: 0; border-left: 0; border-radius: 0; background: transparent; }
 
 @media (max-width: 420px) {
@@ -787,15 +718,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 @media (min-width: 561px) {
   #app { box-shadow: none; }
-}
-
-#app .page .header-eyebrow,
-#app .page .section-eyebrow,
-#app .page .intro-kicker,
-#app .page .hot-title {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-weight: 500;
-  letter-spacing: .12em;
 }
 
 #app .page .search-icon,
@@ -946,11 +868,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   box-shadow: none;
 }
 
-#app .home {
-  padding-right: 40rpx;
-  padding-left: 40rpx;
-}
-
 #app .home .home-masthead {
   min-height: 112rpx;
   border-bottom-color: var(--line);
@@ -973,8 +890,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app .home .editorial-hero {
-  padding-top: 100rpx;
-  padding-bottom: 64rpx;
   border-bottom-color: var(--line);
 }
 
@@ -984,19 +899,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   color: var(--accent);
 }
 
-#app .home .editorial-hero-title {
-  color: var(--navy);
-  font-size: 68rpx;
-}
-
-#app .home .editorial-hero-desc { color: var(--ink-soft); }
-
 #app .home .editorial-primary {
   min-height: 82rpx;
   border: 1rpx solid var(--brand);
-  border-radius: 3rpx;
   line-height: 82rpx;
-  background: var(--brand);
 }
 
 #app .home .editorial-secondary {
@@ -1043,12 +949,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 #app .home .brief-launcher-title,
 #app .home .section-title { color: var(--ink); }
-
-#app .home .brief-launcher-primary {
-  border-color: var(--brand);
-  border-radius: 3rpx;
-  background: var(--brand);
-}
 
 #app .home .home-product-card,
 #app .home .quick-entry-card {
@@ -1128,14 +1028,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 #app .friends-page .summary-card {
   border: 1rpx solid rgba(168, 138, 88, .46);
-  border-radius: 6rpx;
-  background: var(--navy);
   box-shadow: none;
 }
 
-#app .friends-page .summary-card::after { border-color: rgba(168, 138, 88, .24); }
-#app .friends-page .summary-number { color: var(--surface); font-family: Georgia, serif; font-weight: 400; }
-#app .friends-page .summary-number.accent { color: var(--accent-light); }
+#app .friends-page .summary-number { font-family: Georgia, serif; font-weight: 400; }
 #app .friends-page .tabs { border-top: 1rpx solid var(--line); border-bottom: 1rpx solid var(--line); border-radius: 0; background: transparent; }
 #app .friends-page .tab { border-radius: 0; color: var(--ink-muted); background: transparent; }
 #app .friends-page .tab.active { border-bottom: 3rpx solid var(--accent); color: var(--brand) !important; background: transparent !important; }
@@ -1143,14 +1039,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .friends-page .recent-item { border-color: var(--line-soft); border-radius: 4rpx; background: var(--surface); }
 #app .friends-page .person-card { border-radius: 0; background: transparent; box-shadow: none; }
 #app .friends-page .avatar,
-#app .friends-page .recent-avatar { border: 1rpx solid rgba(168, 138, 88, .32); border-radius: 4rpx; }
+#app .friends-page .recent-avatar { border: 1rpx solid rgba(168, 138, 88, .32); }
 #app .friends-page .card-action.primary { border: 1rpx solid var(--brand); border-radius: 3rpx; color: var(--brand); background: var(--surface); }
 #app .friends-page .count { border-radius: 3rpx; color: var(--brand); background: var(--accent-soft); }
 
 #app .message-page .header {
   padding-top: 34rpx;
   padding-bottom: 28rpx;
-  border-bottom-color: var(--line);
 }
 
 #app .message-page .header-kicker,
@@ -1173,22 +1068,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .message-page .tab-item.active { border-bottom: 3rpx solid var(--accent); color: var(--brand); background: transparent; }
 #app .message-page .tab-count { color: var(--brand); background: var(--accent-soft); }
 #app .message-page .list-scroll { background: transparent; }
-#app .message-page .msg-item { border-bottom: 1rpx solid var(--line-soft); border-radius: 0; background: transparent; }
-#app .message-page .msg-icon-box { border: 1rpx solid rgba(168, 138, 88, .28); border-radius: 4rpx; background: var(--accent-soft); }
+#app .message-page .msg-item { border-radius: 0; }
+#app .message-page .msg-icon-box { border: 1rpx solid rgba(168, 138, 88, .28); border-radius: 4rpx; }
 #app .message-page .msg-title { color: var(--ink); }
 #app .message-page .msg-time,
 #app .message-page .msg-desc { color: var(--ink-muted); }
 #app .message-page .msg-dot { background: var(--accent); }
 
-#app .chat-page .direct-header { border-bottom-color: var(--line); background: var(--surface); }
-#app .chat-page .direct-avatar { border-color: rgba(168, 138, 88, .55); border-radius: 4rpx; background: var(--accent-soft); }
+#app .chat-page .direct-header { border-bottom-color: var(--line); }
+#app .chat-page .direct-avatar { border-color: rgba(168, 138, 88, .55); }
 #app .chat-page .direct-kicker { color: var(--accent); }
 #app .chat-page .direct-title { color: var(--ink); }
-#app .chat-page .bubble.user { border-color: var(--brand); color: var(--surface); background: var(--brand); }
-#app .chat-page .bubble.service { color: var(--ink); background: transparent; }
-#app .chat-page .avatar { border-color: rgba(168, 138, 88, .42); border-radius: 4rpx; }
+#app .chat-page .bubble.user { border-color: var(--brand); }
+#app .chat-page .avatar { border-color: rgba(168, 138, 88, .42); }
 #app .chat-page .quick-bar,
-#app .chat-page .input-bar { border-color: var(--line); background: var(--surface); }
+#app .chat-page .input-bar { border-color: var(--line); }
 #app .chat-page .quick-item,
 #app .chat-page .attach-trigger { border-color: var(--line); color: var(--brand); }
 #app .chat-page .msg-input { border-color: var(--line); background: var(--page-bg); }
@@ -1197,7 +1091,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 /* 消息中心：待处理事项先给出语义信号，再读标题；窄屏时操作区自动落到标题下方。 */
 #app .message-page .action-row {
   grid-template-columns: 46rpx minmax(0, 1fr) auto;
-  animation: mm-list-reveal .46s var(--mm-motion-ease-out) both;
 }
 
 #app .message-page .action-index-cell {
@@ -1224,10 +1117,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .message-page .action-row:nth-child(3) { animation-delay: .12s; }
 #app .message-page .action-row:nth-child(4) { animation-delay: .18s; }
 
-#app .message-page .msg-item {
-  animation: mm-list-reveal .46s var(--mm-motion-ease-out) both;
-}
-
 #app .message-page .msg-item:nth-child(1) { animation-delay: .06s; }
 #app .message-page .msg-item:nth-child(2) { animation-delay: .1s; }
 #app .message-page .msg-item:nth-child(3) { animation-delay: .14s; }
@@ -1236,12 +1125,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 @media (max-width: 420px) {
   #app .message-page .header {
     flex-direction: column;
-    gap: 12rpx;
   }
 
   #app .message-page .header-actions {
     width: 100%;
-    justify-content: flex-start;
   }
 }
 
@@ -1299,7 +1186,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 @media (max-width: 420px) {
   #app .home { padding-right: 28rpx; padding-left: 28rpx; }
-  #app .home .editorial-hero-title { font-size: 56rpx; }
   #app .network-page .hero-card { padding: 28rpx; }
   #app .network-page .hero-title { font-size: 39rpx; }
 }
@@ -1317,40 +1203,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   --mm-motion-slow: .62s;
 }
 
-#app .page,
-#app .home,
-#app .chat-page,
-#app .detail-page,
-#app .confirm-page,
-#app .publish-page,
-#app .login-page,
-#app .profile-page,
-#app .onboard-page,
-#app .page-state,
-#app .state-page {
-  animation: mm-page-enter .62s var(--mm-motion-ease-out) both;
-  transform-origin: 50% 12%;
-  will-change: opacity, transform;
-}
-
 /* 首页是主入口，按阅读顺序进入；开屏结束后能自然接住视线。 */
-#app .home .home-masthead,
-#app .home .editorial-hero,
-#app .home .service-alert,
-#app .home .service-note,
-#app .home .workspace-index,
-#app .home .brief-launcher,
-#app .home .editorial-feature,
-#app .home .todo-card,
-#app .home .industry-atlas,
-#app .home .category-section,
-#app .home .quick-entry-section,
-#app .home .product-section,
-#app .home .recommend-section,
-#app .home .promo-strip {
-  animation: mm-section-reveal .66s var(--mm-motion-ease-out) both;
-  will-change: opacity, transform;
-}
 
 #app .home .home-masthead { animation-delay: .04s; }
 #app .home .editorial-hero { animation-delay: .1s; }
@@ -1368,34 +1221,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .promo-strip { animation-delay: .54s; }
 
 /* 普通页面的标题、摘要和内容块形成轻微的纵向层次。 */
-#app .page .header,
-#app .page .topbar,
-#app .page .page-header,
-#app .page .hero-card,
-#app .page .list-intro,
-#app .page .summary-card,
-#app .page .action-desk,
-#app .page .section-heading,
-#app .page .section-head,
-#app .page .section-card,
-#app .page .form-card,
-#app .page .result-card,
-#app .detail-page .detail-card,
-#app .chat-page .direct-header {
-  animation: mm-section-reveal .54s var(--mm-motion-ease-out) .08s both;
-  will-change: opacity, transform;
-}
 
 /* 已有列表级联统一节奏；保留各页面的 inline animationDelay。 */
-#app .page .fade-in,
-#app .home .todo-item,
-#app .home .industry-lane,
-#app .home .category-item,
-#app .home .quick-entry-card,
-#app .home .home-product-card {
-  animation: mm-list-reveal .56s var(--mm-motion-ease-out) both;
-  will-change: opacity, transform;
-}
 
 #app .home .todo-item:nth-child(1),
 #app .home .industry-lane:nth-child(1),
@@ -1479,13 +1306,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   animation: mm-state-settle .42s var(--mm-motion-ease-out) both;
 }
 
-#app .modal-mask,
-#app .picker-mask,
-#app .sheet-mask,
-#app .intro-mask {
-  animation: mm-mask-in .28s ease-out both;
-}
-
 #app .modal-panel,
 #app .modal,
 #app .picker-panel,
@@ -1494,9 +1314,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .manage-sheet,
 #app .sheet,
 #app .intro-sheet {
-  animation: mm-panel-enter .46s var(--mm-motion-ease-out) both;
   transform-origin: 50% 100%;
-  will-change: opacity, transform;
 }
 
 #app input,
@@ -1547,16 +1365,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .editorial-hero { overflow: hidden; }
 
 #app .home .editorial-hero-seal {
-  position: absolute;
   z-index: 0;
   top: 18rpx;
   right: 28rpx;
-  width: 220rpx;
-  height: 220rpx;
-  opacity: .1;
   pointer-events: none;
-  transform: rotate(12deg);
-  animation: mm-seal-drift 7s ease-in-out .35s infinite alternate;
 }
 
 #app .home .editorial-hero-eyebrow,
@@ -1599,8 +1411,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   height: 210rpx;
   opacity: .11;
   pointer-events: none;
-  transform: rotate(10deg);
-  animation: mm-seal-drift 8s ease-in-out .5s infinite alternate-reverse;
 }
 
 #app .network-page .hero-copy,
@@ -1649,11 +1459,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 /* 对话流按角色入场，服务消息从左侧、用户消息从右侧，反馈比统一淡入更可读。 */
-#app .chat-page .msg-item,
-#app .chat-page .typing,
-#app .chat-page .service-action-panel {
-  animation: mm-message-in .42s var(--mm-motion-ease-out) both;
-}
 
 #app .chat-page .msg-item.user { animation-name: mm-message-in-user; }
 #app .chat-page .msg-item:nth-child(2) { animation-delay: .04s; }
@@ -1803,8 +1608,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   width: 100%;
   height: 100%;
   opacity: 1;
-  transform: none;
-  animation: mm-porcelain-float 8s ease-in-out .2s infinite alternate;
 }
 
 #app .home .editorial-hero-copy { position: relative; z-index: 1; margin-top: 34rpx; }
@@ -1904,8 +1707,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .chat-page .msg-item.user { justify-content: flex-end; }
 #app .chat-page .avatar { width: 52rpx; height: 52rpx; flex-basis: 52rpx; border-radius: 4rpx; }
 #app .chat-page .bubble { max-width: min(510rpx, calc(100% - 68rpx)); overflow-wrap: anywhere; word-break: break-word; }
-#app .chat-page .bubble.service { margin-left: 14rpx; padding: 8rpx 0 8rpx 2rpx; }
-#app .chat-page .bubble.user { margin-right: 14rpx; padding: 14rpx 18rpx; border: 1rpx solid rgba(90, 37, 48, .32); border-radius: 5rpx; color: var(--surface); background: var(--brand); }
+#app .chat-page .bubble.service { margin-left: 14rpx; }
+#app .chat-page .bubble.user { margin-right: 14rpx; padding: 14rpx 18rpx; }
 #app .chat-page .user-avatar { border-color: rgba(90, 37, 48, .32); background: var(--brand); }
 #app .chat-page .user-avatar text { color: var(--surface); }
 #app .chat-page .bubble.user .message-attachment { border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .1); }
@@ -1978,7 +1781,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .onboard-page,
 #app .page-state,
 #app .state-page {
-  animation: mm-page-fade-in .18s ease-out both;
   transform: none !important;
   transform-origin: initial;
   will-change: auto;

@@ -27,7 +27,9 @@ describe('H5 固定宽屏壳层回归', () => {
     expect(appStyle).toContain('bottom: 0 !important')
     expect(appStyle).toContain('/* 导航栏必须固定在顶部；之前被误放进底部选择器，滚动后会跑位。 */')
     expect(appStyle).toContain('top: 0 !important')
-    expect(appStyle).toContain('transform: translate3d(-50%, 0, 0) !important')
+    // 宽屏标题栏用整数边界直接定位（早期的 translate3d(-50%) 居中已被这组声明取代并删除）。
+    expect(appStyle).toContain('left: calc((100vw - var(--h5-shell-width)) / 2) !important')
+    expect(appStyle).toContain('transform: none !important')
     expect(appStyle).toContain('bottom: 96px !important')
   })
 
