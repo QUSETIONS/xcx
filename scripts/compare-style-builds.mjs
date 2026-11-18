@@ -7,7 +7,8 @@
  *   npm run build:h5 && node scripts/compare-style-builds.mjs /tmp/before-h5 dist/build/h5
  *
  * 选项：
- *   --drop-before-selector=#app   比较前先从「重构前」一侧删掉含该片段的选择器（证明删掉的只是这些选择器）
+ *   --drop-before-selector=#app        比较前先从「重构前」一侧删掉含该片段的选择器（证明删掉的只是这些选择器）
+ *   --drop-before-selectors-file=x.json 同上，按 JSON 数组里列出的完整选择器删（源码写法即可，uni 标签改写会统一）
  *
  * 做法：两侧都展开成「上下文（@media 等）+ 单个选择器 + 单条声明」的有序序列——对层叠结果等价，
  * 所以压缩工具怎么拆分、合并规则都不影响比较；var(--色板变量) 还原成色值；统一按文件内容生成的
@@ -24,6 +25,12 @@ import { TOKENS } from './tokenize-colors.mjs'
 const args = process.argv.slice(2)
 const [beforeDir, afterDir] = args.filter((arg) => !arg.startsWith('--'))
 const dropSelector = args.find((arg) => arg.startsWith('--drop-before-selector='))?.split('=')[1]
+const dropFile = args.find((arg) => arg.startsWith('--drop-before-selectors-file='))?.split('=')[1]
+// uni-app H5 会把 view/text/image 等标签选择器改写成 uni-view/uni-text…；统一后再按清单匹配。
+const UNI_TAGS = /\buni-(view|text|image|button|input|textarea|scroll-view|swiper-item|swiper|navigator|label|icon|rich-text|picker|switch|checkbox|radio|form|video|canvas|cover-view|cover-image|progress|slider|web-view)\b/g
+// 压缩工具把 ::before/::after 写成 :before/:after，也一并统一。
+const selectorKey = (selector) => selector.replace(UNI_TAGS, '$1').replace(/::(before|after|first-line|first-letter)/g, ':$1').replace(/\s*([>+~])\s*/g, '$1').replace(/\s+/g, ' ').trim()
+const dropSet = dropFile ? new Set(JSON.parse(readFileSync(dropFile, 'utf8')).map(selectorKey)) : null
 const byName = Object.fromEntries(Object.entries(TOKENS).map(([hex, name]) => [name, hex]))
 
 const list = (dir) => {
@@ -132,11 +139,12 @@ function dropOverridden(entries) {
 const canonical = (css, drop) => {
   let entries = flatten(normalize(css))
   if (drop) entries = entries.filter(([, selector, property]) => !property || !selector.includes(drop))
+  if (dropSet && drop !== undefined) entries = entries.filter(([, selector, property]) => !property || !dropSet.has(selectorKey(selector)))
   return dropOverridden(entries).map((entry) => entry.join('§')).join('\n')
 }
 
 const load = (dir, drop) => list(dir).map((file) => ({ file, text: canonical(readFileSync(join(dir, file), 'utf8'), drop) }))
-const before = load(beforeDir, dropSelector)
+const before = load(beforeDir, dropSelector ?? (dropSet ? '' : undefined))
 const after = load(afterDir)
 const count = (items) => { const map = new Map(); for (const { text } of items) map.set(text, (map.get(text) || 0) + 1); return map }
 const beforeCounts = count(before)

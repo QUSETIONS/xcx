@@ -151,14 +151,13 @@ image {
   }
 
   #app uni-tabbar.uni-tabbar-bottom,
-  #app .uni-tabbar-bottom .uni-tabbar,
-  #app .tabbar,
-  #app .fixed-bottom,
-  #app .action-bar,
-  #app .bottom-bar,
-  #app .submit-bar,
-  #app .settle-bar,
-  #app .comment-bar {
+#app .uni-tabbar-bottom .uni-tabbar,
+#app .tabbar,
+#app .action-bar,
+#app .bottom-bar,
+#app .submit-bar,
+#app .settle-bar,
+#app .comment-bar {
     right: auto !important;
     top: auto !important;
     bottom: 0 !important;
@@ -297,44 +296,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   padding: 22rpx 24rpx 28rpx;
   background: transparent;
 }
-#app .home .topbar::after { background: var(--line-soft); }
-#app .home .identity-avatar,
-#app .home .topbar-avatar {
-  border-radius: 10rpx;
-  background: var(--brand) !important;
-  box-shadow: none;
-}
-#app .home .identity-greeting,
-#app .home .identity-subtitle { color: var(--ink-muted); }
-#app .home .identity-greeting,
-#app .home .home-intro-eyebrow,
-#app .home .home-banner-eyebrow,
-#app .home .section-eyebrow {
+#app .home .topbar::after { background: var(--line-soft); }#app .home .section-eyebrow {
   letter-spacing: .14em;
   text-transform: uppercase;
 }
-#app .home .identity-greeting,
-#app .home .home-intro-eyebrow,
-#app .home .home-banner-eyebrow,
 #app .home .section-eyebrow { font-size: 18rpx; }
 #app .home .nickname,
-#app .home .home-intro-title,
-#app .home .section-title,
-#app .home .home-banner-title,
-#app .home .agent-hero .hero-title {
+#app .home .section-title {
   color: var(--ink);
   font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif;
   font-weight: 500;
   letter-spacing: -.035em;
 }
-#app .home .nickname { font-size: 34rpx; }
-#app .home .topbar-icon {
-  border: 1rpx solid var(--line-soft);
-  border-radius: 8rpx;
-  background: transparent;
-  box-shadow: none;
-}
-#app .home .search-box {
+#app .home .nickname { font-size: 34rpx; }#app .home .search-box {
   height: 78rpx;
   margin: 24rpx 0 34rpx;
   border: 1rpx solid var(--line);
@@ -343,70 +317,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   box-shadow: none;
 }
 #app .home .search-input { color: var(--ink); }
-#app .home .search-placeholder,
-#app .home .search-hint { color: var(--text-placeholder, var(--ink-faint)); }
-#app .home .home-intro { padding: 0 0 28rpx; }
-#app .home .home-intro-title { font-size: 48rpx; line-height: 1.14; }
-#app .home .home-intro-caption { color: var(--ink-soft); }
-#app .home .home-action-row { gap: 0; border-top: 1rpx solid var(--line-soft); border-bottom: 1rpx solid var(--line-soft); }
-#app .home .home-action {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-#app .home .home-action + .home-action { border-left: 1rpx solid var(--line-soft); }
-#app .home .home-action-icon,
-#app .home .quick-entry-icon,
-#app .home .category-icon,
-#app .home .stat-icon,
+#app .home .search-placeholder { color: var(--text-placeholder, var(--ink-faint)); }#app .home .stat-icon,
 #app .home .todo-icon {
   border-radius: 8rpx;
   color: var(--brand);
   background: var(--bg-tertiary, var(--paper-warm));
   box-shadow: none;
-}
-#app .home .home-action-primary { color: var(--surface); background: var(--brand); }
-#app .home .home-action-primary .home-action-icon { color: var(--surface); background: rgba(252, 251, 248, .14); }
-#app .home .home-action-primary .home-action-copy,
-#app .home .home-action-primary .home-action-arrow { color: var(--surface); }
-#app .home .home-banner,
-#app .home .home-banner-card,
-#app .home .agent-hero {
-  border-radius: 10rpx;
-  box-shadow: none;
-}
-#app .home .home-banner-card {
-  background: var(--brand) !important;
-}
-#app .home .home-banner-card::after,
-#app .home .agent-hero::after { border-color: rgba(252, 251, 248, .16); box-shadow: none; }
-#app .home .home-banner-title { color: var(--surface); }
-#app .home .home-banner-subtitle,
-#app .home .home-banner-eyebrow { color: rgba(252, 251, 248, .72); }
-#app .home .agent-hero {
-  background: var(--ink) !important;
-}
-#app .home .agent-hero .hero-title,
-#app .home .agent-hero .hero-overline,
-#app .home .agent-hero .hero-kicker,
-#app .home .agent-hero .hero-topline { color: var(--surface); }
-#app .home .agent-hero .hero-desc,
-#app .home .agent-hero .hero-note,
-#app .home .agent-hero .agent-input-hint { color: rgba(252, 251, 248, .66); }
-#app .home .agent-hero .hero-highlight { color: var(--accent); }
-#app .home .agent-input-wrap {
-  border-color: rgba(252, 251, 248, .22);
-  border-radius: 8rpx;
-  background: rgba(252, 251, 248, .07);
-}
-#app .home .agent-input { color: var(--surface); }
-#app .home .agent-submit,
-#app .home .agent-apply { border-radius: 7rpx; background: var(--accent) !important; box-shadow: none; }
-#app .home .agent-tags text,
-#app .home .agent-question,
-#app .home .agent-question-box { border-radius: 5rpx; color: var(--surface); background: rgba(252, 251, 248, .10); }
-#app .home .stats-row { gap: 0; border-top: 1rpx solid var(--line-soft); border-bottom: 1rpx solid var(--line-soft); }
+}#app .home .stats-row { gap: 0; border-top: 1rpx solid var(--line-soft); border-bottom: 1rpx solid var(--line-soft); }
 #app .home .stat-box {
   border: 0;
   border-radius: 0;
@@ -416,39 +333,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .stat-box + .stat-box { border-left: 1rpx solid var(--line-soft); }
 #app .home .stat-num { font-weight: 500; }
 #app .home .stat-label,
-#app .home .stat-trend,
 #app .home .section-eyebrow { color: var(--ink-muted); }
 #app .home .quick-entry-card,
-#app .home .todo-card,
-#app .home .agent-team-card,
-#app .home .agent-recommendation-card,
-#app .home .service-inline-card,
-#app .home .demand-card,
-#app .home .home-product-card {
+#app .home .demand-card {
   border: 1rpx solid var(--line-soft);
   border-radius: 8rpx;
   background: var(--surface);
   box-shadow: none;
 }
-#app .home .quick-entry-card:hover,
-#app .home .todo-card:hover,
-#app .home .agent-team-card:hover { background: var(--bg-card-hover); }
-#app .home .quick-entry-title,
-#app .home .todo-title,
-#app .home .agent-team-name,
-#app .home .agent-recommendation-title,
-#app .home .section-title { color: var(--ink); }
-#app .home .quick-entry-desc,
-#app .home .todo-meta,
-#app .home .agent-team-meta,
-#app .home .agent-recommendation-meta { color: var(--ink-muted); }
-#app .home .agent-team-action,
-#app .home .agent-recommendation-arrow,
-#app .home .section-link { color: var(--brand); }
-#app .home .agent-team-action { border: 1rpx solid var(--brand); border-radius: 6rpx; color: var(--brand); background: transparent; }
-#app .home .agent-team-avatar,
-#app .home .agent-recommendation-score { border-radius: 6rpx; color: var(--surface); background: var(--secondary, var(--ink-soft)); }
-
+#app .home .quick-entry-card:hover { background: var(--bg-card-hover); }
+#app .home .section-title { color: var(--ink); }#app .home .section-link { color: var(--brand); }
 /* Agent：聊天是工作台，结果卡只在有足够信息后出现。 */
 #app .agent-page .agent-header {
   border-bottom-color: var(--line-soft);
@@ -539,31 +433,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .header .nickname { color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 500; }
 #app .page .profile-completion,
 #app .page .quick-item,
-#app .page .provider-entry,
-#app .page .stats-panel,
-#app .page .dashboard-card,
-#app .page .admin-card {
+#app .page .provider-entry {
   border-color: var(--line-soft);
   border-radius: 8rpx;
   background: var(--surface);
   box-shadow: none;
-}
-#app .page .profile-completion-icon,
-#app .page .provider-entry-icon { border-radius: 7rpx; color: var(--brand); background: var(--brand-soft, var(--paper-rose-deep)); }
-#app .page .credit-card {
-  border-radius: 8rpx;
-  background: var(--ink);
-  box-shadow: none;
-}
-#app .page .quick-num,
-#app .page .provider-entry-action,
-#app .page .stat-num { color: var(--brand); }
+}#app .page .stat-num { color: var(--brand); }
 #app .page .network-entry { border: 1rpx solid var(--line); border-left: 3rpx solid var(--brand); border-radius: 8rpx; background: var(--surface); box-shadow: none; }
 #app .page .network-entry-icon image { filter: none; opacity: .82; }
 #app .page .network-entry-title { color: var(--ink); }
-#app .page .network-entry-desc,
-#app .page .network-entry-stats text:last-child { color: var(--ink-muted); }
-#app .page .network-entry-stats text:first-child,
+#app .page .network-entry-desc { color: var(--ink-muted); }
 #app .page .network-entry-arrow { color: var(--brand); }
 #app .page .menu-color-0,
 #app .page .menu-color-1,
@@ -571,9 +450,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .menu-color-3,
 #app .page .menu-color-4,
 #app .page .menu-color-5 { background: var(--bg-tertiary, var(--paper-warm)); }
-#app .page .menu-label,
-#app .page .dc-desc,
-#app .page .admin-desc { color: var(--ink-muted); }
+#app .page .menu-label { color: var(--ink-muted); }
 
 /* 聊天：用户消息固定在右侧，头像与气泡各自有明确归属。 */
 #app .chat-page .direct-header,
@@ -592,32 +469,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .chat-page .service-action { border-color: rgba(168, 138, 88, .40); border-radius: 5rpx; color: var(--secondary); background: transparent; }
 
 /* Quiet Intelligence v2：确保页面自己的编辑式结构高于旧版兼容层。 */
-#app .home .agent-workspace {
-  color: var(--ink);
-  border-top: 1rpx solid var(--line-soft);
-  border-bottom: 1rpx solid var(--line-soft);
-  background: transparent;
-}
-#app .home .agent-workspace .agent-input-wrap {
-  border-color: var(--line);
-  border-radius: 4rpx;
-  background: var(--surface);
-}
-#app .home .agent-workspace .agent-input { color: var(--ink); }
-#app .home .agent-workspace .agent-submit,
-#app .home .agent-workspace .agent-apply {
-  border-radius: 4rpx;
-  color: var(--surface);
-  background: var(--brand) !important;
-}
-#app .home .agent-workspace .agent-tags text,
-#app .home .agent-workspace .agent-question,
-#app .home .agent-workspace .agent-question-box {
-  border-radius: 3rpx;
-  color: var(--secondary);
-  background: var(--bg-tertiary);
-}
-
 #app .agent-page .agent-header {
   padding: 26rpx 36rpx 28rpx;
   color: var(--ink);
@@ -723,8 +574,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .search-icon,
 #app .page .header-link image,
 #app .page .header-action image,
-#app .page .product-icon,
-#app .page .category-icon-image {
+#app .page .product-icon {
   filter: grayscale(1) sepia(.16) saturate(.70) contrast(.88);
 }
 
@@ -771,7 +621,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .intro-title,
 #app .page .section-title,
 #app .page .mall-intro .intro-title,
-#app .page .user-text .nickname,
 #app .page .recent-title {
   color: var(--ink) !important;
   font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif;
@@ -828,7 +677,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .person-card,
 #app .page .group-card,
 #app .page .result-item,
-#app .page .product-card,
 #app .page .order-card,
 #app .page .demand-item,
 #app .page .quick-item,
@@ -843,13 +691,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 #app .page .empty-icon,
 #app .page .cell-icon,
-#app .page .quick-icon,
 #app .page .network-entry-icon,
-#app .page .provider-entry-icon,
 #app .page .menu-icon-box,
 #app .page .stat-icon,
-#app .page .product-icon,
-#app .page .category-icon {
+#app .page .product-icon {
   border: 1rpx solid rgba(168, 138, 88, .26);
   border-radius: 4rpx;
   background: var(--accent-soft) !important;
@@ -860,87 +705,27 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .submit-btn,
 #app .page .publish-fab,
 #app .page .fab-btn,
-#app .page .bottom-btn,
 #app .page .search-btn {
   border-color: var(--brand);
   border-radius: 6rpx;
   background: var(--brand) !important;
   box-shadow: none;
 }
-
-#app .home .home-masthead {
-  min-height: 112rpx;
-  border-bottom-color: var(--line);
-}
-
 #app .home .brand-name {
   color: var(--ink);
   letter-spacing: .42em;
 }
 
 #app .home .brand-caption { color: var(--ink-subtle); }
-#app .home .masthead-link { color: var(--ink-soft); }
-#app .home .masthead-link:active { color: var(--brand); }
-
-#app .home .masthead-avatar {
-  border-color: var(--accent);
-  border-radius: 3rpx;
-  color: var(--brand);
-  background: var(--surface);
-}
-
-#app .home .editorial-hero {
-  border-bottom-color: var(--line);
-}
-
-#app .home .editorial-hero-eyebrow,
-#app .home .ledger-label,
-#app .home .workspace-search-label {
-  color: var(--accent);
-}
-
-#app .home .editorial-primary {
-  min-height: 82rpx;
-  border: 1rpx solid var(--brand);
-  line-height: 82rpx;
-}
-
-#app .home .editorial-secondary {
-  padding-bottom: 5rpx;
-  border-bottom: 1rpx solid rgba(168, 138, 88, .56);
-  color: var(--brand);
-}
-
-#app .home .editorial-ledger,
-#app .home .workspace-index,
-#app .home .section-heading,
-#app .home .todo-card,
-#app .home .promo-strip {
+#app .home .section-heading {
   border-color: var(--line);
 }
 
-#app .home .ledger-value,
 #app .home .stat-num {
   color: var(--navy);
   font-family: Georgia, 'Times New Roman', serif;
-}
-
-#app .home .workspace-search,
-#app .home .workspace-action {
-  min-height: 104rpx;
-  border-bottom-color: var(--line-soft);
-}
-
-#app .home .workspace-action:active { background: var(--bg-card-hover); }
-#app .home .workspace-action-index { color: var(--accent); }
-#app .home .workspace-action-title { color: var(--ink); }
-#app .home .workspace-action-desc { color: var(--ink-muted); }
-#app .home .workspace-search-arrow,
-#app .home .workspace-action-arrow,
-#app .home .section-link,
-#app .home .quick-entry-arrow,
-#app .home .demand-arrow,
-#app .home .promo-arrow { color: var(--brand); }
+}#app .home .section-link,
+#app .home .demand-arrow { color: var(--brand); }
 
 #app .home .brief-launcher {
   border-top-color: var(--ink);
@@ -950,31 +735,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .brief-launcher-title,
 #app .home .section-title { color: var(--ink); }
 
-#app .home .home-product-card,
 #app .home .quick-entry-card {
   border-color: var(--line-soft);
   border-radius: 4rpx;
   background: var(--surface);
 }
-
-#app .home .editorial-feature .home-banner-card {
-  border-left: 4rpx solid var(--accent);
-  border-radius: 4rpx;
-  background: var(--navy) !important;
-}
-
-#app .home .editorial-feature .home-banner-eyebrow { color: var(--accent); }
-#app .home .editorial-feature .home-banner-title { color: var(--surface); }
-#app .home .editorial-feature .home-banner-subtitle { color: rgba(252, 251, 248, .68); }
-#app .home .editorial-feature .home-banner-action { color: var(--accent-light); }
-
-#app .home .category-icon,
-#app .home .quick-entry-icon,
-#app .home .promo-icon {
-  border-color: rgba(168, 138, 88, .26);
-  background: var(--accent-soft) !important;
-}
-
 #app .home .filter-chip.active {
   color: var(--surface);
   background: var(--brand);
@@ -1150,19 +915,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .mall-page .product-item + .product-item,
 #app .community-page .post-card + .post-card { border-top: 1rpx solid var(--line-soft); }
 #app .demand-page .demand-title,
-#app .mall-page .product-title,
-#app .community-page .post-title { color: var(--ink); }
+#app .mall-page .product-title { color: var(--ink); }
 #app .demand-page .demand-company,
 #app .mall-page .product-price,
 #app .community-page .post-author { color: var(--brand); }
 
 #app .account-page .header { padding-bottom: 30rpx; }
-#app .account-page .avatar-box { border: 1rpx solid var(--accent); border-radius: 4rpx; background: var(--brand); box-shadow: none; }
-#app .account-page .credit-card { border: 1rpx solid rgba(168, 138, 88, .48); border-radius: 6rpx; background: var(--navy); box-shadow: none; }
-#app .account-page .credit-score { color: var(--accent-light); font-family: Georgia, serif; font-weight: 400; }
-#app .account-page .credit-label,
-#app .account-page .ci-label { color: rgba(252, 251, 248, .64); }
-#app .account-page .network-entry { border-left: 3rpx solid var(--accent); border-radius: 5rpx; background: var(--surface); }
+#app .account-page .avatar-box { border: 1rpx solid var(--accent); border-radius: 4rpx; background: var(--brand); box-shadow: none; }#app .account-page .network-entry { border-left: 3rpx solid var(--accent); border-radius: 5rpx; background: var(--surface); }
 
 #app .brief-page .agent-header {
   border-bottom: 1rpx solid var(--line);
@@ -1203,61 +962,36 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   --mm-motion-slow: .62s;
 }
 
-/* 首页是主入口，按阅读顺序进入；开屏结束后能自然接住视线。 */
-
-#app .home .home-masthead { animation-delay: .04s; }
-#app .home .editorial-hero { animation-delay: .1s; }
-#app .home .service-alert,
-#app .home .service-note { animation-delay: .14s; }
-#app .home .workspace-index { animation-delay: .18s; }
-#app .home .brief-launcher { animation-delay: .24s; }
-#app .home .editorial-feature { animation-delay: .3s; }
-#app .home .todo-card { animation-delay: .36s; }
-#app .home .industry-atlas { animation-delay: .42s; }
-#app .home .category-section { animation-delay: .48s; }
-#app .home .quick-entry-section,
-#app .home .product-section,
-#app .home .recommend-section,
-#app .home .promo-strip { animation-delay: .54s; }
-
+/* 首页是主入口，按阅读顺序进入；开屏结束后能自然接住视线。 */#app .home .service-alert,
+#app .home .service-note { animation-delay: .14s; }#app .home .brief-launcher { animation-delay: .24s; }#app .home .industry-atlas { animation-delay: .42s; }
 /* 普通页面的标题、摘要和内容块形成轻微的纵向层次。 */
 
 /* 已有列表级联统一节奏；保留各页面的 inline animationDelay。 */
 
 #app .home .todo-item:nth-child(1),
 #app .home .industry-lane:nth-child(1),
-#app .home .quick-entry-card:nth-child(1),
-#app .home .home-product-card:nth-child(1) { animation-delay: .12s; }
+#app .home .quick-entry-card:nth-child(1) { animation-delay: .12s; }
 #app .home .todo-item:nth-child(2),
 #app .home .industry-lane:nth-child(2),
-#app .home .quick-entry-card:nth-child(2),
-#app .home .home-product-card:nth-child(2) { animation-delay: .18s; }
+#app .home .quick-entry-card:nth-child(2) { animation-delay: .18s; }
 #app .home .todo-item:nth-child(3),
 #app .home .industry-lane:nth-child(3),
-#app .home .quick-entry-card:nth-child(3),
-#app .home .home-product-card:nth-child(3) { animation-delay: .24s; }
+#app .home .quick-entry-card:nth-child(3) { animation-delay: .24s; }
 #app .home .todo-item:nth-child(4),
 #app .home .industry-lane:nth-child(4),
-#app .home .quick-entry-card:nth-child(4),
-#app .home .home-product-card:nth-child(4) { animation-delay: .3s; }
+#app .home .quick-entry-card:nth-child(4) { animation-delay: .3s; }
 
 /* 点击反馈统一为“下沉 2rpx + 微弱收敛”，不会再被旧的 transform:none 抹掉。 */
 #app .card-press,
-#app .quiet-button,
 #app .action-btn,
 #app .empty-btn,
 #app .page-state-action,
-#app .home .workspace-search,
-#app .home .workspace-action,
-#app .home .editorial-primary,
 #app .home .brief-launcher-primary,
 #app .home .quick-entry-card,
-#app .home .home-product-card,
 #app .home .demand-item,
 #app .home .industry-lane,
 #app .home .category-item,
-#app .home .todo-item,
-#app .home .home-banner-card {
+#app .home .todo-item {
   transition: transform var(--mm-motion-base) var(--mm-motion-ease),
     border-color var(--mm-motion-base) ease,
     background-color var(--mm-motion-base) ease,
@@ -1266,21 +1000,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app .card-press:active,
-#app .quiet-button:active,
 #app .action-btn:active,
 #app .empty-btn:active,
 #app .page-state-action:active,
-#app .home .workspace-search:active,
-#app .home .workspace-action:active,
-#app .home .editorial-primary:active,
 #app .home .brief-launcher-primary:active,
 #app .home .quick-entry-card:active,
-#app .home .home-product-card:active,
 #app .home .demand-item:active,
 #app .home .industry-lane:active,
 #app .home .category-item:active,
-#app .home .todo-item:active,
-#app .home .home-banner-card:active {
+#app .home .todo-item:active {
   opacity: .9;
   transform: translateY(2rpx) scale(.996);
 }
@@ -1357,47 +1085,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 /* Visual polish v3：用真实品牌印章做主视觉锚点，补足层次，但不把页面变成装饰展板。 */
 /* #ifdef H5 */
-#app .home .editorial-hero,
 #app .network-page .hero-card {
   position: relative;
 }
-
-#app .home .editorial-hero { overflow: hidden; }
-
-#app .home .editorial-hero-seal {
-  z-index: 0;
-  top: 18rpx;
-  right: 28rpx;
-  pointer-events: none;
-}
-
-#app .home .editorial-hero-eyebrow,
-#app .home .editorial-hero-title,
-#app .home .editorial-hero-desc,
-#app .home .editorial-hero-actions,
-#app .home .editorial-ledger {
-  position: relative;
-  z-index: 1;
-}
-
-#app .home .editorial-primary {
-  box-shadow: none;
-}
-
 /* 首页入口的 icon 使用统一的“器物框”，保留原 SVG 线稿，不再让每个入口各自抢颜色。 */
-#app .home .quick-entry-icon {
-  width: 42rpx;
-  height: 42rpx;
-  border: 1rpx solid rgba(168, 138, 88, .3);
-  border-radius: 3rpx;
-  background: var(--accent-soft) !important;
-}
-
-#app .home .quick-entry-icon-image {
-  width: 27rpx;
-  height: 27rpx;
-}
-
 #app .home .quick-entry-card {
   border-left: 2rpx solid rgba(168, 138, 88, .42);
 }
@@ -1486,98 +1177,79 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 /* #ifdef H5 */
 @media (prefers-reduced-motion: reduce) {
   #app .page,
-  #app .home,
-  #app .chat-page,
-  #app .detail-page,
-  #app .confirm-page,
-  #app .publish-page,
-  #app .login-page,
-  #app .profile-page,
-  #app .onboard-page,
-  #app .page-state,
-  #app .state-page,
-  #app .home .home-masthead,
-  #app .home .editorial-hero,
-  #app .home .service-alert,
-  #app .home .service-note,
-  #app .home .workspace-index,
-  #app .home .brief-launcher,
-  #app .home .editorial-feature,
-  #app .home .todo-card,
-  #app .home .industry-atlas,
-  #app .home .category-section,
-  #app .home .quick-entry-section,
-  #app .home .product-section,
-  #app .home .recommend-section,
-  #app .home .promo-strip,
-  #app .page .header,
-  #app .page .topbar,
-  #app .page .page-header,
-  #app .page .hero-card,
-  #app .page .list-intro,
-  #app .page .summary-card,
-  #app .page .action-desk,
-  #app .page .section-heading,
-  #app .page .section-head,
-  #app .page .section-card,
-  #app .page .form-card,
-  #app .page .result-card,
-  #app .detail-page .detail-card,
-  #app .chat-page .direct-header,
-  #app .page .fade-in,
-  #app .home .todo-item,
-  #app .home .industry-lane,
-  #app .home .category-item,
-  #app .home .quick-entry-card,
-  #app .home .home-product-card,
-  #app .home .editorial-hero-seal,
-  #app .network-page .hero-seal,
-  #app .chat-page .msg-item,
-  #app .chat-page .typing,
-  #app .chat-page .service-action-panel,
-  #app .message-page .action-row,
-  #app .message-page .msg-item,
-  #app .modal-mask,
-  #app .picker-mask,
-  #app .sheet-mask,
-  #app .intro-mask,
-  #app .modal-panel,
-  #app .modal,
-  #app .picker-panel,
-  #app .join-sheet,
-  #app .branch-sheet,
-  #app .manage-sheet,
-  #app .sheet,
-  #app .intro-sheet {
+#app .home,
+#app .chat-page,
+#app .detail-page,
+#app .confirm-page,
+#app .publish-page,
+#app .login-page,
+#app .profile-page,
+#app .onboard-page,
+#app .page-state,
+#app .state-page,
+#app .home .service-alert,
+#app .home .service-note,
+#app .home .brief-launcher,
+#app .home .industry-atlas,
+#app .page .header,
+#app .page .topbar,
+#app .page .hero-card,
+#app .page .list-intro,
+#app .page .summary-card,
+#app .page .action-desk,
+#app .page .section-heading,
+#app .page .section-head,
+#app .page .section-card,
+#app .page .form-card,
+#app .page .result-card,
+#app .detail-page .detail-card,
+#app .chat-page .direct-header,
+#app .page .fade-in,
+#app .home .todo-item,
+#app .home .industry-lane,
+#app .home .category-item,
+#app .home .quick-entry-card,
+#app .network-page .hero-seal,
+#app .chat-page .msg-item,
+#app .chat-page .typing,
+#app .chat-page .service-action-panel,
+#app .message-page .action-row,
+#app .message-page .msg-item,
+#app .modal-mask,
+#app .picker-mask,
+#app .sheet-mask,
+#app .intro-mask,
+#app .modal-panel,
+#app .modal,
+#app .picker-panel,
+#app .join-sheet,
+#app .branch-sheet,
+#app .manage-sheet,
+#app .sheet,
+#app .intro-sheet {
     animation: none !important;
     transform: none !important;
     will-change: auto;
   }
 
   #app .card-press,
-  #app .quiet-button,
-  #app .action-btn,
-  #app .empty-btn,
-  #app .page-state-action,
-  #app .home .workspace-search,
-  #app .home .workspace-action,
-  #app .home .editorial-primary,
-  #app .home .brief-launcher-primary,
-  #app .home .quick-entry-card,
-  #app .home .home-product-card,
-  #app .home .demand-item,
-  #app .home .industry-lane,
-  #app .home .category-item,
-  #app .home .todo-item,
-  #app .home .home-banner-card,
-  #app .tab,
-  #app .tab-item,
-  #app .tab-bar,
-  #app .main-tab,
-  #app .picker-opt,
-  #app .choice-item,
-  #app input,
-  #app textarea {
+#app .action-btn,
+#app .empty-btn,
+#app .page-state-action,
+#app .home .brief-launcher-primary,
+#app .home .quick-entry-card,
+#app .home .demand-item,
+#app .home .industry-lane,
+#app .home .category-item,
+#app .home .todo-item,
+#app .tab,
+#app .tab-item,
+#app .tab-bar,
+#app .main-tab,
+#app .picker-opt,
+#app .choice-item,
+#app input,
+#app textarea {
     transition: none !important;
   }
 }
@@ -1586,50 +1258,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   padding-right: 28rpx;
   padding-left: 28rpx;
   background: var(--page-bg);
-}
-
-#app .home .editorial-hero {
-  padding-top: 24rpx;
-  padding-bottom: 52rpx;
-}
-
-#app .home .editorial-hero-visual {
-  position: relative;
-  width: 100%;
-  height: 346rpx;
-  margin-top: 18rpx;
-  overflow: hidden;
-  background: var(--surface-muted);
-}
-
-#app .home .editorial-hero-seal {
-  position: static;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 1;
-}
-
-#app .home .editorial-hero-copy { position: relative; z-index: 1; margin-top: 34rpx; }
-#app .home .editorial-hero-title { margin-top: 0; color: var(--ink); font-size: 50rpx; }
-#app .home .editorial-hero-desc { color: var(--ink-soft); }
-#app .home .editorial-primary,
-#app .home .brief-launcher-primary {
+}#app .home .brief-launcher-primary {
   border-color: var(--brand);
   border-radius: 5rpx;
   color: var(--surface);
   background: var(--brand);
 }
-#app .home .editorial-primary:active,
 #app .home .brief-launcher-primary:active { background: var(--brand-deep); }
 #app .home .brief-launcher-input { border-color: rgba(22, 25, 27, .16); border-radius: 0; background: transparent; }
 #app .home .home-loading-screen { background: var(--page-bg); }
-#app .home .home-loading-progress-fill { background: var(--brand); }
-
-@media (max-width: 420px) {
-  #app .home .editorial-hero-visual { height: 316rpx; }
-  #app .home .editorial-hero-title { font-size: 46rpx; }
-}
 /* #endif */
 
 @keyframes mm-porcelain-float {
@@ -1786,23 +1423,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   will-change: auto;
 }
 
-#app .home .home-masthead,
-#app .home .editorial-hero,
 #app .home .service-alert,
 #app .home .service-note,
-#app .home .workspace-index,
 #app .home .brief-launcher,
-#app .home .editorial-feature,
-#app .home .todo-card,
 #app .home .industry-atlas,
-#app .home .category-section,
-#app .home .quick-entry-section,
-#app .home .product-section,
-#app .home .recommend-section,
-#app .home .promo-strip,
 #app .page .header,
 #app .page .topbar,
-#app .page .page-header,
 #app .page .hero-card,
 #app .page .list-intro,
 #app .page .summary-card,
@@ -1819,7 +1445,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .industry-lane,
 #app .home .category-item,
 #app .home .quick-entry-card,
-#app .home .home-product-card,
 #app .message-page .action-row,
 #app .message-page .msg-item,
 #app .chat-page .msg-item,
@@ -1830,7 +1455,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   will-change: auto;
 }
 
-#app .home .editorial-hero-seal,
 #app .network-page .hero-seal {
   animation: none !important;
   transform: none !important;
@@ -1887,18 +1511,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   }
 
   #app uni-tabbar.uni-tabbar-bottom,
-  #app .uni-tabbar-bottom .uni-tabbar,
-  #app .tabbar,
-  #app .fixed-bottom,
-  #app .action-bar,
-  #app .bottom-bar,
-  #app .submit-bar,
-  #app .settle-bar,
-  #app .comment-bar,
-  #app .nav,
-  #app .modal-mask,
-  #app .picker-mask,
-  #app .sheet-mask {
+#app .uni-tabbar-bottom .uni-tabbar,
+#app .tabbar,
+#app .action-bar,
+#app .bottom-bar,
+#app .submit-bar,
+#app .settle-bar,
+#app .comment-bar,
+#app .nav,
+#app .modal-mask,
+#app .picker-mask,
+#app .sheet-mask {
     left: calc((100vw - var(--h5-shell-width)) / 2) !important;
     transform: none !important;
   }
@@ -1948,20 +1571,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .section-title,
 #app .hero-title,
 #app .stage-title,
-#app .editorial-title,
 #app .panel-title,
-#app .card-title,
-#app .auth-title,
-#app .title-main,
-#app .login-title {
+#app .card-title {
   font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif;
   font-weight: 500;
   letter-spacing: .04em;
 }
 
 /* 小号标签：宽字距、全大写、细字重，取代等宽"科技感"标签。 */
-#app .editorial-eyebrow,
-#app .maison-label,
 #app .page .header-eyebrow,
 #app .page .section-eyebrow,
 #app .page .intro-kicker {
@@ -1972,55 +1589,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 /* 发丝分隔线 */
-#app .maison-rule {
-  display: block;
-  width: 100%;
-  height: 1rpx;
-  background: rgba(22, 25, 27, .12);
-}
-
 /* 文字链接：下划线自左向右展开（官网导航式交互）。 */
-#app .maison-link {
-  position: relative;
-  display: inline-block;
-  padding-bottom: 4rpx;
-  color: var(--ink);
-  letter-spacing: .12em;
-}
-#app .maison-link::after {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1rpx;
-  background: currentColor;
-  content: '';
-  transform-origin: left center;
-  transform: scaleX(.28);
-  transition: transform .48s cubic-bezier(.19, 1, .22, 1);
-}
-#app .maison-link:active::after,
-#app .maison-link:hover::after { transform: scaleX(1); }
-
 /* 墨色直角主按钮与细线次按钮 */
-#app .maison-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 84rpx;
-  padding: 0 40rpx;
-  border: 1rpx solid var(--ink);
-  border-radius: 2rpx;
-  color: var(--surface);
-  background: var(--ink);
-  font-size: 24rpx;
-  letter-spacing: .24em;
-  transition: background-color .48s cubic-bezier(.19, 1, .22, 1), color .48s cubic-bezier(.19, 1, .22, 1);
-}
-#app .maison-button:active { background: var(--brand); border-color: var(--brand); }
-#app .maison-button.ghost { color: var(--ink); background: transparent; }
-#app .maison-button.ghost:active { color: var(--surface); background: var(--ink); }
-
 /* 页面揭示：更慢、更柔的纯透明度入场，取代 .18s 的快速闪入。 */
 #app .page,
 #app .chat-page,
@@ -2083,9 +1653,7 @@ uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
   #app .profile-page,
   #app .onboard-page,
   #app .page-state,
-  #app .state-page { animation: none !important; }
-  #app .maison-link::after { transition: none; }
-}
+  #app .state-page { animation: none !important; }}
 /* #endif */
 
 /* Maison 字形：用发丝线绘制（不带 #app 前缀，小程序端同样生效），取代 → › ↗ ▾ ✕ ◎ ✦ 等 unicode 符号。 */
