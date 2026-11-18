@@ -327,33 +327,33 @@ function deleteAccount() {
 </script>
 
 <style scoped>
-.page { min-height: 100vh; background: #F7F4EE; padding-bottom: 40rpx; }
-.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8C877E; }
+.page { min-height: 100vh; background: var(--page-bg); padding-bottom: 40rpx; }
+.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: var(--ink-subtle); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
-.error-state { color: #5A2530; }
-.page-state-action { font-size: 24rpx; color: #8C877E; }
+.error-state { color: var(--brand); }
+.page-state-action { font-size: 24rpx; color: var(--ink-subtle); }
 
 .section { margin-top: 24rpx; }
-.section-title { font-size: 26rpx; color: #8C877E; padding: 0 32rpx; margin-bottom: 12rpx; }
-.card { background: #FCFBF8; margin: 0 24rpx; border-radius: 6rpx; overflow: hidden; }
+.section-title { font-size: 26rpx; color: var(--ink-subtle); padding: 0 32rpx; margin-bottom: 12rpx; }
+.card { background: var(--surface); margin: 0 24rpx; border-radius: 6rpx; overflow: hidden; }
 
-.cell { display: flex; align-items: center; padding: 28rpx 24rpx; border-bottom: 1rpx solid #F7F4EE; }
+.cell { display: flex; align-items: center; padding: 28rpx 24rpx; border-bottom: 1rpx solid var(--page-bg); }
 .cell:last-child { border-bottom: none; }
-.cell-icon { display: flex; align-items: center; justify-content: center; width: 48rpx; height: 48rpx; flex: 0 0 48rpx; margin-right: 16rpx; border-radius: 6rpx; background: #F7F4EE; line-height: 1; }
+.cell-icon { display: flex; align-items: center; justify-content: center; width: 48rpx; height: 48rpx; flex: 0 0 48rpx; margin-right: 16rpx; border-radius: 6rpx; background: var(--page-bg); line-height: 1; }
 .cell-icon image { display: block; width: 30rpx; height: 30rpx; }
-.cell-label { flex: 1; font-size: 28rpx; color: #16191B; }
-.cell-value { font-size: 26rpx; color: #999488; margin-right: 8rpx; }
-.cell-value.green { color: #526153; }
-.cell-value.orange { color: #A47B42; }
-.cell-value.gray { color: #999488; }
-.cell-arrow { font-size: 32rpx; color: #A39E94; }
-.cell-clear { font-size: 26rpx; color: #5A2530; padding: 8rpx 20rpx; background: rgba(90, 37, 48, 0.1); border-radius: 8rpx; }
+.cell-label { flex: 1; font-size: 28rpx; color: var(--ink); }
+.cell-value { font-size: 26rpx; color: var(--ink-muted); margin-right: 8rpx; }
+.cell-value.green { color: var(--olive); }
+.cell-value.orange { color: var(--warning); }
+.cell-value.gray { color: var(--ink-muted); }
+.cell-arrow { font-size: 32rpx; color: var(--ink-faint); }
+.cell-clear { font-size: 26rpx; color: var(--brand); padding: 8rpx 20rpx; background: rgba(90, 37, 48, 0.1); border-radius: 8rpx; }
 
-.logout-btn { margin: 40rpx 24rpx; background: #FCFBF8; border-radius: 6rpx; padding: 28rpx; text-align: center; }
-.logout-btn text { font-size: 30rpx; color: #9E3B3B; font-weight: bold; }
-.delete-account { display: flex; flex-direction: column; align-items: center; gap: 8rpx; margin: -24rpx 24rpx 26rpx; padding: 14rpx; color: #999488; font-size: 20rpx; text-align: center; }
-.delete-account text:first-child { color: #9E3B3B; font-size: 22rpx; }
-.version-text { display: block; text-align: center; font-size: 22rpx; color: #A39E94; }
+.logout-btn { margin: 40rpx 24rpx; background: var(--surface); border-radius: 6rpx; padding: 28rpx; text-align: center; }
+.logout-btn text { font-size: 30rpx; color: var(--danger); font-weight: bold; }
+.delete-account { display: flex; flex-direction: column; align-items: center; gap: 8rpx; margin: -24rpx 24rpx 26rpx; padding: 14rpx; color: var(--ink-muted); font-size: 20rpx; text-align: center; }
+.delete-account text:first-child { color: var(--danger); font-size: 22rpx; }
+.version-text { display: block; text-align: center; font-size: 22rpx; color: var(--ink-faint); }
 
 /* 设置单元格的标签、状态和值按剩余空间排列，长账号信息不会把箭头或开关挤出卡片。 */
 .page, .section, .card, .cell, .cell-label, .cell-value { min-width: 0; }

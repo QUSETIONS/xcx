@@ -199,55 +199,55 @@ function doTask(i) {
 </script>
 
 <style scoped>
-.page { min-height: 100vh; background: #F7F4EE; padding-bottom: 40rpx; }
-.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8C877E; }
+.page { min-height: 100vh; background: var(--page-bg); padding-bottom: 40rpx; }
+.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: var(--ink-subtle); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
-.error-state { color: #5A2530; }
-.page-state-action { font-size: 24rpx; color: #8C877E; }
+.error-state { color: var(--brand); }
+.page-state-action { font-size: 24rpx; color: var(--ink-subtle); }
 
 /* 与全站编辑风格一致：浅底 + 墨色标题（App.vue 的 .page .hero-title 规则会把标题设为墨色）。 */
 .hero { background: transparent; padding: 40rpx 32rpx 28rpx; border-bottom: 1rpx solid rgba(22,25,27,.1); }
-.hero-title { font-size: 44rpx; font-weight: 500; color: #16191B; display: block; margin-bottom: 8rpx; }
-.hero-desc { font-size: 26rpx; color: #5E6264; }
+.hero-title { font-size: 44rpx; font-weight: 500; color: var(--ink); display: block; margin-bottom: 8rpx; }
+.hero-desc { font-size: 26rpx; color: var(--ink-soft); }
 
-.countdown-banner { display: flex; align-items: center; background: #16191B; margin: 16rpx 24rpx; border-radius: 6rpx; padding: 20rpx 24rpx; }
+.countdown-banner { display: flex; align-items: center; background: var(--ink); margin: 16rpx 24rpx; border-radius: 6rpx; padding: 20rpx 24rpx; }
 .cb-icon { width: 32rpx; height: 32rpx; margin-right: 12rpx; }
 .cb-text { flex: 1; font-size: 26rpx; color: #FFFFFF; font-weight: bold; }
 .cb-time { display: flex; align-items: center; }
-.time-box { background: #5A2530; color: #FFFFFF; font-size: 24rpx; font-weight: bold; padding: 6rpx 12rpx; border-radius: 8rpx; min-width: 44rpx; text-align: center; }
+.time-box { background: var(--brand); color: #FFFFFF; font-size: 24rpx; font-weight: bold; padding: 6rpx 12rpx; border-radius: 8rpx; min-width: 44rpx; text-align: center; }
 .time-sep { color: #FFFFFF; font-size: 24rpx; margin: 0 4rpx; }
 
 .campaign-list { padding: 8rpx 24rpx; }
-.campaign-card { display: flex; background: #FCFBF8; border-radius: 6rpx; padding: 16rpx; margin-bottom: 16rpx; overflow: hidden; }
+.campaign-card { display: flex; background: var(--surface); border-radius: 6rpx; padding: 16rpx; margin-bottom: 16rpx; overflow: hidden; }
 .cc-cover { width: 160rpx; height: 160rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; position: relative; flex-shrink: 0; }
 .cc-image { width: 100%; height: 100%; border-radius: 6rpx; }
-.cc-mark { font-size: 56rpx; color: #FCFBF8; font-family: 'Songti SC', 'Noto Serif CJK SC', serif; }
-.campaign-empty { padding: 48rpx 0; text-align: center; font-size: 26rpx; color: #8C877E; }
-.time-day { color: #A88A58; font-size: 24rpx; font-weight: bold; margin-right: 8rpx; }
+.cc-mark { font-size: 56rpx; color: var(--surface); font-family: 'Songti SC', 'Noto Serif CJK SC', serif; }
+.campaign-empty { padding: 48rpx 0; text-align: center; font-size: 26rpx; color: var(--ink-subtle); }
+.time-day { color: var(--accent); font-size: 24rpx; font-weight: bold; margin-right: 8rpx; }
 .cc-tag { position: absolute; top: 8rpx; left: 8rpx; background: rgba(255,255,255,0.9); padding: 2rpx 12rpx; border-radius: 8rpx; }
-.cc-tag text { font-size: 18rpx; color: #5E6264; font-weight: bold; }
+.cc-tag text { font-size: 18rpx; color: var(--ink-soft); font-weight: bold; }
 .cc-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 8rpx 0; }
-.cc-title { font-size: 30rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 8rpx; }
-.cc-desc { font-size: 24rpx; color: #8C877E; flex: 1; }
+.cc-title { font-size: 30rpx; font-weight: bold; color: var(--ink); display: block; margin-bottom: 8rpx; }
+.cc-desc { font-size: 24rpx; color: var(--ink-subtle); flex: 1; }
 .cc-bottom { display: flex; justify-content: space-between; align-items: center; }
-.cc-end text { font-size: 22rpx; color: #999488; }
-.cc-btn { background: #5A2530; border-radius: 8rpx; padding: 0 24rpx; min-height: 64rpx; display: flex; align-items: center; }
+.cc-end text { font-size: 22rpx; color: var(--ink-muted); }
+.cc-btn { background: var(--brand); border-radius: 8rpx; padding: 0 24rpx; min-height: 64rpx; display: flex; align-items: center; }
 .cc-btn text { font-size: 24rpx; color: #FFFFFF; font-weight: bold; }
 
 .task-section { padding: 24rpx; }
-.section-title { font-size: 32rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 16rpx; }
-.task-card { display: flex; align-items: center; background: #FCFBF8; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.section-title { font-size: 32rpx; font-weight: bold; color: var(--ink); display: block; margin-bottom: 16rpx; }
+.task-card { display: flex; align-items: center; background: var(--surface); border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
 .task-icon { width: 72rpx; height: 72rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
 .task-icon image { width: 34rpx; height: 34rpx; }
 .task-info { flex: 1; }
-.task-name { font-size: 28rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 4rpx; }
-.task-desc { font-size: 22rpx; color: #999488; }
+.task-name { font-size: 28rpx; font-weight: bold; color: var(--ink); display: block; margin-bottom: 4rpx; }
+.task-desc { font-size: 22rpx; color: var(--ink-muted); }
 .task-action { display: flex; flex-direction: column; align-items: flex-end; }
-.task-reward { font-size: 24rpx; color: #5A2530; font-weight: bold; margin-bottom: 8rpx; }
-.task-btn { background: #5A2530; border-radius: 8rpx; padding: 0 24rpx; min-height: 64rpx; display: flex; align-items: center; }
-.task-btn.done { background: #F7F4EE; }
+.task-reward { font-size: 24rpx; color: var(--brand); font-weight: bold; margin-bottom: 8rpx; }
+.task-btn { background: var(--brand); border-radius: 8rpx; padding: 0 24rpx; min-height: 64rpx; display: flex; align-items: center; }
+.task-btn.done { background: var(--page-bg); }
 .task-btn text { font-size: 24rpx; color: #FFFFFF; font-weight: bold; }
-.task-btn.done text { color: #999488; font-weight: normal; }
+.task-btn.done text { color: var(--ink-muted); font-weight: normal; }
 
 /* 活动卡片在小屏幕上按“固定图标 + 可收缩内容”布局，长文案只在内容列内折行。 */
 .page { width: 100%; max-width: 100%; overflow-x: hidden; box-sizing: border-box; }

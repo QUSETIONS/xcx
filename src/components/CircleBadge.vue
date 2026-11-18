@@ -3,5 +3,5 @@
 defineProps({badge:{type:Object,default:null}})
 </script>
 <style scoped>
-.circle-badges{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.circle-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid #D5BD8A;background:#F6F2EA;color:#5A2530}.circle-badge image{width:19px;height:19px}.circle-badge.diamond{background:#F7F4EE;border-color:#D5BD8A;color:#9E3B3B}.circle-badge.black{background:#3E1922;border-color:#A88A58;color:#E9DEC9}.circle-founder{font-size:11px;letter-spacing:.08em;color:#9E3B3B;border:1px solid #D5BD8A;padding:5px 8px;border-radius:8px;background:#F7F4EE}
+.circle-badges{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.circle-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--accent-light);background:var(--paper-warm);color:var(--brand)}.circle-badge image{width:19px;height:19px}.circle-badge.diamond{background:var(--page-bg);border-color:var(--accent-light);color:var(--danger)}.circle-badge.black{background:var(--brand-deep);border-color:var(--accent);color:var(--accent-soft)}.circle-founder{font-size:11px;letter-spacing:.08em;color:var(--danger);border:1px solid var(--accent-light);padding:5px 8px;border-radius:8px;background:var(--page-bg)}
 </style>

@@ -34,7 +34,7 @@ function switchTab(item) {
 .tabbar {
   position: fixed; bottom: 0; left: 0; right: 0;
   height: 98rpx; padding-top: 2rpx; padding-bottom: env(safe-area-inset-bottom);
-  background: #F7F4EE; border-top: 1rpx solid rgba(22,25,27,.1);
+  background: var(--page-bg); border-top: 1rpx solid rgba(22,25,27,.1);
   display: flex; z-index: 300; box-shadow: none;
 }
 
@@ -51,9 +51,9 @@ function switchTab(item) {
 .tabbar-item {
   position: relative; min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
-.tabbar-active-marker { position: absolute; top: -1rpx; width: 28rpx; height: 2rpx; background: #16191B; }
+.tabbar-active-marker { position: absolute; top: -1rpx; width: 28rpx; height: 2rpx; background: var(--ink); }
 .tabbar-icon { display: block; width: 38rpx; height: 38rpx; flex: 0 0 38rpx; object-fit: contain; object-position: center; opacity: .86; transition: opacity .48s cubic-bezier(.19, 1, .22, 1); }
-.tabbar-text { font-size: 19rpx; color: #8C877E; margin-top: 8rpx; letter-spacing: .18em; transition: color .48s cubic-bezier(.19, 1, .22, 1); }
+.tabbar-text { font-size: 19rpx; color: var(--ink-subtle); margin-top: 8rpx; letter-spacing: .18em; transition: color .48s cubic-bezier(.19, 1, .22, 1); }
 .tabbar-item.active .tabbar-icon { opacity: 1; }
-.tabbar-item.active .tabbar-text { color: #16191B; font-weight: 500; }
+.tabbar-item.active .tabbar-text { color: var(--ink); font-weight: 500; }
 </style>

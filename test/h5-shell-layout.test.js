@@ -10,8 +10,8 @@ describe('H5 固定宽屏壳层回归', () => {
   it('我的页面头像在全局深色背景覆盖下仍保留浅色姓名', () => {
     const user = fs.readFileSync(path.join(appRoot, 'src', 'pages', 'user', 'index.vue'), 'utf8')
     const avatar = user.match(/\.avatar-box\s*\{([^}]+)\}/)?.[1] || ''
-    expect(avatar).toMatch(/color:\s*#FCFBF8/)
-    expect(avatar).toMatch(/background:\s*#5A2530/)
+    expect(avatar).toMatch(/color:\s*var\(--surface\)/)
+    expect(avatar).toMatch(/background:\s*var\(--brand\)/)
   })
   it('画布应使用固定视口高度的内部滚动，不再把 fixed 元素绑到内容总高度', () => {
     expect(h5Index).toContain('--h5-shell-width: min(960px, calc(100vw - 48px))')
@@ -55,7 +55,7 @@ describe('H5 固定宽屏壳层回归', () => {
     expect(member).toContain('locked: level.rank > currentRank')
     expect(member).toContain('我的现有权益')
     expect(member).not.toContain('bridge.member.subscribe')
-    expect(user).toContain('border-left: 4rpx solid #A88A58')
+    expect(user).toContain('border-left: 4rpx solid var(--accent)')
     expect(user).toContain('.access-copy { min-width: 0;')
   })
 

@@ -143,6 +143,20 @@ describe('Maison 改版 · 色板', () => {
   // 存量违规记录在 test/maison-palette-baseline.json（按 文件|色值 计数）。
   // 只拦新增：任何文件出现基线以外的色值、或同一色值次数变多都会失败。
   // 修掉存量后运行 UPDATE_PALETTE_BASELINE=1 npx vitest run test/maison-redesign.test.js 收紧基线。
+  it('样式里的色板颜色一律引用 App.vue 的 CSS 变量，不再写死色值', async () => {
+    // 新写的样式如果直接写 #5A2530 等色板色值，这里会失败；运行 node scripts/tokenize-colors.mjs 自动替换。
+    // 范围与脚本一致：.vue 的 <style> 块和 .scss（uni.scss 的 SCSS 变量需保持真实色值，供编译期颜色运算）。
+    const { tokenizeSource } = await import('../scripts/tokenize-colors.mjs')
+    const leftovers = []
+    for (const full of walkAll(SRC)) {
+      const rel = relative(SRC, full).split(sep).join('/')
+      if (!/\.(vue|scss)$/.test(rel) || rel === 'uni.scss' || rel.startsWith('static/') || rel.startsWith('uni_modules/')) continue
+      const { count } = tokenizeSource(readFileSync(full, 'utf8'), full)
+      if (count) leftovers.push(`${rel}  ${count}`)
+    }
+    expect(leftovers).toEqual([])
+  })
+
   it('全站只使用 Maison 色板，旧色板不再回流（存量见基线，只拦新增）', () => {
     const counts = {}
     for (const full of walkAll(SRC)) {
@@ -219,16 +233,16 @@ describe('Maison 改版 · 社群模块对比度', () => {
     // 修复前：底 #5A2530 + 字 #333333，对比度约 1.3:1，文字几乎不可见。
     const post = source('pages/community/post.vue')
     const detail = source('pages/community/detail.vue')
-    expect(post).toMatch(/\.submit-btn\s*\{[^}]*background:\s*#5A2530;[^}]*color:\s*#FCFBF8;/)
-    expect(detail).toMatch(/\.send-btn text\s*\{[^}]*color:\s*#FCFBF8;/)
+    expect(post).toMatch(/\.submit-btn\s*\{[^}]*background:\s*var\(--brand\);[^}]*color:\s*var\(--surface\);/)
+    expect(detail).toMatch(/\.send-btn text\s*\{[^}]*color:\s*var\(--surface\);/)
   })
 
   it('深色头像上的首字母使用纸白', () => {
     // 社群头像底色池全为深色（酒红 / 墨 / 橄榄），首字母必须浅色。
     const index = source('pages/community/index.vue')
-    expect(index).toMatch(/\.avatar-text\s*\{[^}]*color:\s*#FCFBF8;/)
-    expect(index).toMatch(/\.hot-avatar text\s*\{[^}]*color:\s*#FCFBF8;/)
-    expect(source('pages/community/detail.vue')).toMatch(/\.avatar-text\s*\{[^}]*color:\s*#FCFBF8;/)
+    expect(index).toMatch(/\.avatar-text\s*\{[^}]*color:\s*var\(--surface\);/)
+    expect(index).toMatch(/\.hot-avatar text\s*\{[^}]*color:\s*var\(--surface\);/)
+    expect(source('pages/community/detail.vue')).toMatch(/\.avatar-text\s*\{[^}]*color:\s*var\(--surface\);/)
   })
 
   it('社群模块不再使用深灰 #333333 作文字色', () => {

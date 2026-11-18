@@ -40,14 +40,14 @@ defineEmits(['retry', 'action'])
 .state-view { width: 100%; }
 
 .error-box, .empty-box { display: flex; flex-direction: column; align-items: center; padding: 96rpx 32rpx; }
-.state-illustration { display: flex; align-items: center; justify-content: center; width: 88rpx; height: 88rpx; margin-bottom: 24rpx; border: 1rpx solid #EEE7DA; border-radius: 8rpx; color: #8C877E; background: #FCFBF8; font-size: 38rpx; font-weight: 700; line-height: 1; }
+.state-illustration { display: flex; align-items: center; justify-content: center; width: 88rpx; height: 88rpx; margin-bottom: 24rpx; border: 1rpx solid var(--surface-muted); border-radius: 8rpx; color: var(--ink-subtle); background: var(--surface); font-size: 38rpx; font-weight: 700; line-height: 1; }
 .state-illustration image { width: 42rpx; height: 42rpx; }
-.state-illustration-error { color: #9E3B3B; border-color: #EEE7DA; background: #F7F4EE; }
-.error-text, .empty-text { font-size: 27rpx; color: #8C877E; text-align: center; margin-bottom: 28rpx; }
+.state-illustration-error { color: var(--danger); border-color: var(--surface-muted); background: var(--page-bg); }
+.error-text, .empty-text { font-size: 27rpx; color: var(--ink-subtle); text-align: center; margin-bottom: 28rpx; }
 
-.retry-btn { border: 1rpx solid #EEE7DA; border-radius: 6rpx; padding: 14rpx 38rpx; background: #EEE7DA; }
-.retry-btn text { font-size: 25rpx; color: #8C877E; font-weight: 650; }
+.retry-btn { border: 1rpx solid var(--surface-muted); border-radius: 6rpx; padding: 14rpx 38rpx; background: var(--surface-muted); }
+.retry-btn text { font-size: 25rpx; color: var(--ink-subtle); font-weight: 650; }
 
-.empty-btn { background: #5a2530; border-radius: 6rpx; padding: 16rpx 42rpx; box-shadow: none; }
+.empty-btn { background: var(--brand); border-radius: 6rpx; padding: 16rpx 42rpx; box-shadow: none; }
 .empty-btn text { font-size: 26rpx; color: #FFFFFF; font-weight: 650; }
 </style>

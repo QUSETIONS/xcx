@@ -44,7 +44,7 @@ defineProps({
 .skeleton-wrap { padding: 24rpx; }
 
 .sk-shimmer {
-  background: #EEE7DA;
+  background: var(--surface-muted);
   background-size: 400% 100%;
   animation: shimmer 1.4s ease infinite;
 }
@@ -53,7 +53,7 @@ defineProps({
   100% { background-position: 0 50%; }
 }
 
-.sk-item { display: flex; align-items: center; background: #FCFBF8; border: 1rpx solid #EEE7DA; border-radius: 6rpx; padding: 24rpx; margin-bottom: 16rpx; }
+.sk-item { display: flex; align-items: center; background: var(--surface); border: 1rpx solid var(--surface-muted); border-radius: 6rpx; padding: 24rpx; margin-bottom: 16rpx; }
 .sk-avatar { width: 80rpx; height: 80rpx; border-radius: 50%; margin-right: 20rpx; flex-shrink: 0; }
 .sk-lines { flex: 1; }
 .sk-line { height: 24rpx; border-radius: 8rpx; margin-bottom: 16rpx; }
@@ -63,8 +63,8 @@ defineProps({
 .sk-line-lg { width: 80%; height: 32rpx; }
 .sk-line-full { width: 100%; }
 
-.sk-card { background: #FCFBF8; border: 1rpx solid #EEE7DA; border-radius: 6rpx; padding: 24rpx; margin-bottom: 16rpx; }
+.sk-card { background: var(--surface); border: 1rpx solid var(--surface-muted); border-radius: 6rpx; padding: 24rpx; margin-bottom: 16rpx; }
 
-.sk-detail { background: #FCFBF8; border: 1rpx solid #EEE7DA; border-radius: 6rpx; padding: 24rpx; }
+.sk-detail { background: var(--surface); border: 1rpx solid var(--surface-muted); border-radius: 6rpx; padding: 24rpx; }
 .sk-block { width: 100%; height: 240rpx; border-radius: 6rpx; margin-bottom: 24rpx; }
 </style>

@@ -31,8 +31,8 @@ describe('Agent 渐进式行动界面', () => {
 
   it('团队结果卡在窄屏下给联系操作完整宽度，并保持按钮文字高对比', () => {
     expect(source).toContain('min-width: 132px;')
-    expect(source).toContain('background: #f0e5df;')
-    expect(source).toContain('color: #5A2530 !important;')
+    expect(source).toContain('background: var(--paper-rose-deep);')
+    expect(source).toContain('color: var(--brand) !important;')
     expect(source).toContain('@media (max-width: 700px)')
     expect(source).toContain('.agent-page.brief-page .team-contact { width: 100%; min-width: 0; }')
   })

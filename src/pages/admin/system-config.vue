@@ -144,31 +144,31 @@ function defaultConfig() {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding: 24rpx 24rpx 120rpx; box-sizing: border-box; background: #F7F4EE; }
+.page { min-height: 100vh; padding: 24rpx 24rpx 120rpx; box-sizing: border-box; background: var(--page-bg); }
 .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22rpx; }
-.title { display: block; color: #16191B; font-size: 38rpx; font-weight: 600; }
-.subtitle { display: block; margin-top: 8rpx; color: #8C877E; font-size: 22rpx; }
-.status-dot { display: flex; align-items: center; gap: 8rpx; padding: 8rpx 12rpx; border-radius: 8rpx; color: #526153; background: rgba(82, 97, 83, .1); font-size: 20rpx; }
-.status-dot text { width: 10rpx; height: 10rpx; border-radius: 50%; background: #526153; }
-.loading-card, .section-card { border-radius: 8rpx; background: #FCFBF8; box-shadow: none; }
-.loading-card { padding: 50rpx 24rpx; color: #8C877E; text-align: center; font-size: 26rpx; }
+.title { display: block; color: var(--ink); font-size: 38rpx; font-weight: 600; }
+.subtitle { display: block; margin-top: 8rpx; color: var(--ink-subtle); font-size: 22rpx; }
+.status-dot { display: flex; align-items: center; gap: 8rpx; padding: 8rpx 12rpx; border-radius: 8rpx; color: var(--olive); background: rgba(82, 97, 83, .1); font-size: 20rpx; }
+.status-dot text { width: 10rpx; height: 10rpx; border-radius: 50%; background: var(--olive); }
+.loading-card, .section-card { border-radius: 8rpx; background: var(--surface); box-shadow: none; }
+.loading-card { padding: 50rpx 24rpx; color: var(--ink-subtle); text-align: center; font-size: 26rpx; }
 .section-card { margin-bottom: 18rpx; padding: 24rpx; }
-.section-title { display: block; color: #16191B; font-size: 29rpx; font-weight: 700; }
-.section-desc { display: block; margin-top: 7rpx; color: #8C877E; font-size: 21rpx; line-height: 1.5; }
+.section-title { display: block; color: var(--ink); font-size: 29rpx; font-weight: 700; }
+.section-desc { display: block; margin-top: 7rpx; color: var(--ink-subtle); font-size: 21rpx; line-height: 1.5; }
 .field { margin-top: 22rpx; }
 .field-row { display: flex; gap: 20rpx; }
 .field.half { flex: 1; min-width: 0; }
-.field-label { display: block; margin-bottom: 9rpx; color: #5E6264; font-size: 23rpx; }
-.field-input { width: 100%; padding: 16rpx; box-sizing: border-box; border: 1rpx solid #EEE7DA; border-radius: 6rpx; color: #16191B; background: #FCFBF8; font-size: 25rpx; }
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 20rpx 0; border-bottom: 1rpx solid #F6F2EA; }
+.field-label { display: block; margin-bottom: 9rpx; color: var(--ink-soft); font-size: 23rpx; }
+.field-input { width: 100%; padding: 16rpx; box-sizing: border-box; border: 1rpx solid var(--surface-muted); border-radius: 6rpx; color: var(--ink); background: var(--surface); font-size: 25rpx; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 20rpx 0; border-bottom: 1rpx solid var(--paper-warm); }
 .switch-row.no-border { border-bottom: 0; padding-bottom: 0; }
 .switch-copy { flex: 1; min-width: 0; }
 .switch-label, .switch-desc { display: block; }
-.switch-label { color: #16191B; font-size: 25rpx; }
-.switch-desc { margin-top: 5rpx; color: #999488; font-size: 20rpx; }
+.switch-label { color: var(--ink); font-size: 25rpx; }
+.switch-desc { margin-top: 5rpx; color: var(--ink-muted); font-size: 20rpx; }
 .save-bar { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-top: 24rpx; }
-.save-hint { flex: 1; color: #999488; font-size: 20rpx; line-height: 1.4; }
-.save-btn { padding: 18rpx 32rpx; border-radius: 6rpx; color: #FFFFFF; background: #5A2530; font-size: 25rpx; font-weight: 700; }
+.save-hint { flex: 1; color: var(--ink-muted); font-size: 20rpx; line-height: 1.4; }
+.save-btn { padding: 18rpx 32rpx; border-radius: 6rpx; color: #FFFFFF; background: var(--brand); font-size: 25rpx; font-weight: 700; }
 .save-btn.disabled { opacity: .55; }
 
 /* 配置页的状态、开关和保存条在小屏自动收缩，说明文字不会挤出卡片。 */

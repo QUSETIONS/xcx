@@ -48,16 +48,16 @@ onUnmounted(()=>{alive=false;resetTilt();observer?.disconnect();if(media?.remove
 </script>
 
 <style scoped>
-.membership-pass.tier-card,.membership-pass.tier-card.gold,.membership-pass.tier-card.diamond,.membership-pass.tier-card.black{padding:0;margin:0;min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;animation:none;color:#5A2530;isolation:auto}
+.membership-pass.tier-card,.membership-pass.tier-card.gold,.membership-pass.tier-card.diamond,.membership-pass.tier-card.black{padding:0;margin:0;min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;animation:none;color:var(--brand);isolation:auto}
 .pass-physical{position:relative;width:100%;aspect-ratio:1.586;min-height:180px;perspective:1000px;animation:pass-deal .8s cubic-bezier(.16,1,.3,1) backwards}
 .pass-tilt,.pass-flipper{position:absolute;inset:0;transform-style:preserve-3d}
 .pass-tilt{transform:rotateX(var(--pass-rx,0deg)) rotateY(var(--pass-ry,0deg));transition:transform .2s cubic-bezier(.22,1,.36,1)}
 .is-interacting .pass-tilt{will-change:transform}
 .pass-flipper{transition:transform .68s cubic-bezier(.22,1,.36,1)}
 .is-flipped .pass-flipper{transform:rotateY(180deg)}
-.pass-face{position:absolute;inset:0;box-sizing:border-box;padding:20px 22px;border-radius:20px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 1px #FFFFFF99,inset 0 -2px #A47B4255,0 15px 26px #5A253016;border:1px solid #A88A5899;background:linear-gradient(125deg,#E9DEC9,#D5BD8A 55%,#F6F2EA);color:#3E1922;text-align:left}
-.diamond .pass-face{background:linear-gradient(115deg,#FCFBF8,#EFE2DD 57%,#F6F2EA);border-color:#D5BD8A;color:#5A2530}
-.black .pass-face{background:radial-gradient(ellipse at 100% 0,#5A253088,transparent 65%),linear-gradient(120deg,#16191B,#3E1922);border-color:#A88A58;color:#E9DEC9;box-shadow:inset 0 1px #D5BD8A55,inset 0 -2px #16191B,0 15px 26px #16191B22}
+.pass-face{position:absolute;inset:0;box-sizing:border-box;padding:20px 22px;border-radius:20px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 1px #FFFFFF99,inset 0 -2px #A47B4255,0 15px 26px #5A253016;border:1px solid #A88A5899;background:linear-gradient(125deg,var(--accent-soft),var(--accent-light) 55%,var(--paper-warm));color:var(--brand-deep);text-align:left}
+.diamond .pass-face{background:linear-gradient(115deg,var(--surface),var(--brand-soft) 57%,var(--paper-warm));border-color:var(--accent-light);color:var(--brand)}
+.black .pass-face{background:radial-gradient(ellipse at 100% 0,#5A253088,transparent 65%),linear-gradient(120deg,var(--ink),var(--brand-deep));border-color:var(--accent);color:var(--accent-soft);box-shadow:inset 0 1px #D5BD8A55,inset 0 -2px var(--ink),0 15px 26px #16191B22}
 .pass-frame{position:absolute;inset:8px;border:1px solid #A47B4244;border-radius:13px;pointer-events:none}
 .diamond .pass-frame{border-color:#A88A582D}.black .pass-frame{border-color:#D5BD8A33}
 .pass-issuer{display:flex;align-items:center;gap:8px;position:relative;z-index:2;line-height:1.3;font-size:11px;letter-spacing:2px}
@@ -69,7 +69,7 @@ onUnmounted(()=>{alive=false;resetTilt();observer?.disconnect();if(media?.remove
 .pass-grade{display:block;font-size:12px;letter-spacing:4px;margin-top:7px;line-height:1.5;opacity:.8}
 .pass-emboss{position:absolute;right:22px;top:52px;font-size:118px;line-height:1;font-family:Georgia,'Times New Roman',serif;font-weight:400;color:#A47B421C;text-shadow:1px 1px #FFFFFF66,-1px -1px #A47B4222;pointer-events:none;transform:translateX(calc((var(--pass-lx,50%) - 50%) * .08))}
 .diamond .pass-emboss{color:#5A253012;text-shadow:1px 1px #FFFFFFCC,-1px -1px #A88A5833}
-.black .pass-emboss{color:#D5BD8A16;text-shadow:1px 1px #D5BD8A33,-1px -1px #16191B}
+.black .pass-emboss{color:#D5BD8A16;text-shadow:1px 1px #D5BD8A33,-1px -1px var(--ink)}
 .pass-bottom{position:absolute;left:22px;right:22px;bottom:20px;display:flex;align-items:center;justify-content:space-between;font-size:10px;line-height:1.5;letter-spacing:2px;z-index:2;opacity:.85}
 .pass-bottom text:last-child{letter-spacing:0;font-size:12px}
 .pass-facets{position:absolute;inset:0;pointer-events:none;opacity:.7}
@@ -87,18 +87,18 @@ onUnmounted(()=>{alive=false;resetTilt();observer?.disconnect();if(media?.remove
 .is-interacting .pass-hotspot{opacity:.65}.black.is-interacting .pass-hotspot{opacity:.24}
 .pass-touch-area{position:absolute;inset:0;height:100%;width:100%;padding:0;margin:0;min-height:0;border:0;border-radius:20px;background:transparent;z-index:5;touch-action:pan-y;cursor:pointer}
 .pass-touch-area::after,.pass-motion-control::after{border:0}
-.pass-touch-area:focus-visible{outline:2px solid #A47B42;outline-offset:5px}
+.pass-touch-area:focus-visible{outline:2px solid var(--warning);outline-offset:5px}
 .pass-back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;gap:8px}
 .back-brand{font-size:11px;letter-spacing:2px;line-height:1.5;opacity:.75}.back-title{font-size:25px;line-height:1.3;font-weight:600}.back-description{font-size:13px;line-height:1.7;opacity:.85}.membership-pass .back-price.tier-price{font-size:15px;line-height:1.6;margin:0;font-weight:600;display:block}.back-note{font-size:11px;line-height:1.6;opacity:.75}.back-return{font-size:11px;line-height:1.5;margin-top:2px;opacity:.75}
-.pass-caption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;line-height:1.6;color:#8C877E;padding:7px 2px 2px}
-.pass-motion-control{margin:0;padding:8px 0 8px 10px;min-height:44px;background:transparent;color:#5A2530;font-size:12px;line-height:1.6;border:0;white-space:nowrap}
+.pass-caption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;line-height:1.6;color:var(--ink-subtle);padding:7px 2px 2px}
+.pass-motion-control{margin:0;padding:8px 0 8px 10px;min-height:44px;background:transparent;color:var(--brand);font-size:12px;line-height:1.6;border:0;white-space:nowrap}
 .pass-motion-control[disabled]{opacity:.7}
-.pass-details{border:1px solid #E9DEC9;border-radius:16px;padding:20px;background:#FFFFFF;box-sizing:border-box}
-.details-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:17px;line-height:1.5;font-weight:600;color:#5A2530}
-.details-mark{font-size:10px;letter-spacing:2px;color:#A47B42;font-weight:400}
-.membership-pass .tier-benefit{display:flex;align-items:flex-start;gap:10px;color:#5E6264;font-size:16px;line-height:1.8;margin:7px 0}
-.benefit-dot{width:4px;height:4px;background:#A88A58;transform:rotate(45deg);margin-top:12px;flex-shrink:0}
-.pass-details-foot{border-top:1px solid #EEE7DA;margin-top:15px;padding-top:13px}.details-price{display:block;font-size:15px;font-weight:600;line-height:1.6;color:#5A2530}.details-scope{display:block;font-size:12px;line-height:1.8;color:#8C877E;margin-top:5px}
+.pass-details{border:1px solid var(--accent-soft);border-radius:16px;padding:20px;background:#FFFFFF;box-sizing:border-box}
+.details-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:17px;line-height:1.5;font-weight:600;color:var(--brand)}
+.details-mark{font-size:10px;letter-spacing:2px;color:var(--warning);font-weight:400}
+.membership-pass .tier-benefit{display:flex;align-items:flex-start;gap:10px;color:var(--ink-soft);font-size:16px;line-height:1.8;margin:7px 0}
+.benefit-dot{width:4px;height:4px;background:var(--accent);transform:rotate(45deg);margin-top:12px;flex-shrink:0}
+.pass-details-foot{border-top:1px solid var(--surface-muted);margin-top:15px;padding-top:13px}.details-price{display:block;font-size:15px;font-weight:600;line-height:1.6;color:var(--brand)}.details-scope{display:block;font-size:12px;line-height:1.8;color:var(--ink-subtle);margin-top:5px}
 .motion-paused .pass-sweep,.is-flipped .pass-sweep{animation-play-state:paused}.motion-paused .pass-tilt{transition:none}
 @keyframes pass-foil-sweep{0%,15%{transform:translateX(-100%)}48%,100%{transform:translateX(100%)}}
 @keyframes pass-deal{from{opacity:.55;transform:translateY(18px) rotateY(-18deg) rotateZ(-2deg) scale(.96)}to{opacity:1;transform:none}}

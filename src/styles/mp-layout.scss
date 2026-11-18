@@ -32,7 +32,7 @@
 .page.demand-page .filter-item { min-height: 88rpx; padding: 12rpx 8rpx; box-sizing: border-box; font-size: 24rpx; }
 .page.demand-page .saved-toolbar { margin-bottom: 12rpx; padding: 10rpx 14rpx; flex-shrink: 0; }
 .page.demand-page .saved-toolbar-desc { display: none; }
-.page.demand-page .mp-filter-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 88rpx; margin: 0 0 12rpx; padding: 12rpx 4rpx; box-sizing: border-box; flex-shrink: 0; border: 0; background: transparent; color: #5A2530; font-size: 25rpx; text-align: left; }
+.page.demand-page .mp-filter-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 88rpx; margin: 0 0 12rpx; padding: 12rpx 4rpx; box-sizing: border-box; flex-shrink: 0; border: 0; background: transparent; color: var(--brand); font-size: 25rpx; text-align: left; }
 .page.demand-page .mp-filter-toggle::after { border: 0; }
 .page.demand-page .advanced-filters { max-height: 280rpx; flex-shrink: 0; }
 .page.demand-page .list-scroll { flex: 1; min-height: 0; padding-bottom: 104rpx; box-sizing: border-box; }
@@ -71,5 +71,5 @@
 .login-page.login-page .auth-card { padding: 24rpx; }
 .login-page.login-page .field-input { min-height: 88rpx; font-size: 30rpx; }
 
-.page.network-page .topbar { display:block; }.page.network-page .topbar-actions { margin-top:18rpx; justify-content:flex-start; }.page.network-page .top-action text { font-size:28rpx; color:#5A2530; }.page.network-page .top-action { min-height:88rpx; padding:0 16rpx; }
+.page.network-page .topbar { display:block; }.page.network-page .topbar-actions { margin-top:18rpx; justify-content:flex-start; }.page.network-page .top-action text { font-size:28rpx; color:var(--brand); }.page.network-page .top-action { min-height:88rpx; padding:0 16rpx; }
 .home.home { padding-bottom:200rpx; }.page.network-page .network-content { padding-bottom:200rpx; }.page.account-page { padding-bottom:200rpx; }.information-page.information-page { padding-bottom:200rpx; }

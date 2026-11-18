@@ -111,20 +111,20 @@ async function save() {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; padding: 24rpx 24rpx 150rpx; background: #F7F4EE; }
-.form-card { margin-bottom: 14rpx; padding: 22rpx; border-radius: 6rpx; background: #FCFBF8; box-shadow: none; }
-.form-label { display: block; margin-bottom: 12rpx; color: #16191B; font-size: 27rpx; font-weight: 700; }
-.form-help { color: #8C877E; font-size: 22rpx; }
-.form-input, .form-textarea { width: 100%; box-sizing: border-box; padding: 12rpx 0; color: #16191B; font-size: 28rpx; border-bottom: 1rpx solid #F6F2EA; }
+.page { min-height: 100vh; padding: 24rpx 24rpx 150rpx; background: var(--page-bg); }
+.form-card { margin-bottom: 14rpx; padding: 22rpx; border-radius: 6rpx; background: var(--surface); box-shadow: none; }
+.form-label { display: block; margin-bottom: 12rpx; color: var(--ink); font-size: 27rpx; font-weight: 700; }
+.form-help { color: var(--ink-subtle); font-size: 22rpx; }
+.form-input, .form-textarea { width: 100%; box-sizing: border-box; padding: 12rpx 0; color: var(--ink); font-size: 28rpx; border-bottom: 1rpx solid var(--paper-warm); }
 .form-textarea { min-height: 180rpx; border: 0; }
-.select-row { display: flex; justify-content: space-between; align-items: center; padding: 12rpx 0; color: #5E6264; font-size: 28rpx; }
-.select-row text:last-child { color: #A39E94; font-size: 38rpx; }
+.select-row { display: flex; justify-content: space-between; align-items: center; padding: 12rpx 0; color: var(--ink-soft); font-size: 28rpx; }
+.select-row text:last-child { color: var(--ink-faint); font-size: 38rpx; }
 .two-col { display: flex; gap: 20rpx; }
 .field-col { flex: 1; min-width: 0; }
 .switch-card { display: flex; justify-content: space-between; align-items: center; }
 .switch-card .form-label { margin-bottom: 6rpx; }
-.bottom-bar { position: fixed; right: 0; bottom: 0; left: 0; padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom)); background: #FCFBF8; box-shadow: none; }
-.save-btn { padding: 22rpx; border-radius: 8rpx; color: #FFFFFF; text-align: center; background: #5A2530; font-size: 28rpx; font-weight: 700; }
+.bottom-bar { position: fixed; right: 0; bottom: 0; left: 0; padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom)); background: var(--surface); box-shadow: none; }
+.save-btn { padding: 22rpx; border-radius: 8rpx; color: #FFFFFF; text-align: center; background: var(--brand); font-size: 28rpx; font-weight: 700; }
 /* Overflow guard: admin forms stay inside the H5 shell and preserve the switch/arrow columns. */
 .page,
 .form-card,

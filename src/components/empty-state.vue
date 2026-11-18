@@ -20,9 +20,9 @@ defineEmits(['action'])
 
 <style scoped>
 .empty-wrap { display: flex; flex-direction: column; align-items: center; padding: 96rpx 32rpx; }
-.empty-icon { display: flex; align-items: center; justify-content: center; width: 80rpx; height: 80rpx; margin-bottom: 20rpx; border: 1rpx solid #EEE7DA; border-radius: 6rpx; color: #5a2530; background: #F6F2EA; font-size: 34rpx; font-weight: 700; line-height: 1; }
+.empty-icon { display: flex; align-items: center; justify-content: center; width: 80rpx; height: 80rpx; margin-bottom: 20rpx; border: 1rpx solid var(--surface-muted); border-radius: 6rpx; color: var(--brand); background: var(--paper-warm); font-size: 34rpx; font-weight: 700; line-height: 1; }
 .empty-icon image { width: 40rpx; height: 40rpx; }
-.empty-text { font-size: 27rpx; color: #5E6264; text-align: center; margin-bottom: 24rpx; }
-.empty-action { background: #5a2530; border-radius: 8rpx; padding: 14rpx 34rpx; box-shadow: none; }
+.empty-text { font-size: 27rpx; color: var(--ink-soft); text-align: center; margin-bottom: 24rpx; }
+.empty-action { background: var(--brand); border-radius: 8rpx; padding: 14rpx 34rpx; box-shadow: none; }
 .empty-action text { font-size: 26rpx; color: #FFFFFF; font-weight: 650; }
 </style>

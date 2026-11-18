@@ -109,11 +109,16 @@ describe('AI 小助手组件与页面接线', () => {
     expect(component).toContain('@media (prefers-reduced-motion: reduce)')
   })
 
-  it('样式不使用小程序不支持的通配选择器，也不依赖 #app 上的变量', () => {
+  it('样式不使用小程序不支持的通配选择器，颜色只用 App.vue 在 page 上定义的色板变量', () => {
     // 先去掉注释，否则注释结尾的 “ */” 会被误判成通配选择器。
     const style = (component.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [null, ''])[1].replace(/\/\*[\s\S]*?\*\//g, '')
     expect(style).not.toMatch(/(^|[\s,{])\*/m)
-    expect(style).not.toContain('var(--')
+    // 色板变量定义在 page 上（H5 编译为 body 与 uni-page-body，小程序为每个页面根节点），
+    // CSS 变量会继承进小程序自定义组件（与 Vant Weapp 在 page 上定义主题变量的做法相同）。
+    // 只允许引用这些全站变量，不能依赖某个页面或 #app 局部定义的变量。
+    const appVue = read('src/App.vue')
+    const defined = new Set([...appVue.matchAll(/^\s*--([a-z0-9-]+)\s*:/gm)].map((match) => match[1]))
+    for (const [, name] of style.matchAll(/var\(--([a-z0-9-]+)/g)) expect(defined.has(name), name).toBe(true)
   })
 
   it('长等待计时器在状态变化和卸载时清理', () => {

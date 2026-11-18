@@ -58,6 +58,14 @@ page {
   --navy: #16191B;
   --navy-soft: #DFE6E6;
   --olive: #526153;
+  /* 色板中其余常用色：墨色梯度的中间两级、纸面的暖色与玫瑰色、语义色（见 test/maison-redesign.test.js 的 PALETTE）。 */
+  --ink-subtle: #8C877E;
+  --ink-faint: #A39E94;
+  --paper-warm: #F6F2EA;
+  --paper-rose: #F2E7DF;
+  --paper-rose-deep: #F0E5DF;
+  --danger: #9E3B3B;
+  --warning: #A47B42;
   --page-gutter: 24rpx;
   --tabbar-height: 110rpx;
   background: var(--page-bg);
@@ -119,7 +127,7 @@ image {
     box-shadow: none;
   }
 
-  body { background: #EEE7DA; }
+  body { background: var(--surface-muted); }
 
   #app .uni-page-head,
   #app .uni-page-head-hd,
@@ -198,14 +206,14 @@ image {
 .uni-tabbar-bottom .uni-tabbar { border-top: 1px solid rgba(22, 25, 27, .13); box-shadow: none; }
 /* #endif */
 
-#app { background: #F6F2EA; }
+#app { background: var(--paper-warm); }
 
 button {
   padding: 0; margin: 0; background: transparent; border: none; border-radius: 0; line-height: inherit;
 }
 button::after { display: none; }
 
-input::placeholder, textarea::placeholder { color: #A39E94; }
+input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 
 .surface-card {
   border: 1rpx solid var(--line);
@@ -256,7 +264,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   padding: 0 28rpx;
   border: 1rpx solid var(--brand);
   border-radius: 8rpx;
-  color: #FCFBF8;
+  color: var(--surface);
   background: var(--brand);
   font-size: 24rpx;
   line-height: 76rpx;
@@ -345,7 +353,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 #app .home .search-input { color: var(--ink); }
 #app .home .search-placeholder,
-#app .home .search-hint { color: var(--text-placeholder, #A39E94); }
+#app .home .search-hint { color: var(--text-placeholder, var(--ink-faint)); }
 #app .home .home-intro { padding: 0 0 28rpx; }
 #app .home .home-intro-title { font-size: 48rpx; line-height: 1.14; }
 #app .home .home-intro-caption { color: var(--ink-soft); }
@@ -364,7 +372,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .todo-icon {
   border-radius: 8rpx;
   color: var(--brand);
-  background: var(--bg-tertiary, #F6F2EA);
+  background: var(--bg-tertiary, var(--paper-warm));
   box-shadow: none;
 }
 #app .home .home-action-primary { color: var(--surface); background: var(--brand); }
@@ -448,7 +456,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .section-link { color: var(--brand); }
 #app .home .agent-team-action { border: 1rpx solid var(--brand); border-radius: 6rpx; color: var(--brand); background: transparent; }
 #app .home .agent-team-avatar,
-#app .home .agent-recommendation-score { border-radius: 6rpx; color: var(--surface); background: var(--secondary, #5E6264); }
+#app .home .agent-recommendation-score { border-radius: 6rpx; color: var(--surface); background: var(--secondary, var(--ink-soft)); }
 
 /* Agent：聊天是工作台，结果卡只在有足够信息后出现。 */
 #app .agent-page {
@@ -496,21 +504,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .agent-page .result-confidence,
 #app .agent-page .match-section-count,
 #app .agent-page .continue-button { color: var(--brand); }
-#app .agent-page .result-meter { border-radius: 0; background: var(--bg-tertiary, #F6F2EA); }
+#app .agent-page .result-meter { border-radius: 0; background: var(--bg-tertiary, var(--paper-warm)); }
 #app .agent-page .result-meter-fill { border-radius: 0; background: var(--brand); }
 #app .agent-page .result-facts view,
-#app .agent-page .demand-match-card { border-radius: 6rpx; background: var(--bg-tertiary, #F6F2EA); }
+#app .agent-page .demand-match-card { border-radius: 6rpx; background: var(--bg-tertiary, var(--paper-warm)); }
 #app .agent-page .result-facts view text:first-child,
 #app .agent-page .result-missing,
 #app .agent-page .questions-title { color: var(--ink-muted); }
 #app .agent-page .result-tags text,
-#app .agent-page .question-chip { border-radius: 5rpx; color: var(--brand); background: var(--brand-soft, #F0E5DF); }
+#app .agent-page .question-chip { border-radius: 5rpx; color: var(--brand); background: var(--brand-soft, var(--paper-rose-deep)); }
 #app .agent-page .conversation-state { border-color: rgba(82, 97, 83, .18); border-radius: 7rpx; background: rgba(82, 97, 83, .07); }
 #app .agent-page .conversation-state.ready .conversation-state-title { color: var(--olive); }
 #app .agent-page .editor-submit,
 #app .agent-page .apply-button,
 #app .agent-page .invite-button { border-radius: 6rpx; background: var(--brand); }
-#app .agent-page .team-match-card { border-color: var(--line-soft); border-radius: 7rpx; background: var(--bg-secondary, #FCFBF8); }
+#app .agent-page .team-match-card { border-color: var(--line-soft); border-radius: 7rpx; background: var(--bg-secondary, var(--surface)); }
 #app .agent-page .team-avatar { border-radius: 6rpx; background: var(--secondary); }
 #app .agent-page .team-score { color: var(--olive); }
 #app .agent-page .team-contact { min-width: 138rpx; border-radius: 6rpx; background: var(--brand); }
@@ -518,7 +526,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .agent-page .composer { border-color: var(--line-soft); background: var(--surface); }
 #app .agent-page .quick-prompt,
 #app .agent-page .attach-trigger { border-color: var(--line); border-radius: 6rpx; color: var(--brand); background: transparent; }
-#app .agent-page .composer-input { border-color: var(--line); border-radius: 7rpx; color: var(--ink); background: var(--bg-secondary, #FCFBF8); }
+#app .agent-page .composer-input { border-color: var(--line); border-radius: 7rpx; color: var(--ink); background: var(--bg-secondary, var(--surface)); }
 #app .agent-page .send-button.active { border-radius: 6rpx; background: var(--brand); }
 
 /* 人脉圈：关系页使用目录式列表，让人、社群、分会有清楚的入口。 */
@@ -554,7 +562,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   background: var(--surface);
   box-shadow: none;
 }
-#app .page .main-tab.active { border-color: var(--brand); color: var(--brand); background: var(--brand-soft, #F0E5DF); }
+#app .page .main-tab.active { border-color: var(--brand); color: var(--brand); background: var(--brand-soft, var(--paper-rose-deep)); }
 #app .page .person-name,
 #app .page .group-name,
 #app .page .section-title { color: var(--ink); }
@@ -567,7 +575,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .follow-button,
 #app .page .group-action { border-radius: 6rpx; color: var(--brand); background: transparent; }
 #app .page .follow-button { border-color: var(--brand); }
-#app .page .follow-button.following { border-color: var(--line); color: var(--ink-muted); background: var(--bg-tertiary, #F6F2EA); }
+#app .page .follow-button.following { border-color: var(--line); color: var(--ink-muted); background: var(--bg-tertiary, var(--paper-warm)); }
 #app .page .interaction-note { border-color: rgba(168, 138, 88, .28); border-radius: 7rpx; background: rgba(168, 138, 88, .10); }
 
 /* 个人中心：从“积分/优惠卡片”切成安静、可继续完成的账户页。 */
@@ -585,7 +593,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   box-shadow: none;
 }
 #app .page .profile-completion-icon,
-#app .page .provider-entry-icon { border-radius: 7rpx; color: var(--brand); background: var(--brand-soft, #F0E5DF); }
+#app .page .provider-entry-icon { border-radius: 7rpx; color: var(--brand); background: var(--brand-soft, var(--paper-rose-deep)); }
 #app .page .credit-card {
   border-radius: 8rpx;
   background: var(--ink);
@@ -595,20 +603,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .provider-entry-action,
 #app .page .stat-num { color: var(--brand); }
 #app .page .network-entry { border: 1rpx solid var(--line); border-left: 3rpx solid var(--brand); border-radius: 8rpx; background: var(--surface); box-shadow: none; }
-#app .page .network-entry-icon { border-radius: 7rpx; background: var(--brand-soft, #F0E5DF); }
+#app .page .network-entry-icon { border-radius: 7rpx; background: var(--brand-soft, var(--paper-rose-deep)); }
 #app .page .network-entry-icon image { filter: none; opacity: .82; }
 #app .page .network-entry-title { color: var(--ink); }
 #app .page .network-entry-desc,
 #app .page .network-entry-stats text:last-child { color: var(--ink-muted); }
 #app .page .network-entry-stats text:first-child,
 #app .page .network-entry-arrow { color: var(--brand); }
-#app .page .menu-icon-box { border-radius: 7rpx; background: var(--bg-tertiary, #F6F2EA); }
+#app .page .menu-icon-box { border-radius: 7rpx; background: var(--bg-tertiary, var(--paper-warm)); }
 #app .page .menu-color-0,
 #app .page .menu-color-1,
 #app .page .menu-color-2,
 #app .page .menu-color-3,
 #app .page .menu-color-4,
-#app .page .menu-color-5 { background: var(--bg-tertiary, #F6F2EA); }
+#app .page .menu-color-5 { background: var(--bg-tertiary, var(--paper-warm)); }
 #app .page .menu-label,
 #app .page .dc-desc,
 #app .page .admin-desc { color: var(--ink-muted); }
@@ -621,7 +629,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .chat-page .direct-kicker { color: var(--ink-muted); }
 #app .chat-page .direct-title { color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 500; }
 #app .chat-page .direct-status { border-radius: 5rpx; color: var(--olive); background: rgba(82, 97, 83, .10); }
-#app .chat-page .time-divider text { border-radius: 4rpx; color: var(--ink-muted); background: var(--bg-tertiary, #F6F2EA); }
+#app .chat-page .time-divider text { border-radius: 4rpx; color: var(--ink-muted); background: var(--bg-tertiary, var(--paper-warm)); }
 #app .chat-page .avatar { border-radius: 7rpx; background: var(--secondary); }
 #app .chat-page .user-avatar { background: var(--brand); }
 #app .chat-page .bubble { border-radius: 9rpx; box-shadow: none; }
@@ -629,7 +637,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .chat-page .bubble.user { color: var(--surface); background: var(--brand); }
 #app .chat-page .quick-item,
 #app .chat-page .attach-trigger { border-color: var(--line); border-radius: 6rpx; color: var(--brand); background: transparent; }
-#app .chat-page .msg-input { border-color: var(--line); border-radius: 7rpx; color: var(--ink); background: var(--bg-secondary, #FCFBF8); }
+#app .chat-page .msg-input { border-color: var(--line); border-radius: 7rpx; color: var(--ink); background: var(--bg-secondary, var(--surface)); }
 #app .chat-page .send-btn.active { border-radius: 6rpx; background: var(--brand); }
 #app .chat-page .service-action-panel { border-color: rgba(168, 138, 88, .28); border-radius: 7rpx; background: rgba(168, 138, 88, .10); }
 #app .chat-page .service-action { border-color: rgba(168, 138, 88, .40); border-radius: 5rpx; color: var(--secondary); background: transparent; }
@@ -938,11 +946,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app .home .brand-name {
-  color: #16191b;
+  color: var(--ink);
   letter-spacing: .42em;
 }
 
-#app .home .brand-caption { color: #8c877e; }
+#app .home .brand-caption { color: var(--ink-subtle); }
 #app .home .masthead-link { color: var(--ink-soft); }
 #app .home .masthead-link:active { color: var(--brand); }
 
@@ -1018,7 +1026,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home .promo-arrow { color: var(--brand); }
 
 #app .home .brief-launcher {
-  border-top-color: #16191b;
+  border-top-color: var(--ink);
   border-bottom-color: transparent;
 }
 
@@ -1757,7 +1765,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .home {
   padding-right: 28rpx;
   padding-left: 28rpx;
-  background: #F7F4EE;
+  background: var(--page-bg);
 }
 
 #app .home .editorial-hero {
@@ -1771,7 +1779,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   height: 346rpx;
   margin-top: 18rpx;
   overflow: hidden;
-  background: #EEE7DA;
+  background: var(--surface-muted);
 }
 
 #app .home .editorial-hero-seal {
@@ -1785,20 +1793,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 #app .home .editorial-hero-copy { position: relative; z-index: 1; margin-top: 34rpx; }
-#app .home .editorial-hero-title { margin-top: 0; color: #16191B; font-size: 50rpx; }
-#app .home .editorial-hero-desc { color: #5E6264; }
+#app .home .editorial-hero-title { margin-top: 0; color: var(--ink); font-size: 50rpx; }
+#app .home .editorial-hero-desc { color: var(--ink-soft); }
 #app .home .editorial-primary,
 #app .home .brief-launcher-primary {
-  border-color: #5A2530;
+  border-color: var(--brand);
   border-radius: 5rpx;
-  color: #FCFBF8;
-  background: #5A2530;
+  color: var(--surface);
+  background: var(--brand);
 }
 #app .home .editorial-primary:active,
-#app .home .brief-launcher-primary:active { background: #3E1922; }
+#app .home .brief-launcher-primary:active { background: var(--brand-deep); }
 #app .home .brief-launcher-input { border-color: rgba(22, 25, 27, .16); border-radius: 0; background: transparent; }
-#app .home .home-loading-screen { background: #F7F4EE; }
-#app .home .home-loading-progress-fill { background: #5A2530; }
+#app .home .home-loading-screen { background: var(--page-bg); }
+#app .home .home-loading-progress-fill { background: var(--brand); }
 
 @media (max-width: 420px) {
   #app .home .editorial-hero-visual { height: 316rpx; }
@@ -1817,7 +1825,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .friends-page {
   overflow-x: hidden;
   color: var(--ink);
-  background: #F7F4EE !important;
+  background: var(--page-bg) !important;
 }
 
 #app .message-page .header {
@@ -1846,7 +1854,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 #app .message-page .subscribe-btn {
   border-color: rgba(90, 37, 48, .24);
-  color: #5A2530;
+  color: var(--brand);
   background: rgba(90, 37, 48, .035);
 }
 
@@ -1859,7 +1867,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .message-page .tab-item { min-height: 54rpx; padding-right: 0; padding-left: 0; }
 #app .message-page .list-scroll { padding-right: 28rpx; padding-left: 28rpx; }
 #app .message-page .msg-item { margin-bottom: 0; padding: 21rpx 0; border-top: 0; border-bottom: 1rpx solid var(--line-soft); background: transparent; }
-#app .message-page .msg-item.unread { padding-left: 14rpx; border-left: 2rpx solid #5A2530; background: rgba(90, 37, 48, .035); }
+#app .message-page .msg-item.unread { padding-left: 14rpx; border-left: 2rpx solid var(--brand); background: rgba(90, 37, 48, .035); }
 #app .message-page .msg-icon-box { width: 58rpx; height: 58rpx; margin-right: 16rpx; flex-basis: 58rpx; border-color: rgba(168, 138, 88, .34); background: var(--accent-soft); }
 #app .message-page .msg-icon { width: 30rpx; height: 30rpx; }
 #app .message-page .msg-title { font-size: 24rpx; font-weight: 500; }
@@ -1867,9 +1875,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .message-page .empty { padding: 72rpx 24rpx; }
 
 #app .chat-page { min-width: 0; }
-#app .chat-page .direct-header { min-width: 0; padding: 26rpx 28rpx 24rpx; background: #FCFBF8; }
+#app .chat-page .direct-header { min-width: 0; padding: 26rpx 28rpx 24rpx; background: var(--surface); }
 #app .chat-page .direct-identity { min-width: 0; }
-#app .chat-page .direct-avatar { width: 58rpx; height: 58rpx; flex-basis: 58rpx; border-radius: 5rpx; background: #EEE7DA; }
+#app .chat-page .direct-avatar { width: 58rpx; height: 58rpx; flex-basis: 58rpx; border-radius: 5rpx; background: var(--surface-muted); }
 #app .chat-page .direct-title { min-width: 0; font-size: 32rpx; }
 #app .chat-page .direct-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #app .chat-page .direct-status { min-width: 0; max-width: 180rpx; overflow: hidden; text-overflow: ellipsis; }
@@ -1880,15 +1888,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .chat-page .avatar { width: 52rpx; height: 52rpx; flex-basis: 52rpx; border-radius: 4rpx; }
 #app .chat-page .bubble { max-width: min(510rpx, calc(100% - 68rpx)); overflow-wrap: anywhere; word-break: break-word; }
 #app .chat-page .bubble.service { margin-left: 14rpx; padding: 8rpx 0 8rpx 2rpx; }
-#app .chat-page .bubble.user { margin-right: 14rpx; padding: 14rpx 18rpx; border: 1rpx solid rgba(90, 37, 48, .32); border-radius: 5rpx; color: var(--surface); background: #5A2530; }
-#app .chat-page .user-avatar { border-color: rgba(90, 37, 48, .32); background: #5A2530; }
-#app .chat-page .user-avatar text { color: #FCFBF8; }
+#app .chat-page .bubble.user { margin-right: 14rpx; padding: 14rpx 18rpx; border: 1rpx solid rgba(90, 37, 48, .32); border-radius: 5rpx; color: var(--surface); background: var(--brand); }
+#app .chat-page .user-avatar { border-color: rgba(90, 37, 48, .32); background: var(--brand); }
+#app .chat-page .user-avatar text { color: var(--surface); }
 #app .chat-page .bubble.user .message-attachment { border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .1); }
 #app .chat-page .bubble.user .message-attachment-name,
 #app .chat-page .bubble.user .message-attachment-meta { color: rgba(252, 251, 248, .9); }
 #app .chat-page .typing { min-width: 0; }
 #app .chat-page .quick-bar,
-#app .chat-page .input-bar { padding-right: 28rpx; padding-left: 28rpx; background: #FCFBF8; }
+#app .chat-page .input-bar { padding-right: 28rpx; padding-left: 28rpx; background: var(--surface); }
 #app .chat-page .quick-bar { overflow: hidden; }
 #app .chat-page .input-row { gap: 8rpx; }
 #app .chat-page .msg-input { min-width: 0; flex: 1 1 auto; }
@@ -1902,11 +1910,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .friends-page .title { font-size: 44rpx; }
 #app .friends-page .subtitle { max-width: 480rpx; color: var(--ink-muted); }
 #app .friends-page .discover { min-width: 84rpx; min-height: 56rpx; border-color: var(--line); border-radius: 4rpx; color: var(--brand); background: var(--surface); }
-#app .friends-page .summary-card { margin-top: 28rpx; padding: 22rpx 14rpx; border-color: rgba(168, 138, 88, .52); border-radius: 6rpx; background: #16191B; }
+#app .friends-page .summary-card { margin-top: 28rpx; padding: 22rpx 14rpx; border-color: rgba(168, 138, 88, .52); border-radius: 6rpx; background: var(--ink); }
 #app .friends-page .summary-card::after { right: -76rpx; bottom: -128rpx; border-color: rgba(213, 189, 138, .2); box-shadow: 0 0 0 28rpx rgba(213, 189, 138, .055); }
 #app .friends-page .summary-label { color: rgba(252, 251, 248, .72); }
-#app .friends-page .summary-number { color: #FCFBF8; }
-#app .friends-page .summary-number.accent { color: #D5BD8A; }
+#app .friends-page .summary-number { color: var(--surface); }
+#app .friends-page .summary-number.accent { color: var(--accent-light); }
 #app .friends-page .tabs { margin-top: 28rpx; margin-bottom: 24rpx; gap: 18rpx; padding: 0; border-top-color: var(--line); border-bottom-color: var(--line); }
 #app .friends-page .tab { min-width: 124rpx; min-height: 56rpx; padding: 15rpx 0 13rpx; }
 #app .friends-page .recent-card { padding-top: 22rpx; padding-bottom: 22rpx; }
@@ -1921,7 +1929,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .friends-page .request-actions { gap: 6rpx; }
 #app .friends-page .empty { margin-top: 8rpx; padding: 68rpx 24rpx; border-color: rgba(22, 25, 27, .15); border-radius: 5rpx; background: rgba(252, 251, 248, .76); }
 #app .friends-page .empty-icon { background: var(--accent-soft); }
-#app .friends-page .empty-action { border: 1rpx solid rgba(90, 37, 48, .24); border-radius: 4rpx; color: #5A2530; background: transparent; }
+#app .friends-page .empty-action { border: 1rpx solid rgba(90, 37, 48, .24); border-radius: 4rpx; color: var(--brand); background: transparent; }
 #app .friends-page .bottom-note { align-items: flex-start; }
 
 @media (max-width: 420px) {
@@ -2178,17 +2186,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   justify-content: center;
   min-height: 84rpx;
   padding: 0 40rpx;
-  border: 1rpx solid #16191B;
+  border: 1rpx solid var(--ink);
   border-radius: 2rpx;
-  color: #FCFBF8;
-  background: #16191B;
+  color: var(--surface);
+  background: var(--ink);
   font-size: 24rpx;
   letter-spacing: .24em;
   transition: background-color .48s cubic-bezier(.19, 1, .22, 1), color .48s cubic-bezier(.19, 1, .22, 1);
 }
-#app .maison-button:active { background: #5A2530; border-color: #5A2530; }
-#app .maison-button.ghost { color: #16191B; background: transparent; }
-#app .maison-button.ghost:active { color: #FCFBF8; background: #16191B; }
+#app .maison-button:active { background: var(--brand); border-color: var(--brand); }
+#app .maison-button.ghost { color: var(--ink); background: transparent; }
+#app .maison-button.ghost:active { color: var(--surface); background: var(--ink); }
 
 /* 页面揭示：更慢、更柔的纯透明度入场，取代 .18s 的快速闪入。 */
 #app .page,
@@ -2219,7 +2227,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 /* #ifdef H5 */
 /* 原生导航：文字加字距，去掉上浮感，只留一根发丝线。 */
-.uni-tabbar-bottom .uni-tabbar { border-top: 1px solid rgba(22, 25, 27, .1); background: #F7F4EE !important; }
+.uni-tabbar-bottom .uni-tabbar { border-top: 1px solid rgba(22, 25, 27, .1); background: var(--page-bg) !important; }
 .uni-tabbar .uni-tabbar__label { letter-spacing: .14em; font-weight: 400; }
 .uni-page-head { border-bottom: 1px solid rgba(22, 25, 27, .08); }
 .uni-page-head .uni-page-head__title { font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-weight: 500 !important; letter-spacing: .12em; }
@@ -2233,7 +2241,7 @@ uni-actionsheet .uni-actionsheet__menu,
 uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
 
 @media (min-width: 561px) {
-  body { background: #EEE7DA; }
+  body { background: var(--surface-muted); }
   #app { border-left: 1px solid rgba(22, 25, 27, .06); border-right: 1px solid rgba(22, 25, 27, .06); }
 }
 /* #endif */
@@ -2296,21 +2304,21 @@ uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
   transform: translateY(-50%); content: '';
 }
 
-.guest-access { box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; padding: 48rpx 28rpx; color: #16191B; }
-.guest-kicker { display: block; font-size: 26rpx; color: #A47B42; margin-bottom: 22rpx; }
+.guest-access { box-sizing: border-box; width: 100%; max-width: 560px; margin: 0 auto; padding: 48rpx 28rpx; color: var(--ink); }
+.guest-kicker { display: block; font-size: 26rpx; color: var(--warning); margin-bottom: 22rpx; }
 .guest-title { display: block; font-size: 44rpx; font-weight: 600; line-height: 1.5; }
-.guest-copy { display: block; margin: 24rpx 0 36rpx; font-size: 30rpx; line-height: 1.85; color: #5E6264; }
+.guest-copy { display: block; margin: 24rpx 0 36rpx; font-size: 30rpx; line-height: 1.85; color: var(--ink-soft); }
 .guest-primary, .guest-secondary { box-sizing: border-box; width: 100%; min-height: 92rpx; margin: 16rpx 0; padding: 22rpx; font-size: 30rpx; line-height: 1.6; border-radius: 10rpx; }
-.guest-primary { color: #FCFBF8; background: #5A2530; }
-.guest-secondary { color: #5A2530; background: #EEE7DA; }
-.guest-note { display: block; margin-top: 24rpx; font-size: 26rpx; line-height: 1.7; color: #8C877E; }
-.account-sync-note { display: flex; align-items: center; gap: 16rpx; padding: 18rpx; margin-bottom: 20rpx; color: #5A2530; background: #EFE2DD; font-size: 26rpx; }
-.account-sync-note button { flex-shrink: 0; margin: 0; padding: 12rpx 20rpx; font-size: 26rpx; background: #FCFBF8; }
+.guest-primary { color: var(--surface); background: var(--brand); }
+.guest-secondary { color: var(--brand); background: var(--surface-muted); }
+.guest-note { display: block; margin-top: 24rpx; font-size: 26rpx; line-height: 1.7; color: var(--ink-subtle); }
+.account-sync-note { display: flex; align-items: center; gap: 16rpx; padding: 18rpx; margin-bottom: 20rpx; color: var(--brand); background: var(--brand-soft); font-size: 26rpx; }
+.account-sync-note button { flex-shrink: 0; margin: 0; padding: 12rpx 20rpx; font-size: 26rpx; background: var(--surface); }
 /* #ifdef H5 */
 @media (min-width: 701px) {
   #app .agent-page.brief-page .agent-header { padding: 14px 26px; }
   #app .agent-page.brief-page .agent-title { max-width: none; font-size: 22px; }
-  #app .agent-page.brief-page .agent-subtitle { max-width: none; color: #5E6264; }
+  #app .agent-page.brief-page .agent-subtitle { max-width: none; color: var(--ink-soft); }
   #app .agent-page.brief-page .conversation, #app .chat-page .msg-list { width: 100%; max-width: none; padding: 20px 26px 12px; }
   #app .agent-page.brief-page .message-row.assistant .message-content { max-width: min(78%, 690px); }
   #app .agent-page.brief-page .message-row.user .message-content { max-width: min(70%, 620px); }
@@ -2320,21 +2328,21 @@ uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
   #app .agent-page.brief-page .composer-input { font-size: 15px; min-height: 44px; }
 }
 #app .agent-page.brief-page .message-row.assistant .message-bubble,
-#app .chat-page .bubble.service { border: 1px solid #EEE7DA; border-radius: 10px; background: #FCFBF8; color: #16191B; padding: 10px 12px; }
+#app .chat-page .bubble.service { border: 1px solid var(--surface-muted); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 10px 12px; }
 #app .agent-page.brief-page .message-row.user .message-bubble,
-#app .chat-page .bubble.user { border: 0; border-radius: 10px; background: #5A2530; color: #FCFBF8; }
-#app .agent-page.brief-page .message-bubble.error { color: #9E3B3B; }
-#app .page.network-page .hero-card { padding: 13px 14px; min-height: 0; border: 1px solid #EEE7DA; border-radius: 10px; background: #FCFBF8 !important; }
-#app .page.network-page .hero-title { color: #16191B !important; font-size: 19px; font-weight: 700; }
-#app .page.network-page .hero-desc, #app .page.network-page .tab-desc { color: #5E6264; }
-#app .page.network-page .hero-card .search-box { border-color: #D5BD8A; background: #F7F4EE; }
-#app .page.network-page .hero-card .search-input, #app .page.network-page .hero-card .search-placeholder { color: #16191B; }
+#app .chat-page .bubble.user { border: 0; border-radius: 10px; background: var(--brand); color: var(--surface); }
+#app .agent-page.brief-page .message-bubble.error { color: var(--danger); }
+#app .page.network-page .hero-card { padding: 13px 14px; min-height: 0; border: 1px solid var(--surface-muted); border-radius: 10px; background: var(--surface) !important; }
+#app .page.network-page .hero-title { color: var(--ink) !important; font-size: 19px; font-weight: 700; }
+#app .page.network-page .hero-desc, #app .page.network-page .tab-desc { color: var(--ink-soft); }
+#app .page.network-page .hero-card .search-box { border-color: var(--accent-light); background: var(--page-bg); }
+#app .page.network-page .hero-card .search-input, #app .page.network-page .hero-card .search-placeholder { color: var(--ink); }
 #app .page.network-page .hero-card .search-icon { filter: none; }
-#app .page.network-page .hero-stat .stat-num, #app .page.network-page .hero-stat .stat-label { color: #5A2530; font-size: 12px; }
+#app .page.network-page .hero-stat .stat-num, #app .page.network-page .hero-stat .stat-label { color: var(--brand); font-size: 12px; }
 #app .page.network-page .people-list .person-card { border-radius: 12px; background: #FFFFFF; }
-#app .page.network-page .person-card .person-avatar { border: 1px solid #D5BD8A; border-radius: 50%; }
-#app .page.network-page .person-card .follow-button { color: #5A2530; border: 0; background: transparent; }
-#app .page.network-page .person-card .person-company { color: #5E6264; }
+#app .page.network-page .person-card .person-avatar { border: 1px solid var(--accent-light); border-radius: 50%; }
+#app .page.network-page .person-card .follow-button { color: var(--brand); border: 0; background: transparent; }
+#app .page.network-page .person-card .person-company { color: var(--ink-soft); }
 #app .page.network-page .topbar .top-action { min-width: 0; min-height: 36px; width: auto; padding: 0 6px; gap: 3px; }
 #app .page.network-page .topbar .top-action image { width: 13px; height: 13px; flex-basis: 13px; padding: 1px; }
 /* #endif */

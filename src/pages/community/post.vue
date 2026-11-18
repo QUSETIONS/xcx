@@ -110,36 +110,36 @@ async function submit() {
 
 <style lang="scss" scoped>
 /* Maison：象牙纸底、墨色正文、发丝线分隔；酒红只用于选中态与主操作。 */
-.page { width: 100%; min-height: 100vh; overflow-x: hidden; background: #F7F4EE; padding: 24rpx; padding-bottom: calc(160rpx + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.page { width: 100%; min-height: 100vh; overflow-x: hidden; background: var(--page-bg); padding: 24rpx; padding-bottom: calc(160rpx + env(safe-area-inset-bottom)); box-sizing: border-box; }
 
 .section { margin-bottom: 28rpx; }
-.section-title { font-size: 28rpx; font-weight: 600; color: #16191B; display: block; margin-bottom: 14rpx; }
+.section-title { font-size: 28rpx; font-weight: 600; color: var(--ink); display: block; margin-bottom: 14rpx; }
 
 .topic-scroll { white-space: nowrap; }
 .topic-list { display: flex; gap: 12rpx; }
-.topic-item { padding: 12rpx 24rpx; background: #FCFBF8; border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; font-size: 26rpx; color: #5E6264; }
-.topic-item.active { background: #5A2530; border-color: #5A2530; color: #FCFBF8; }
+.topic-item { padding: 12rpx 24rpx; background: var(--surface); border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; font-size: 26rpx; color: var(--ink-soft); }
+.topic-item.active { background: var(--brand); border-color: var(--brand); color: var(--surface); }
 
-.content-input { width: 100%; height: 300rpx; background: #FCFBF8; border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; padding: 20rpx; font-size: 28rpx; color: #16191B; line-height: 1.6; box-sizing: border-box; }
-.word-count { font-size: 22rpx; color: #999488; text-align: right; display: block; margin-top: 8rpx; }
+.content-input { width: 100%; height: 300rpx; background: var(--surface); border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; padding: 20rpx; font-size: 28rpx; color: var(--ink); line-height: 1.6; box-sizing: border-box; }
+.word-count { font-size: 22rpx; color: var(--ink-muted); text-align: right; display: block; margin-top: 8rpx; }
 
 .image-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12rpx; min-width: 0; }
-.image-item { width: auto; max-width: 100%; height: 200rpx; min-width: 0; background: #FCFBF8; border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; display: flex; align-items: center; justify-content: center; position: relative; box-sizing: border-box; }
+.image-item { width: auto; max-width: 100%; height: 200rpx; min-width: 0; background: var(--surface); border: 1rpx solid rgba(22,25,27,.12); border-radius: 4rpx; display: flex; align-items: center; justify-content: center; position: relative; box-sizing: border-box; }
 .image-placeholder { width: 48rpx; height: 48rpx; }
-.image-delete { position: absolute; top: 8rpx; right: 8rpx; width: 40rpx; height: 40rpx; background: rgba(22,25,27,.72); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #FCFBF8; }
-.image-delete text { font-size: 20rpx; color: #FCFBF8; }
+.image-delete { position: absolute; top: 8rpx; right: 8rpx; width: 40rpx; height: 40rpx; background: rgba(22,25,27,.72); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--surface); }
+.image-delete text { font-size: 20rpx; color: var(--surface); }
 .image-add { width: auto; max-width: 100%; height: 200rpx; min-width: 0; background: transparent; border: 1rpx dashed rgba(22,25,27,.28); border-radius: 4rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }
-.add-icon { font-size: 48rpx; font-weight: 300; color: #999488; }
-.add-text { font-size: 22rpx; color: #999488; margin-top: 8rpx; }
+.add-icon { font-size: 48rpx; font-weight: 300; color: var(--ink-muted); }
+.add-text { font-size: 22rpx; color: var(--ink-muted); margin-top: 8rpx; }
 
-.notice { background: #FCFBF8; border: 1rpx solid rgba(22,25,27,.12); border-left: 3rpx solid #A88A58; border-radius: 2rpx; padding: 20rpx; margin-bottom: 24rpx; }
-.notice-title { font-size: 26rpx; font-weight: 600; color: #A47B42; display: block; margin-bottom: 12rpx; }
-.notice-item { font-size: 24rpx; color: #5E6264; display: block; margin-bottom: 8rpx; line-height: 1.55; }
+.notice { background: var(--surface); border: 1rpx solid rgba(22,25,27,.12); border-left: 3rpx solid var(--accent); border-radius: 2rpx; padding: 20rpx; margin-bottom: 24rpx; }
+.notice-title { font-size: 26rpx; font-weight: 600; color: var(--warning); display: block; margin-bottom: 12rpx; }
+.notice-item { font-size: 24rpx; color: var(--ink-soft); display: block; margin-bottom: 8rpx; line-height: 1.55; }
 
-.submit-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 20rpx 24rpx; padding-bottom: calc(20rpx + env(safe-area-inset-bottom)); background: #FCFBF8; border-top: 1rpx solid rgba(22,25,27,.12); }
-.submit-btn { width: 100%; height: 84rpx; line-height: 84rpx; background: #5A2530; border-radius: 4rpx; font-size: 30rpx; font-weight: 600; letter-spacing: .08em; color: #FCFBF8; border: none; }
+.submit-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 20rpx 24rpx; padding-bottom: calc(20rpx + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1rpx solid rgba(22,25,27,.12); }
+.submit-btn { width: 100%; height: 84rpx; line-height: 84rpx; background: var(--brand); border-radius: 4rpx; font-size: 30rpx; font-weight: 600; letter-spacing: .08em; color: var(--surface); border: none; }
 .submit-btn::after { border: none; }
-.submit-btn[disabled] { background: #EEE7DA; color: #8C877E; opacity: 1; }
+.submit-btn[disabled] { background: var(--surface-muted); color: var(--ink-subtle); opacity: 1; }
 
 /* 发布页的图片网格改为三列自适应，窄屏下不再把上传入口推出容器。 */
 .section,

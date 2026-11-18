@@ -207,44 +207,44 @@ onLoad(async (q) => {
 .btn-glow { flex: 1; margin-left: $space-2; }
 
 /* Quiet Intelligence：商品详情按咨询型服务呈现，减少电商促销与彩色装饰。 */
-.detail-page { padding: 34rpx 32rpx 190rpx; color: #16191B; background: #F7F4EE; }
-.detail-state { color: #5E6264; background: #F7F4EE; }
+.detail-page { padding: 34rpx 32rpx 190rpx; color: var(--ink); background: var(--page-bg); }
+.detail-state { color: var(--ink-soft); background: var(--page-bg); }
 .detail-state-icon,
-.empty-icon { display: flex; align-items: center; justify-content: center; width: 64rpx; height: 64rpx; border: 1rpx solid rgba(22, 25, 27, .12); border-radius: 4rpx; color: #5A2530; font-family: Georgia, serif; font-size: 30rpx; }
+.empty-icon { display: flex; align-items: center; justify-content: center; width: 64rpx; height: 64rpx; border: 1rpx solid rgba(22, 25, 27, .12); border-radius: 4rpx; color: var(--brand); font-family: Georgia, serif; font-size: 30rpx; }
 .hero-card,
 .price-card,
 .benefits-card,
 .notice-card,
 .desc-card { border: 0; border-bottom: 1rpx solid rgba(22, 25, 27, .1); border-radius: 0; background: transparent; box-shadow: none; }
 .hero-card { align-items: flex-start; padding: 22rpx 0 34rpx; }
-.hero-icon-box { width: 62rpx; height: 62rpx; margin-bottom: 26rpx; border: 1rpx solid rgba(94, 98, 100, .14); border-radius: 4rpx; background: #F6F2EA !important; }
+.hero-icon-box { width: 62rpx; height: 62rpx; margin-bottom: 26rpx; border: 1rpx solid rgba(94, 98, 100, .14); border-radius: 4rpx; background: var(--paper-warm) !important; }
 .hero-icon { display: block; width: 30rpx; height: 30rpx; }
-.hero-type { color: #A47B42; font-family: ui-monospace, monospace; font-size: 15rpx; letter-spacing: .1em; }
-.hero-title { color: #16191B; font-family: 'Songti SC', 'STSong', serif; font-size: 42rpx; font-weight: 500; text-align: left; line-height: 1.28; }
+.hero-type { color: var(--warning); font-family: ui-monospace, monospace; font-size: 15rpx; letter-spacing: .1em; }
+.hero-title { color: var(--ink); font-family: 'Songti SC', 'STSong', serif; font-size: 42rpx; font-weight: 500; text-align: left; line-height: 1.28; }
 .hero-sales { padding: 0; border-radius: 0; background: transparent; }
-.hero-sales text { color: #5E6264; }
+.hero-sales text { color: var(--ink-soft); }
 .price-card,
 .benefits-card,
 .notice-card,
 .desc-card { padding: 28rpx 0; }
-.card-label { color: #5E6264; font-family: ui-monospace, monospace; font-size: 15rpx; font-weight: 500; letter-spacing: .09em; }
-.price-current { color: #5A2530; font-family: Georgia, serif; font-weight: 500; }
+.card-label { color: var(--ink-soft); font-family: ui-monospace, monospace; font-size: 15rpx; font-weight: 500; letter-spacing: .09em; }
+.price-current { color: var(--brand); font-family: Georgia, serif; font-weight: 500; }
 .price-unit,
 .price-label,
 .price-market,
-.notice-item { color: #5E6264; }
-.price-save { color: #526153; }
+.notice-item { color: var(--ink-soft); }
+.price-save { color: var(--olive); }
 .benefit-item { padding: 13rpx 0; border-bottom: 1rpx solid rgba(22, 25, 27, .07); }
 .benefit-check { width: 26rpx; height: 26rpx; border-radius: 2rpx; background: rgba(82, 97, 83, .1); }
-.benefit-check text { color: #526153; font-size: 17rpx; }
+.benefit-check text { color: var(--olive); font-size: 17rpx; }
 .benefit-text,
-.desc-content { color: #5E6264; }
+.desc-content { color: var(--ink-soft); }
 .action-bar { right: 0; bottom: 0; left: 0; padding: 17rpx 24rpx calc(17rpx + env(safe-area-inset-bottom)); border: 0; border-top: 1rpx solid rgba(22, 25, 27, .11); border-radius: 0; background: rgba(252, 251, 248, .97); box-shadow: none; }
 .action-icon { display: block; width: 27rpx; height: 27rpx; }
-.action-text { color: #5E6264; }
+.action-text { color: var(--ink-soft); }
 .add-cart-btn { border: 1rpx solid rgba(22, 25, 27, .14); border-radius: 5rpx; background: transparent; }
-.add-cart-btn text { color: #16191B; }
-.btn-glow { min-height: 72rpx; border-radius: 5rpx; color: #FCFBF8; background: #16191B; box-shadow: none; }
+.add-cart-btn text { color: var(--ink); }
+.btn-glow { min-height: 72rpx; border-radius: 5rpx; color: var(--surface); background: var(--ink); box-shadow: none; }
 
 /* Overflow guard: service names, rich descriptions and the fixed action bar must shrink together. */
 .detail-page,

@@ -131,8 +131,8 @@ onBeforeUnmount(() => {
   overflow: hidden;
   align-items: center;
   justify-content: center;
-  color: #16191B;
-  background: #F7F4EE;
+  color: var(--ink);
+  background: var(--page-bg);
   opacity: 1;
   overscroll-behavior: none;
   touch-action: none;
@@ -166,9 +166,9 @@ onBeforeUnmount(() => {
   height: 680rpx;
   min-height: 560rpx;
   overflow: hidden;
-  border: 2rpx solid #A88A58;
+  border: 2rpx solid var(--accent);
   border-radius: 4rpx;
-  background: #3E1922;
+  background: var(--brand-deep);
   box-shadow: none;
   transform: translateZ(0);
   transform-style: preserve-3d;
@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
   width: 2rpx;
   height: 2rpx;
   border: 0;
-  background: #EEE7DA;
+  background: var(--surface-muted);
   box-shadow: none;
 }
 
@@ -237,9 +237,9 @@ onBeforeUnmount(() => {
   z-index: 2;
   width: 12rpx;
   height: 12rpx;
-  border: 1rpx solid #E9DEC9;
+  border: 1rpx solid var(--accent-soft);
   border-radius: 50%;
-  background: #A88A58;
+  background: var(--accent);
   box-shadow: 0 0 0 6rpx rgba(168, 138, 88, .1);
 }
 
@@ -284,8 +284,8 @@ onBeforeUnmount(() => {
   left: 50%;
   width: 58%;
   height: 61%;
-  border: 2rpx solid #A88A58;
-  background: #F6F2EA;
+  border: 2rpx solid var(--accent);
+  background: var(--paper-warm);
   box-shadow: none;
   opacity: 0;
   transform: translate3d(-50%, 56%, 0) rotateX(16deg) rotateZ(-4deg);
@@ -310,7 +310,7 @@ onBeforeUnmount(() => {
   bottom: -10rpx;
   left: 8rpx;
   border: 1rpx solid rgba(168, 138, 88, .38);
-  background: #EEE7DA;
+  background: var(--surface-muted);
   transform: translateZ(-8rpx);
 }
 
@@ -360,7 +360,7 @@ onBeforeUnmount(() => {
   top: 50%;
   width: 18rpx;
   height: 1rpx;
-  background: #A88A58;
+  background: var(--accent);
   content: '';
 }
 
@@ -386,7 +386,7 @@ onBeforeUnmount(() => {
   right: 24rpx;
   bottom: 56rpx;
   left: 24rpx;
-  color: #5A2530;
+  color: var(--brand);
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 20rpx;
   letter-spacing: .24em;
@@ -515,7 +515,7 @@ onBeforeUnmount(() => {
 }
 
 .opening-ritual__name {
-  color: #16191B;
+  color: var(--ink);
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 28rpx;
   letter-spacing: .24em;
@@ -533,7 +533,7 @@ onBeforeUnmount(() => {
 .opening-ritual__lockup-rule::after {
   width: 64rpx;
   height: 1rpx;
-  background: #A88A58;
+  background: var(--accent);
   content: '';
 }
 
@@ -541,12 +541,12 @@ onBeforeUnmount(() => {
   width: 8rpx;
   height: 8rpx;
   margin: 0 12rpx;
-  background: #A88A58;
+  background: var(--accent);
   transform: rotate(45deg);
 }
 
 .opening-ritual__caption {
-  color: #16191B;
+  color: var(--ink);
   font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
   font-size: 36rpx;
   letter-spacing: .2em;

@@ -28,22 +28,22 @@ import { AGENT_CREDIT_COSTS, AGENT_PLANS } from '@/data/agent-plans'
 </script>
 
 <style scoped>
-.plans-page { min-height: 100vh; box-sizing: border-box; padding: 32px 28px 64px; background: #f6f2ea; color: #16191B; }
+.plans-page { min-height: 100vh; box-sizing: border-box; padding: 32px 28px 64px; background: var(--paper-warm); color: var(--ink); }
 .eyebrow,.page-title,.page-description,.plan-name,.plan-price,.plan-description,.quota-value,.quota-unit,.quota-details text,.plan-status,.rules-panel text { display: block; }
-.eyebrow { color: #A47B42; font-size: 12px; letter-spacing: 2px; }
+.eyebrow { color: var(--warning); font-size: 12px; letter-spacing: 2px; }
 .page-title { margin-top: 16px; font-size: 28px; font-weight: 700; line-height: 1.45; }
-.page-description { margin-top: 16px; font-size: 15px; color: #5E6264; line-height: 1.8; }
+.page-description { margin-top: 16px; font-size: 15px; color: var(--ink-soft); line-height: 1.8; }
 .plan-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-top: 28px; }
 /* position + z-index:0 建立层叠上下文，装饰性伪元素才能安全地用 z-index:-1 落到
    卡片背景之上、正文之下；overflow:hidden 把呼吸光晕裁进圆角内。 */
-.plan-card { position: relative; z-index: 0; overflow: hidden; display: flex; flex-direction: column; min-width: 0; padding: 24px; border: 1px solid #EEE7DA; border-radius: 4px; background: #FCFBF8; box-shadow: none; transition: border-color .36s cubic-bezier(.2, .78, .2, 1), transform .36s cubic-bezier(.2, .78, .2, 1); animation: plan-enter .62s cubic-bezier(.16, .84, .24, 1) backwards; }
-.plan-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }.plan-title,.cost-title { display: flex; align-items: center; gap: 9px; min-width: 0; }.plan-icon { width: 32px; height: 32px; }.plan-name { font-size: 21px; font-weight: 650; }.recommended { padding: 4px 9px; border-radius: 999px; background: #5a2530; color: #fff; font-size: 11px; white-space: nowrap; }.plan-price { margin: 16px 0 8px; font-size: 32px; color: #5a2530; }
-.plan-description,.quota-details { font-size: 14px; line-height: 1.8; color: #5E6264; }.quota-number { display: flex; align-items: baseline; gap: 7px; margin-top: 22px; }.quota-value { color: #16191B; font-family: Georgia,serif; font-size: 40px; line-height: 1; }.quota-unit { color: #A47B42; font-size: 13px; }.quota-details { margin: 18px 0 24px; padding-top: 16px; border-top: 1px solid #EEE7DA; }
+.plan-card { position: relative; z-index: 0; overflow: hidden; display: flex; flex-direction: column; min-width: 0; padding: 24px; border: 1px solid var(--surface-muted); border-radius: 4px; background: var(--surface); box-shadow: none; transition: border-color .36s cubic-bezier(.2, .78, .2, 1), transform .36s cubic-bezier(.2, .78, .2, 1); animation: plan-enter .62s cubic-bezier(.16, .84, .24, 1) backwards; }
+.plan-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }.plan-title,.cost-title { display: flex; align-items: center; gap: 9px; min-width: 0; }.plan-icon { width: 32px; height: 32px; }.plan-name { font-size: 21px; font-weight: 650; }.recommended { padding: 4px 9px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 11px; white-space: nowrap; }.plan-price { margin: 16px 0 8px; font-size: 32px; color: var(--brand); }
+.plan-description,.quota-details { font-size: 14px; line-height: 1.8; color: var(--ink-soft); }.quota-number { display: flex; align-items: baseline; gap: 7px; margin-top: 22px; }.quota-value { color: var(--ink); font-family: Georgia,serif; font-size: 40px; line-height: 1; }.quota-unit { color: var(--warning); font-size: 13px; }.quota-details { margin: 18px 0 24px; padding-top: 16px; border-top: 1px solid var(--surface-muted); }
 /* 三档描述长短不一（基础版 1 行、Lite/Pro 2 行）。卡片等高，让描述块吸收这行差额，
    额度数字与明细才能跨卡对齐；否则基础版整块上移一行。用 flex-grow 而非写死 min-height，
    这样描述在窄屏换成 3 行时依然对齐。 */
 .plan-description { flex: 1 1 auto; }
-.plan-status { margin-top: auto; padding: 12px; background: #F7F4EE; border-radius: 3px; font-size: 14px; color: #5a2530; text-align: center; }
+.plan-status { margin-top: auto; padding: 12px; background: var(--page-bg); border-radius: 3px; font-size: 14px; color: var(--brand); text-align: center; }
 /* 入场：静止态即最终态（backwards 填充、零延迟），所以首张卡改前改后像素一致，
    动效只是增强；偏好低动效的设备直接拿到终态。错峰 80ms 让三张卡依次浮起。
    注：@keyframes 内无法插值 var()，故动效时长/缓动在这里写死与 --mm-motion-* 等值的字面量
@@ -69,8 +69,8 @@ import { AGENT_CREDIT_COSTS, AGENT_PLANS } from '@/data/agent-plans'
 /* 悬浮与按压：只有指针设备才上浮，触屏保持纯按压反馈。
    hover 能生效正是因为 ::before / ::after 都不拦截指针事件。 */
 @media (hover: hover) { .plan-card:hover { border-color: rgba(90, 37, 48, .3); transform: translate3d(0, -2px, 0); }.plan-card-featured:hover::after { border-top-color: rgba(90, 37, 48, .5); } }
-.plan-card:active { border-color: rgba(90, 37, 48, .42); transform: none; }.plan-card-featured:active::after { border-top-color: #5A2530; }
+.plan-card:active { border-color: rgba(90, 37, 48, .42); transform: none; }.plan-card-featured:active::after { border-top-color: var(--brand); }
 @media (prefers-reduced-motion: reduce) { .plan-card { animation: none; }.plan-card-featured::before { animation: none; opacity: .5; } }
-.rules-panel { margin-top: 24px; padding: 24px; border: 1px solid #EEE7DA; border-radius: 4px; background: rgba(252, 251, 248, .72); font-size: 14px; color: #5E6264; line-height: 1.8; }.rules-title { color: #16191B; font-size: 18px; font-weight: 650; }.cost-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid #EEE7DA; }.cost-icon { width: 22px; height: 22px; opacity: .66; }.cost-name { color: #16191B; font-weight: 600; }.cost-description { margin-top: 2px; font-size: 13px; }.cost-value { flex: 0 0 auto; color: #5a2530; font-weight: 700; }.rule-note { margin-top: 14px; }
+.rules-panel { margin-top: 24px; padding: 24px; border: 1px solid var(--surface-muted); border-radius: 4px; background: rgba(252, 251, 248, .72); font-size: 14px; color: var(--ink-soft); line-height: 1.8; }.rules-title { color: var(--ink); font-size: 18px; font-weight: 650; }.cost-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--surface-muted); }.cost-icon { width: 22px; height: 22px; opacity: .66; }.cost-name { color: var(--ink); font-weight: 600; }.cost-description { margin-top: 2px; font-size: 13px; }.cost-value { flex: 0 0 auto; color: var(--brand); font-weight: 700; }.rule-note { margin-top: 14px; }
 @media(max-width:760px) { .plans-page { padding: 24px 16px 48px; }.page-title { font-size: 25px; }.plan-grid { grid-template-columns: 1fr; }.plan-card { padding: 22px; } }
 </style>

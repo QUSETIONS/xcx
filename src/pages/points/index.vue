@@ -125,13 +125,13 @@ async function doCheckin() {
 </script>
 
 <style scoped>
-.page { background: #F7F4EE; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
-.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8C877E; }
+.page { background: var(--page-bg); padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
+.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: var(--ink-subtle); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
-.error-state { color: #5A2530; }
-.page-state-action { font-size: 24rpx; color: #8C877E; }
+.error-state { color: var(--brand); }
+.page-state-action { font-size: 24rpx; color: var(--ink-subtle); }
 
-.points-card { background: #5A2530; border-radius: 8rpx; padding: 32rpx; margin-bottom: 16rpx; }
+.points-card { background: var(--brand); border-radius: 8rpx; padding: 32rpx; margin-bottom: 16rpx; }
 .pc-top { display: flex; flex-direction: column; margin-bottom: 16rpx; }
 .pc-label { font-size: 26rpx; color: rgba(255,255,255,0.8); }
 .pc-num { font-size: 64rpx; font-weight: bold; color: #FFFFFF; margin-top: 4rpx; }
@@ -140,35 +140,35 @@ async function doCheckin() {
 .pc-streak-text { font-size: 24rpx; color: rgba(255,255,255,0.9); }
 .pc-checkin-btn { background: rgba(255,255,255,0.95); border-radius: 8rpx; padding: 20rpx; text-align: center; transition: all 0.15s ease; }
 .pc-checkin-btn:active { transform: scale(0.97); }
-.pc-checkin-btn text { font-size: 30rpx; font-weight: bold; color: #5A2530; }
+.pc-checkin-btn text { font-size: 30rpx; font-weight: bold; color: var(--brand); }
 .pc-checkin-btn.checked { background: rgba(255,255,255,0.3); }
 .pc-checkin-btn.checked text { color: rgba(255,255,255,0.7); }
 
-.calendar-card { background: #FCFBF8; border-radius: 8rpx; padding: 24rpx; margin-bottom: 16rpx; }
-.card-title { font-size: 30rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 20rpx; }
+.calendar-card { background: var(--surface); border-radius: 8rpx; padding: 24rpx; margin-bottom: 16rpx; }
+.card-title { font-size: 30rpx; font-weight: bold; color: var(--ink); display: block; margin-bottom: 20rpx; }
 .week-row { display: flex; justify-content: space-between; }
 .day-item { display: flex; flex-direction: column; align-items: center; }
-.day-label { font-size: 22rpx; color: #999488; margin-bottom: 12rpx; }
-.day-circle { width: 64rpx; height: 64rpx; border-radius: 50%; background: #F7F4EE; display: flex; align-items: center; justify-content: center; }
+.day-label { font-size: 22rpx; color: var(--ink-muted); margin-bottom: 12rpx; }
+.day-circle { width: 64rpx; height: 64rpx; border-radius: 50%; background: var(--page-bg); display: flex; align-items: center; justify-content: center; }
 .day-circle.done { background: rgba(90, 37, 48, 0.1); }
-.day-circle.today { background: #5A2530; }
-.day-check { color: #5A2530; }
-.day-circle.today .day-check { color: #FCFBF8; }
-.day-num { font-size: 20rpx; color: #999488; }
+.day-circle.today { background: var(--brand); }
+.day-check { color: var(--brand); }
+.day-circle.today .day-check { color: var(--surface); }
+.day-num { font-size: 20rpx; color: var(--ink-muted); }
 
-.rules-card { background: #FCFBF8; border-radius: 8rpx; padding: 24rpx; margin-bottom: 16rpx; }
-.rule-item { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #F7F4EE; }
+.rules-card { background: var(--surface); border-radius: 8rpx; padding: 24rpx; margin-bottom: 16rpx; }
+.rule-item { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid var(--page-bg); }
 .rule-item:last-child { border-bottom: none; }
-.rule-action { font-size: 28rpx; color: #5E6264; }
-.rule-points { font-size: 28rpx; font-weight: bold; color: #5A2530; }
+.rule-action { font-size: 28rpx; color: var(--ink-soft); }
+.rule-points { font-size: 28rpx; font-weight: bold; color: var(--brand); }
 
-.history-card { background: #FCFBF8; border-radius: 8rpx; padding: 24rpx; }
-.history-item { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid #F7F4EE; }
+.history-card { background: var(--surface); border-radius: 8rpx; padding: 24rpx; }
+.history-item { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 0; border-bottom: 1rpx solid var(--page-bg); }
 .history-item:last-child { border-bottom: none; }
 .hi-left { display: flex; flex-direction: column; }
-.hi-desc { font-size: 28rpx; color: #16191B; }
-.hi-date { font-size: 22rpx; color: #999488; margin-top: 4rpx; }
-.hi-points { font-size: 32rpx; font-weight: bold; color: #526153; }
+.hi-desc { font-size: 28rpx; color: var(--ink); }
+.hi-date { font-size: 22rpx; color: var(--ink-muted); margin-top: 4rpx; }
+.hi-points { font-size: 32rpx; font-weight: bold; color: var(--olive); }
 
 /* Overflow guard: rules and history contain translated/user-provided labels. */
 .page,

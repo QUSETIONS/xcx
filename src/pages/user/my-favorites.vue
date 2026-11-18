@@ -99,17 +99,17 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-.page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; background: #F7F4EE; padding-bottom: 120rpx; box-sizing: border-box; }
+.page { display: flex; flex-direction: column; width: 100%; height: 100vh; min-height: 0; overflow-x: hidden; background: var(--page-bg); padding-bottom: 120rpx; box-sizing: border-box; }
 /* #ifdef H5 */
 .page { height: calc(100vh - 44px); }
 /* #endif */
 .header { padding: 24rpx; }
-.header-title { font-size: 36rpx; font-weight: bold; color: #16191B; }
+.header-title { font-size: 36rpx; font-weight: bold; color: var(--ink); }
 
 .list-scroll { flex: 1; min-height: 0; height: auto; padding: 0 24rpx; }
 .fav-list { display: flex; flex-direction: column; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.fav-item { margin-bottom: 12rpx; display: flex; align-items: center; background: #FCFBF8; border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
+.fav-item { margin-bottom: 12rpx; display: flex; align-items: center; background: var(--surface); border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 
 .fav-icon-box { width: 60rpx; height: 60rpx; border-radius: 6rpx; display: flex; align-items: center; justify-content: center; }
@@ -119,16 +119,16 @@ onMounted(async () => {
 .fav-icon { width: 33rpx; height: 33rpx; object-fit: contain; opacity: .82; }
 
 .fav-info { flex: 1; }
-.fav-title { font-size: 28rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 4rpx; }
-.fav-type { font-size: 22rpx; color: #8C877E; }
+.fav-title { font-size: 28rpx; font-weight: bold; color: var(--ink); display: block; margin-bottom: 4rpx; }
+.fav-type { font-size: 22rpx; color: var(--ink-subtle); }
 .fav-remove { width: 48rpx; height: 48rpx; background: rgba(158, 59, 59, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.fav-remove text { font-size: 22rpx; color: #9E3B3B; }
+.fav-remove text { font-size: 22rpx; color: var(--danger); }
 
 .empty { text-align: center; padding: 64rpx; }
 .empty-icon { width: 64rpx; height: 64rpx; display: block; margin-bottom: 16rpx; }
-.empty-text { font-size: 28rpx; color: #8C877E; display: block; margin-bottom: 16rpx; }
-.empty-hint { font-size: 24rpx; color: #5A2530; }
-.loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: #8C877E; }
+.empty-text { font-size: 28rpx; color: var(--ink-subtle); display: block; margin-bottom: 16rpx; }
+.empty-hint { font-size: 24rpx; color: var(--brand); }
+.loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: var(--ink-subtle); }
 
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }
 

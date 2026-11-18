@@ -80,35 +80,35 @@ function goMall() { uni.navigateTo({ url: '/pages/member/index' }) }
 </script>
 
 <style scoped>
-.page { background: #F7F4EE; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
-.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8C877E; }
+.page { background: var(--page-bg); padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
+.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: var(--ink-subtle); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
-.error-state { color: #5A2530; }
-.page-state-action { font-size: 24rpx; color: #8C877E; }
+.error-state { color: var(--brand); }
+.page-state-action { font-size: 24rpx; color: var(--ink-subtle); }
 .header { margin-bottom: 16rpx; }
-.header-title { font-size: 36rpx; font-weight: bold; color: #16191B; }
+.header-title { font-size: 36rpx; font-weight: bold; color: var(--ink); }
 
 .coupon-list { margin-bottom: 16rpx; }
-.coupon-item { display: flex; align-items: center; background: #FCFBF8; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; overflow: hidden; }
+.coupon-item { display: flex; align-items: center; background: var(--surface); border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; overflow: hidden; }
 .coupon-left { display: flex; flex-direction: column; align-items: center; min-width: 120rpx; margin-right: 16rpx; }
-.coupon-amount { font-size: 48rpx; font-weight: bold; color: #5A2530; }
-.coupon-unit { font-size: 22rpx; color: #5A2530; }
-.coupon-divider { width: 2rpx; height: 80rpx; background: #F6F2EA; margin-right: 16rpx; border-style: dashed; }
+.coupon-amount { font-size: 48rpx; font-weight: bold; color: var(--brand); }
+.coupon-unit { font-size: 22rpx; color: var(--brand); }
+.coupon-divider { width: 2rpx; height: 80rpx; background: var(--paper-warm); margin-right: 16rpx; border-style: dashed; }
 .coupon-right { flex: 1; }
-.coupon-name { font-size: 28rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 4rpx; }
-.coupon-desc { font-size: 24rpx; color: #8C877E; display: block; margin-bottom: 4rpx; }
-.coupon-expire { font-size: 20rpx; color: #999488; }
-.coupon-use { background: #5A2530; border-radius: 8rpx; padding: 12rpx 24rpx; margin-left: 12rpx; }
+.coupon-name { font-size: 28rpx; font-weight: bold; color: var(--ink); display: block; margin-bottom: 4rpx; }
+.coupon-desc { font-size: 24rpx; color: var(--ink-subtle); display: block; margin-bottom: 4rpx; }
+.coupon-expire { font-size: 20rpx; color: var(--ink-muted); }
+.coupon-use { background: var(--brand); border-radius: 8rpx; padding: 12rpx 24rpx; margin-left: 12rpx; }
 .coupon-use text { font-size: 24rpx; color: #FFFFFF; font-weight: bold; }
 
 .empty { text-align: center; padding: 64rpx; }
 .empty-icon { width: 64rpx; height: 64rpx; display: block; margin: 0 auto 16rpx; }
-.empty-text { font-size: 28rpx; color: #8C877E; display: block; margin-bottom: 16rpx; }
-.empty-btn { font-size: 24rpx; color: #5A2530; background: rgba(90, 37, 48, 0.1); padding: 12rpx 32rpx; border-radius: 8rpx; display: inline-flex; }
+.empty-text { font-size: 28rpx; color: var(--ink-subtle); display: block; margin-bottom: 16rpx; }
+.empty-btn { font-size: 24rpx; color: var(--brand); background: rgba(90, 37, 48, 0.1); padding: 12rpx 32rpx; border-radius: 8rpx; display: inline-flex; }
 
 .tips-card { background: rgba(164, 123, 66, 0.06); border: 1rpx solid rgba(164, 123, 66, 0.15); border-radius: 6rpx; padding: 20rpx; }
-.tips-title { font-size: 26rpx; font-weight: bold; color: #A47B42; display: block; margin-bottom: 12rpx; }
-.tips-item { font-size: 24rpx; color: #8C877E; line-height: 2; display: block; }
+.tips-title { font-size: 26rpx; font-weight: bold; color: var(--warning); display: block; margin-bottom: 12rpx; }
+.tips-item { font-size: 24rpx; color: var(--ink-subtle); line-height: 2; display: block; }
 
 /* 优惠券内容列可收缩，金额和操作按钮保持完整，避免长名称撑破券面。 */
 .page { width: 100%; max-width: 100%; overflow-x: hidden; box-sizing: border-box; }

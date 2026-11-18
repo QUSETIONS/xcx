@@ -99,30 +99,30 @@ function goCommunity() { uni.navigateTo({ url: '/pages/community/index' }) }
 </script>
 
 <style scoped>
-.page { background: #F7F4EE; padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
-.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: #8C877E; }
+.page { background: var(--page-bg); padding: 24rpx; padding-bottom: 120rpx; min-height: 100vh; }
+.page-state { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16rpx; color: var(--ink-subtle); }
 .page-state-icon { width: 72rpx; height: 72rpx; }
-.error-state { color: #5A2530; }
-.page-state-action { font-size: 24rpx; color: #8C877E; }
+.error-state { color: var(--brand); }
+.page-state-action { font-size: 24rpx; color: var(--ink-subtle); }
 .header { margin-bottom: 16rpx; }
-.header-title { font-size: 36rpx; font-weight: bold; color: #16191B; }
+.header-title { font-size: 36rpx; font-weight: bold; color: var(--ink); }
 
 .follow-list { display: flex; flex-direction: column; }
-.follow-item { display: flex; align-items: center; background: #FCFBF8; border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.follow-item { display: flex; align-items: center; background: var(--surface); border-radius: 6rpx; padding: 20rpx; margin-bottom: 12rpx; }
 .avatar-box { width: 80rpx; height: 80rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
 .avatar-text { font-size: 32rpx; color: #FFFFFF; font-weight: bold; }
 .user-info { flex: 1; }
-.user-name { font-size: 30rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 4rpx; }
-.user-company { font-size: 24rpx; color: #8C877E; display: block; margin-bottom: 4rpx; }
-.user-bio { font-size: 22rpx; color: #999488; }
+.user-name { font-size: 30rpx; font-weight: bold; color: var(--ink); display: block; margin-bottom: 4rpx; }
+.user-company { font-size: 24rpx; color: var(--ink-subtle); display: block; margin-bottom: 4rpx; }
+.user-bio { font-size: 22rpx; color: var(--ink-muted); }
 .follow-btn { padding: 12rpx 28rpx; border-radius: 8rpx; flex-shrink: 0; }
-.follow-btn.following { background: #F7F4EE; }
-.follow-btn.following text { font-size: 24rpx; color: #8C877E; }
+.follow-btn.following { background: var(--page-bg); }
+.follow-btn.following text { font-size: 24rpx; color: var(--ink-subtle); }
 
 .empty { text-align: center; padding: 64rpx; }
 .empty-icon { width: 64rpx; height: 64rpx; display: block; margin-bottom: 16rpx; }
-.empty-text { font-size: 28rpx; color: #8C877E; display: block; margin-bottom: 16rpx; }
-.empty-btn { font-size: 24rpx; color: #5A2530; background: rgba(90, 37, 48, 0.1); padding: 12rpx 32rpx; border-radius: 8rpx; display: inline-flex; }
+.empty-text { font-size: 28rpx; color: var(--ink-subtle); display: block; margin-bottom: 16rpx; }
+.empty-btn { font-size: 24rpx; color: var(--brand); background: rgba(90, 37, 48, 0.1); padding: 12rpx 32rpx; border-radius: 8rpx; display: inline-flex; }
 
 /* 关注列表的用户资料列可收缩，操作按钮始终留在卡片内。 */
 .page { width: 100%; max-width: 100%; overflow-x: hidden; box-sizing: border-box; }

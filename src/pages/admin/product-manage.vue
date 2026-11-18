@@ -87,16 +87,16 @@ function deleteProduct(item) {
 </script>
 
 <style lang="scss" scoped>
-.page { min-height: 100vh; background: #F7F4EE; padding-bottom: 120rpx; }
+.page { min-height: 100vh; background: var(--page-bg); padding-bottom: 120rpx; }
 .header { padding: 24rpx; display: flex; justify-content: space-between; align-items: center; }
-.header-title { font-size: 36rpx; font-weight: bold; color: #16191B; }
-.add-btn { padding: 10rpx 24rpx; background: #5A2530; border-radius: 8rpx; }
+.header-title { font-size: 36rpx; font-weight: bold; color: var(--ink); }
+.add-btn { padding: 10rpx 24rpx; background: var(--brand); border-radius: 8rpx; }
 .add-btn text { font-size: 24rpx; color: #fff; font-weight: bold; }
 
 .list-scroll { height: calc(100vh - 100rpx); padding: 0 24rpx; }
 .product-list { display: flex; flex-direction: column; opacity: 0; }
 .animate-in { opacity: 1; transition: opacity 0.5s ease-out; }
-.product-item { margin-bottom: 12rpx; background: #FCFBF8; border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
+.product-item { margin-bottom: 12rpx; background: var(--surface); border-radius: 6rpx; padding: 20rpx; box-shadow: none; opacity: 0; }
 .fade-in { opacity: 1; animation: fadeInUp 0.4s ease-out both; }
 
 .product-main { display: flex; margin-bottom: 12rpx; }
@@ -109,22 +109,22 @@ function deleteProduct(item) {
 .product-icon { width: 32rpx; height: 32rpx; }
 
 .product-info { flex: 1; }
-.product-title { font-size: 28rpx; font-weight: bold; color: #16191B; display: block; margin-bottom: 4rpx; }
-.product-type { font-size: 22rpx; color: #8C877E; display: block; margin-bottom: 8rpx; }
+.product-title { font-size: 28rpx; font-weight: bold; color: var(--ink); display: block; margin-bottom: 4rpx; }
+.product-type { font-size: 22rpx; color: var(--ink-subtle); display: block; margin-bottom: 8rpx; }
 .product-price-row { display: flex; align-items: baseline; }
-.product-price { font-size: 28rpx; font-weight: bold; color: #5A2530; }
-.product-market { font-size: 20rpx; color: #999488; text-decoration: line-through; }
+.product-price { font-size: 28rpx; font-weight: bold; color: var(--brand); }
+.product-market { font-size: 20rpx; color: var(--ink-muted); text-decoration: line-through; }
 
-.product-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 12rpx; border-top: 1rpx solid #F7F4EE; }
+.product-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 12rpx; border-top: 1rpx solid var(--page-bg); }
 .product-stats { display: flex; align-items: center; }
-.product-stats text { font-size: 22rpx; color: #8C877E; }
-.product-status { padding: 4rpx 12rpx; background: #F7F4EE; border-radius: 8rpx; font-size: 20rpx; color: #8C877E; }
-.product-status.featured { background: rgba(90, 37, 48, 0.1); color: #5A2530; }
+.product-stats text { font-size: 22rpx; color: var(--ink-subtle); }
+.product-status { padding: 4rpx 12rpx; background: var(--page-bg); border-radius: 8rpx; font-size: 20rpx; color: var(--ink-subtle); }
+.product-status.featured { background: rgba(90, 37, 48, 0.1); color: var(--brand); }
 .product-actions { display: flex; }
-.action-btn { font-size: 24rpx; color: #5E6264; padding: 6rpx 16rpx; background: #F7F4EE; border-radius: 6rpx; }
-.action-btn.danger { color: #9E3B3B; background: rgba(158, 59, 59, 0.1); }
-.empty { text-align: center; padding: 64rpx; font-size: 28rpx; color: #8C877E; }
-.loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: #8C877E; }
+.action-btn { font-size: 24rpx; color: var(--ink-soft); padding: 6rpx 16rpx; background: var(--page-bg); border-radius: 6rpx; }
+.action-btn.danger { color: var(--danger); background: rgba(158, 59, 59, 0.1); }
+.empty { text-align: center; padding: 64rpx; font-size: 28rpx; color: var(--ink-subtle); }
+.loading { text-align: center; padding: 32rpx; font-size: 24rpx; color: var(--ink-subtle); }
 
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(20rpx); } to { opacity: 1; transform: translateY(0); } }
 /* 后台列表统一采用“固定页面 + 剩余空间滚动”，商品信息和操作列可收缩。 */
