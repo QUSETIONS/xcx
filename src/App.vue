@@ -38,6 +38,7 @@ onLaunch(async () => {
 @import './styles/utils.wxss';
 /* #ifdef H5 */
 @import './styles/h5-pages/home.css';
+@import './styles/h5-pages/chat.css';
 /* #endif */
 /* #ifdef MP-WEIXIN */
 @import './styles/mp-layout.scss';
@@ -403,21 +404,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .menu-label { color: var(--ink-muted); }
 
 /* 聊天：用户消息固定在右侧，头像与气泡各自有明确归属。 */
-#app .chat-page .direct-header,
-#app .chat-page .quick-bar,
-#app .chat-page .input-bar { border-color: var(--line-soft); }
-#app .chat-page .direct-title { font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; }
-#app .chat-page .direct-status { border-radius: 5rpx; color: var(--olive); background: rgba(82, 97, 83, .10); }
-#app .chat-page .time-divider text { color: var(--ink-muted); }
-#app .chat-page .avatar { background: var(--secondary); }
-#app .chat-page .bubble { border-radius: 9rpx; box-shadow: none; }
-#app .chat-page .quick-item,
-#app .chat-page .attach-trigger { border-radius: 6rpx; background: transparent; }
-#app .chat-page .msg-input { border-radius: 7rpx; color: var(--ink); }
-#app .chat-page .send-btn.active { border-radius: 6rpx; }
-#app .chat-page .service-action-panel { border-color: rgba(168, 138, 88, .28); }
-#app .chat-page .service-action { border-color: rgba(168, 138, 88, .40); border-radius: 5rpx; color: var(--secondary); background: transparent; }
-
 /* Quiet Intelligence v2：确保页面自己的编辑式结构高于旧版兼容层。 */
 #app .agent-page .agent-header {
   padding: 26rpx 36rpx 28rpx;
@@ -503,11 +489,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .page .group-cover { border-radius: 4rpx; color: var(--secondary); background: var(--bg-tertiary) !important; }
 #app .page .follow-button { border-color: var(--brand); border-radius: 4rpx; color: var(--brand); background: var(--surface); }
 #app .page .group-action { border-radius: 0; color: var(--brand); background: transparent; }
-
-#app .chat-page .direct-title { font-weight: 400; }
-#app .chat-page .time-divider text { padding: 0; border-radius: 0; background: transparent; }
-#app .chat-page .service-action-panel { border-right: 0; border-left: 0; border-radius: 0; background: transparent; }
-
 @media (max-width: 420px) {
   #app .page .top-action { min-width: 82rpx; min-height: 56rpx; gap: 5rpx; padding: 10rpx 8rpx; font-size: 18rpx; }
   #app .page .top-action image { width: 24rpx; height: 24rpx; flex-basis: 24rpx; }
@@ -755,20 +736,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .message-page .msg-time,
 #app .message-page .msg-desc { color: var(--ink-muted); }
 #app .message-page .msg-dot { background: var(--accent); }
-
-#app .chat-page .direct-header { border-bottom-color: var(--line); }
-#app .chat-page .direct-avatar { border-color: rgba(168, 138, 88, .55); }
-#app .chat-page .direct-kicker { color: var(--accent); }
-#app .chat-page .direct-title { color: var(--ink); }
-#app .chat-page .bubble.user { border-color: var(--brand); }
-#app .chat-page .avatar { border-color: rgba(168, 138, 88, .42); }
-#app .chat-page .quick-bar,
-#app .chat-page .input-bar { border-color: var(--line); }
-#app .chat-page .quick-item,
-#app .chat-page .attach-trigger { border-color: var(--line); color: var(--brand); }
-#app .chat-page .msg-input { border-color: var(--line); background: var(--page-bg); }
-#app .chat-page .send-btn.active { background: var(--brand); }
-
 /* 消息中心：待处理事项先给出语义信号，再读标题；窄屏时操作区自动落到标题下方。 */
 #app .message-page .action-row {
   grid-template-columns: 46rpx minmax(0, 1fr) auto;
@@ -1043,15 +1010,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   border-left: 2rpx solid rgba(168, 138, 88, .46);
 }
 
-/* 对话流按角色入场，服务消息从左侧、用户消息从右侧，反馈比统一淡入更可读。 */
-
-#app .chat-page .msg-item.user { animation-name: mm-message-in-user; }
-#app .chat-page .msg-item:nth-child(2) { animation-delay: .04s; }
-#app .chat-page .msg-item:nth-child(3) { animation-delay: .08s; }
-#app .chat-page .msg-item:nth-child(4) { animation-delay: .12s; }
-#app .chat-page .msg-item:nth-child(5) { animation-delay: .16s; }
-#app .chat-page .msg-item:nth-child(6) { animation-delay: .2s; }
-/* #endif */
+/* 对话流按角色入场，服务消息从左侧、用户消息从右侧，反馈比统一淡入更可读。 *//* #endif */
 
 @keyframes mm-seal-drift {
   from { opacity: .07; transform: rotate(9deg) scale(.98); }
@@ -1210,38 +1169,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .message-page .msg-title { font-size: 24rpx; font-weight: 500; }
 #app .message-page .msg-desc { font-size: 19rpx; }
 #app .message-page .empty { padding: 72rpx 24rpx; }
-
-#app .chat-page { min-width: 0; }
-#app .chat-page .direct-header { min-width: 0; padding: 26rpx 28rpx 24rpx; background: var(--surface); }
-#app .chat-page .direct-identity { min-width: 0; }
-#app .chat-page .direct-avatar { width: 58rpx; height: 58rpx; flex-basis: 58rpx; border-radius: 5rpx; background: var(--surface-muted); }
-#app .chat-page .direct-title { min-width: 0; font-size: 32rpx; }
-#app .chat-page .direct-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#app .chat-page .direct-status { min-width: 0; max-width: 180rpx; overflow: hidden; text-overflow: ellipsis; }
-#app .chat-page .msg-list { padding: 34rpx 28rpx 40rpx; }
-#app .chat-page .msg-item { width: 100%; min-width: 0; }
-#app .chat-page .msg-item.service { justify-content: flex-start; }
-#app .chat-page .msg-item.user { justify-content: flex-end; }
-#app .chat-page .avatar { width: 52rpx; height: 52rpx; flex-basis: 52rpx; border-radius: 4rpx; }
-#app .chat-page .bubble { max-width: min(510rpx, calc(100% - 68rpx)); overflow-wrap: anywhere; word-break: break-word; }
-#app .chat-page .bubble.service { margin-left: 14rpx; }
-#app .chat-page .bubble.user { margin-right: 14rpx; padding: 14rpx 18rpx; }
-#app .chat-page .user-avatar { border-color: rgba(90, 37, 48, .32); background: var(--brand); }
-#app .chat-page .user-avatar text { color: var(--surface); }
-#app .chat-page .bubble.user .message-attachment { border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .1); }
-#app .chat-page .bubble.user .message-attachment-name,
-#app .chat-page .bubble.user .message-attachment-meta { color: rgba(252, 251, 248, .9); }
-#app .chat-page .typing { min-width: 0; }
-#app .chat-page .quick-bar,
-#app .chat-page .input-bar { padding-right: 28rpx; padding-left: 28rpx; background: var(--surface); }
-#app .chat-page .quick-bar { overflow: hidden; }
-#app .chat-page .input-row { gap: 8rpx; }
-#app .chat-page .msg-input { min-width: 0; flex: 1 1 auto; }
-#app .chat-page .send-btn { min-width: 92rpx; min-height: 76rpx; margin-left: 0; padding: 0 16rpx; display: inline-flex; align-items: center; justify-content: center; }
-#app .chat-page .composer-tools { min-width: 0; flex-wrap: wrap; }
-#app .chat-page .attachment-hint { margin-left: auto; }
-#app .chat-page .service-action-panel { margin-left: 66rpx; max-width: calc(100% - 66rpx); box-sizing: border-box; }
-
 #app .friends-page { padding-right: 28rpx; padding-left: 28rpx; }
 #app .friends-page .topbar { margin-right: -28rpx; margin-left: -28rpx; padding: 32rpx 28rpx 24rpx; border-bottom-color: var(--line); }
 #app .friends-page .title { font-size: 44rpx; }
@@ -1271,14 +1198,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 @media (max-width: 420px) {
   #app .message-page .header-actions { max-width: 100%; justify-content: flex-start; }
-  #app .message-page .header { gap: 14rpx; }
-  #app .chat-page .direct-header,
-  #app .chat-page .msg-list,
-  #app .chat-page .quick-bar,
-  #app .chat-page .input-bar { padding-right: 24rpx; padding-left: 24rpx; }
-  #app .chat-page .direct-status { max-width: 144rpx; }
-  #app .chat-page .bubble { max-width: calc(100% - 64rpx); }
-  #app .friends-page { padding-right: 24rpx; padding-left: 24rpx; }
+  #app .message-page .header { gap: 14rpx; }  #app .friends-page { padding-right: 24rpx; padding-left: 24rpx; }
   #app .friends-page .topbar { margin-right: -24rpx; margin-left: -24rpx; padding-right: 24rpx; padding-left: 24rpx; }
   #app .friends-page .recent-scroll { margin-right: -24rpx; margin-left: -24rpx; padding-right: 24rpx; padding-left: 24rpx; }
 }
@@ -1581,9 +1501,7 @@ uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
   #app .agent-page.brief-page .conversation, #app .chat-page .msg-list { width: 100%; max-width: none; padding: 20px 26px 12px; }
   #app .agent-page.brief-page .message-row.assistant .message-content { max-width: min(78%, 690px); }
   #app .agent-page.brief-page .message-row.user .message-content { max-width: min(70%, 620px); }
-  #app .agent-page.brief-page .message-bubble, #app .chat-page .bubble { font-size: 15px; }
-  #app .chat-page .bubble { max-width: min(78%, 690px); }
-  #app .agent-page.brief-page .composer { padding: 12px 26px; }
+  #app .agent-page.brief-page .message-bubble, #app .chat-page .bubble { font-size: 15px; }  #app .agent-page.brief-page .composer { padding: 12px 26px; }
   #app .agent-page.brief-page .composer-input { font-size: 15px; min-height: 44px; }
 }
 #app .agent-page.brief-page .message-row.assistant .message-bubble,
