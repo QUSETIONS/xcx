@@ -542,52 +542,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   border-radius: 6rpx;
   background: var(--brand) !important;
   box-shadow: none;
-}
-#app .network-page .hero-card {
-  overflow: hidden;
-  margin-top: 28rpx;
-  padding: 34rpx;
-  border: 0;
-  border-radius: 8rpx;
-  background: var(--navy) !important;
-  box-shadow: none;
-}
-
-#app .network-page .hero-card::after { border-color: rgba(168, 138, 88, .28); }
-#app .network-page .hero-label { color: var(--accent); }
-#app .network-page .hero-title { color: var(--surface) !important; font-size: 44rpx; font-weight: 400; }
-#app .network-page .hero-desc { color: rgba(252, 251, 248, .68); }
-#app .network-page .search-box { border-color: rgba(252, 251, 248, .25); background: rgba(252, 251, 248, .08); }
-#app .network-page .search-input { color: var(--surface); }
-#app .network-page .search-placeholder { color: rgba(252, 251, 248, .48); }
-#app .network-page .hero-stat .stat-num { color: var(--accent-light); font-family: Georgia, serif; font-weight: 400; }
-#app .network-page .hero-stat .stat-label { color: rgba(252, 251, 248, .58); }
-#app .network-page .hero-card .search-icon { filter: brightness(0) invert(1); opacity: .75; }
-
-#app .network-page .main-tabs {
-  gap: 0;
-  border-top: 1rpx solid var(--line);
-  border-bottom: 1rpx solid var(--line);
-}
-
-#app .network-page .main-tab {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-#app .network-page .main-tab + .main-tab { border-left: 1rpx solid var(--line-soft); }
-#app .network-page .main-tab.active { border-bottom: 3rpx solid var(--accent); color: var(--brand); background: transparent; }
-#app .network-page .tab-index { color: var(--accent); font-family: Georgia, serif; }
-#app .network-page .tab-title { color: var(--ink); font-weight: 500; }
-#app .network-page .tab-desc { color: var(--ink-muted); }
-#app .network-page .chip.active { border-color: var(--brand); color: var(--surface); background: var(--brand); }
-#app .network-page .person-card,
-#app .network-page .group-card { border: 1rpx solid var(--line-soft); border-radius: 8rpx; background: var(--surface); box-shadow: none; }
-#app .network-page .person-avatar,
-#app .network-page .group-cover { border: 1rpx solid rgba(168, 138, 88, .32); border-radius: 4rpx; }
-#app .network-page .follow-button { border-color: var(--brand); border-radius: 3rpx; color: var(--brand); background: var(--surface); }
-#app .network-page .group-action { color: var(--brand); }/* 消息中心：待处理事项先给出语义信号，再读标题；窄屏时操作区自动落到标题下方。 */
+}/* 消息中心：待处理事项先给出语义信号，再读标题；窄屏时操作区自动落到标题下方。 */
 
 #app .demand-page .list-intro,
 #app .mall-page .mall-intro,
@@ -614,9 +569,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 #app .account-page .header { padding-bottom: 30rpx; }
 #app .account-page .avatar-box { border: 1rpx solid var(--accent); border-radius: 4rpx; background: var(--brand); box-shadow: none; }#app .account-page .network-entry { border-left: 3rpx solid var(--accent); border-radius: 5rpx; background: var(--surface); }
-@media (max-width: 420px) {  #app .network-page .hero-card { padding: 28rpx; }
-  #app .network-page .hero-title { font-size: 39rpx; }
-}
 
 /*
  * Motion system
@@ -737,67 +689,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 }
 
 /* Visual polish v3：用真实品牌印章做主视觉锚点，补足层次，但不把页面变成装饰展板。 */
-/* #ifdef H5 */
-#app .network-page .hero-card {
-  position: relative;
-}
-/* 首页入口的 icon 使用统一的“器物框”，保留原 SVG 线稿，不再让每个入口各自抢颜色。 */
-#app .network-page .hero-seal {
-  position: absolute;
-  z-index: 0;
-  top: -18rpx;
-  right: 32rpx;
-  width: 210rpx;
-  height: 210rpx;
-  opacity: .11;
-  pointer-events: none;
-}
-
-#app .network-page .hero-copy,
-#app .network-page .search-box,
-#app .network-page .hero-stats {
-  position: relative;
-  z-index: 1;
-}
-
+/* #ifdef H5 *//* 首页入口的 icon 使用统一的“器物框”，保留原 SVG 线稿，不再让每个入口各自抢颜色。 */
 /* 三个高频入口需要成为操作台，而不是一排小字。 */
-#app .network-page .top-action {
-  min-width: 108rpx;
-  min-height: 70rpx;
-  gap: 8rpx;
-  border-color: rgba(168, 138, 88, .28);
-  border-radius: 4rpx;
-  color: var(--brand);
-  background: var(--surface);
-  font-size: 20rpx;
-}
-
-#app .network-page .top-action image {
-  width: 32rpx;
-  height: 32rpx;
-  flex-basis: 32rpx;
-  padding: 5rpx;
-  border: 1rpx solid rgba(168, 138, 88, .3);
-  border-radius: 50%;
-  box-sizing: border-box;
-  opacity: .86;
-}
-
-#app .network-page .cover-icon {
-  display: block;
-  top: 62rpx;
-  right: 18rpx;
-  bottom: auto;
-  width: 44rpx;
-  height: 44rpx;
-  opacity: .52;
-  filter: none;
-}
-
-#app .network-page .group-cover {
-  border-left: 2rpx solid rgba(168, 138, 88, .46);
-}
-
 /* 对话流按角色入场，服务消息从左侧、用户消息从右侧，反馈比统一淡入更可读。 *//* #endif */
 
 @keyframes mm-seal-drift {
@@ -963,13 +856,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   transform: none !important;
   will-change: auto;
 }
-
-#app .network-page .hero-seal {
-  animation: none !important;
-  transform: none !important;
-  will-change: auto;
-}
-
 /* 手机浏览器在软键盘改变 visual viewport 时，首页不能继续执行入场/位移动画；
  * 否则输入焦点可能随合成层重排丢失。 */
 /* 弹层的 fixed 定位必须独立于页面内容层，避免出现半透明重影。 */
@@ -1226,4 +1112,8 @@ uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
 <!-- #ifdef H5 -->
 <!-- 排在 App.vue 全部规则之后：通讯录根节点同时带 .page，需保持原来“页面规则晚于 .page 通用规则”的胜出顺序。 -->
 <style src="./styles/h5-pages/friends.css"></style>
+<!-- #endif -->
+
+<!-- #ifdef H5 -->
+<style src="./styles/h5-pages/network.css"></style>
 <!-- #endif -->
