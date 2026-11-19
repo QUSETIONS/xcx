@@ -38,6 +38,7 @@ onLaunch(async () => {
 @import './styles/utils.wxss';
 /* #ifdef H5 */
 @import './styles/h5-pages/home.css';
+@import './styles/h5-pages/agent.css';
 @import './styles/h5-pages/message.css';
 @import './styles/h5-pages/chat.css';
 /* #endif */
@@ -296,59 +297,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 /* 首页：像一页产品目录，而不是彩色运营看板。 */
 /* #ifdef H5 *//* Agent：聊天是工作台，结果卡只在有足够信息后出现。 */
-#app .agent-page .agent-header {
-  border-bottom-color: var(--line-soft);
-  box-shadow: none;
-}
-#app .agent-page .agent-eyebrow,
-#app .agent-page .message-label,
-#app .agent-page .match-section-kicker { color: var(--ink-muted); }
-#app .agent-page .agent-title,
-#app .agent-page .result-summary,
-#app .agent-page .match-section-title { color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 500; }
-#app .agent-page .agent-subtitle { color: var(--ink-muted); }
-#app .agent-page .clear-button {
-  border-color: var(--line);
-  color: var(--brand);
-  background: transparent;
-}
-#app .agent-page .message-avatar { border-radius: 8rpx; background: var(--brand); box-shadow: none; }
-#app .agent-page .message-row.user .message-avatar { background: var(--secondary); }
-#app .agent-page .message-bubble {
-  border-color: var(--line-soft);
-  box-shadow: none;
-}
-#app .agent-page .message-row.user .message-bubble { box-shadow: none; }
-#app .agent-page .result-card {
-  border-color: var(--line);
-}
-#app .agent-page .result-label,
-#app .agent-page .result-confidence,
-#app .agent-page .match-section-count,
-#app .agent-page .continue-button { color: var(--brand); }
-#app .agent-page .result-meter { border-radius: 0; background: var(--bg-tertiary, var(--paper-warm)); }
-#app .agent-page .result-meter-fill { border-radius: 0; background: var(--brand); }
-#app .agent-page .result-facts view text:first-child,
-#app .agent-page .result-missing,
-#app .agent-page .questions-title { color: var(--ink-muted); }
-#app .agent-page .result-tags text,
-#app .agent-page .question-chip { border-radius: 5rpx; color: var(--brand); background: var(--brand-soft, var(--paper-rose-deep)); }
-#app .agent-page .conversation-state { border-color: rgba(82, 97, 83, .18); border-radius: 7rpx; background: rgba(82, 97, 83, .07); }
-#app .agent-page .conversation-state.ready .conversation-state-title { color: var(--olive); }
-#app .agent-page .editor-submit,
-#app .agent-page .apply-button,
-#app .agent-page .invite-button { border-radius: 6rpx; background: var(--brand); }
-#app .agent-page .team-match-card { border-color: var(--line-soft); }
-#app .agent-page .team-avatar { border-radius: 6rpx; background: var(--secondary); }
-#app .agent-page .team-score { color: var(--olive); }
-#app .agent-page .team-contact { min-width: 138rpx; }
-#app .agent-page .quick-prompts,
-#app .agent-page .composer { border-color: var(--line-soft); }
-#app .agent-page .quick-prompt,
-#app .agent-page .attach-trigger { border-color: var(--line); border-radius: 6rpx; color: var(--brand); background: transparent; }
-#app .agent-page .composer-input { border-color: var(--line); color: var(--ink); }
-#app .agent-page .send-button.active { border-radius: 6rpx; background: var(--brand); }
-
 /* 人脉圈：关系页使用目录式列表，让人、社群、分会有清楚的入口。 */
 #app .page .page-title { font-size: 46rpx; }
 #app .page .hero-card {
@@ -406,54 +354,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 /* 聊天：用户消息固定在右侧，头像与气泡各自有明确归属。 */
 /* Quiet Intelligence v2：确保页面自己的编辑式结构高于旧版兼容层。 */
-#app .agent-page .agent-header {
-  padding: 26rpx 36rpx 28rpx;
-  color: var(--ink);
-  background: var(--page-bg);
-}
-#app .agent-page .agent-title { max-width: 500rpx; font-size: 40rpx; font-weight: 400; }
-#app .agent-page .clear-button { border: 0; border-bottom: 1rpx solid rgba(90, 37, 48, .30); border-radius: 0; }
-#app .agent-page .conversation { max-width: 100%; margin: 0 auto; padding: 28rpx 28rpx 18rpx; }
-#app .agent-page .message-avatar { display: none; }
-#app .agent-page .message-row.user .user-avatar { display: flex; border-radius: 4rpx; color: var(--brand); background: var(--brand-soft); }
-#app .agent-page .message-bubble,
-#app .agent-page .message-row.assistant .message-bubble {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  color: var(--ink);
-  background: transparent;
-}
-#app .agent-page .message-row.user .message-bubble {
-  padding: 15rpx 18rpx;
-  border: 1rpx solid var(--line-soft);
-  border-radius: 5rpx;
-  color: var(--ink);
-  background: var(--bg-tertiary);
-}
-#app .agent-page .result-card {
-  border: 0;
-  border-top: 1rpx solid var(--line);
-  border-bottom: 1rpx solid var(--line-soft);
-  border-radius: 0;
-  background: transparent;
-}
-#app .agent-page .result-facts view,
-#app .agent-page .demand-match-card,
-#app .agent-page .team-match-card {
-  border-radius: 0;
-  background: transparent;
-}
-#app .agent-page .team-contact {
-  border: 1rpx solid var(--brand);
-  border-radius: 4rpx;
-  color: var(--brand);
-  background: transparent;
-}
-#app .agent-page .quick-prompts { background: var(--page-bg); }
-#app .agent-page .composer { background: var(--surface); }
-#app .agent-page .composer-input { border-right: 0; border-left: 0; border-radius: 0; background: transparent; }
-
 #app .page .top-action {
   display: flex;
   align-items: center;
@@ -731,27 +631,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 #app .account-page .header { padding-bottom: 30rpx; }
 #app .account-page .avatar-box { border: 1rpx solid var(--accent); border-radius: 4rpx; background: var(--brand); box-shadow: none; }#app .account-page .network-entry { border-left: 3rpx solid var(--accent); border-radius: 5rpx; background: var(--surface); }
-
-#app .brief-page .agent-header {
-  border-bottom: 1rpx solid var(--line);
-  background: var(--page-bg);
-}
-
-#app .brief-page .agent-document-index,
-#app .brief-page .agent-eyebrow,
-#app .brief-page .message-label,
-#app .brief-page .result-label,
-#app .brief-page .match-section-kicker { color: var(--accent); }
-#app .brief-page .agent-title,
-#app .brief-page .result-summary,
-#app .brief-page .match-section-title { color: var(--ink); }
-#app .brief-page .clear-button { border-color: var(--brand); color: var(--brand); }
-#app .brief-page .result-card { border-top-color: var(--accent); background: var(--surface); }
-#app .brief-page .result-meter-fill { background: var(--brand); }
-#app .brief-page .team-contact,
-#app .brief-page .result-ready-primary,
-#app .brief-page .editor-submit { border-radius: 3rpx; background: var(--brand); }
-
 @media (max-width: 420px) {  #app .network-page .hero-card { padding: 28rpx; }
   #app .network-page .hero-title { font-size: 39rpx; }
 }
@@ -1371,22 +1250,11 @@ uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
 .account-sync-note { display: flex; align-items: center; gap: 16rpx; padding: 18rpx; margin-bottom: 20rpx; color: var(--brand); background: var(--brand-soft); font-size: 26rpx; }
 .account-sync-note button { flex-shrink: 0; margin: 0; padding: 12rpx 20rpx; font-size: 26rpx; background: var(--surface); }
 /* #ifdef H5 */
-@media (min-width: 701px) {
-  #app .agent-page.brief-page .agent-header { padding: 14px 26px; }
-  #app .agent-page.brief-page .agent-title { max-width: none; font-size: 22px; }
-  #app .agent-page.brief-page .agent-subtitle { max-width: none; color: var(--ink-soft); }
-  #app .agent-page.brief-page .conversation, #app .chat-page .msg-list { width: 100%; max-width: none; padding: 20px 26px 12px; }
-  #app .agent-page.brief-page .message-row.assistant .message-content { max-width: min(78%, 690px); }
-  #app .agent-page.brief-page .message-row.user .message-content { max-width: min(70%, 620px); }
-  #app .agent-page.brief-page .message-bubble, #app .chat-page .bubble { font-size: 15px; }  #app .agent-page.brief-page .composer { padding: 12px 26px; }
-  #app .agent-page.brief-page .composer-input { font-size: 15px; min-height: 44px; }
-}
+@media (min-width: 701px) {  #app .agent-page.brief-page .conversation, #app .chat-page .msg-list { width: 100%; max-width: none; padding: 20px 26px 12px; }  #app .agent-page.brief-page .message-bubble, #app .chat-page .bubble { font-size: 15px; }}
 #app .agent-page.brief-page .message-row.assistant .message-bubble,
 #app .chat-page .bubble.service { border: 1px solid var(--surface-muted); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 10px 12px; }
 #app .agent-page.brief-page .message-row.user .message-bubble,
-#app .chat-page .bubble.user { border: 0; border-radius: 10px; background: var(--brand); color: var(--surface); }
-#app .agent-page.brief-page .message-bubble.error { color: var(--danger); }
-#app .page.network-page .hero-card { padding: 13px 14px; min-height: 0; border: 1px solid var(--surface-muted); border-radius: 10px; background: var(--surface) !important; }
+#app .chat-page .bubble.user { border: 0; border-radius: 10px; background: var(--brand); color: var(--surface); }#app .page.network-page .hero-card { padding: 13px 14px; min-height: 0; border: 1px solid var(--surface-muted); border-radius: 10px; background: var(--surface) !important; }
 #app .page.network-page .hero-title { color: var(--ink) !important; font-size: 19px; font-weight: 700; }
 #app .page.network-page .hero-desc, #app .page.network-page .tab-desc { color: var(--ink-soft); }
 #app .page.network-page .hero-card .search-box { border-color: var(--accent-light); background: var(--page-bg); }
