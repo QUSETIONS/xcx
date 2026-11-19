@@ -36,6 +36,9 @@ onLaunch(async () => {
 
 <style>
 @import './styles/utils.wxss';
+/* #ifdef H5 */
+@import './styles/h5-pages/home.css';
+/* #endif */
 /* #ifdef MP-WEIXIN */
 @import './styles/mp-layout.scss';
 /* #endif */
@@ -290,60 +293,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
  */
 
 /* 首页：像一页产品目录，而不是彩色运营看板。 */
-/* #ifdef H5 */
-#app .home::before { border-color: rgba(90, 37, 48, .08); box-shadow: none; }
-#app .home .topbar {
-  padding: 22rpx 24rpx 28rpx;
-  background: transparent;
-}
-#app .home .topbar::after { background: var(--line-soft); }#app .home .section-eyebrow {
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-#app .home .section-eyebrow { font-size: 18rpx; }
-#app .home .nickname,
-#app .home .section-title {
-  color: var(--ink);
-  font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif;
-  font-weight: 500;
-  letter-spacing: -.035em;
-}
-#app .home .nickname { font-size: 34rpx; }#app .home .search-box {
-  height: 78rpx;
-  margin: 24rpx 0 34rpx;
-  border: 1rpx solid var(--line);
-  border-radius: 8rpx;
-  background: var(--surface);
-  box-shadow: none;
-}
-#app .home .search-input { color: var(--ink); }
-#app .home .search-placeholder { color: var(--text-placeholder, var(--ink-faint)); }#app .home .stat-icon,
-#app .home .todo-icon {
-  border-radius: 8rpx;
-  color: var(--brand);
-  background: var(--bg-tertiary, var(--paper-warm));
-  box-shadow: none;
-}#app .home .stats-row { gap: 0; border-top: 1rpx solid var(--line-soft); border-bottom: 1rpx solid var(--line-soft); }
-#app .home .stat-box {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-#app .home .stat-box + .stat-box { border-left: 1rpx solid var(--line-soft); }
-#app .home .stat-num { font-weight: 500; }
-#app .home .stat-label,
-#app .home .section-eyebrow { color: var(--ink-muted); }
-#app .home .quick-entry-card,
-#app .home .demand-card {
-  border: 1rpx solid var(--line-soft);
-  border-radius: 8rpx;
-  background: var(--surface);
-  box-shadow: none;
-}
-#app .home .quick-entry-card:hover { background: var(--bg-card-hover); }
-#app .home .section-title { color: var(--ink); }#app .home .section-link { color: var(--brand); }
-/* Agent：聊天是工作台，结果卡只在有足够信息后出现。 */
+/* #ifdef H5 *//* Agent：聊天是工作台，结果卡只在有足够信息后出现。 */
 #app .agent-page .agent-header {
   border-bottom-color: var(--line-soft);
   box-shadow: none;
@@ -711,40 +661,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   background: var(--brand) !important;
   box-shadow: none;
 }
-#app .home .brand-name {
-  color: var(--ink);
-  letter-spacing: .42em;
-}
-
-#app .home .brand-caption { color: var(--ink-subtle); }
-#app .home .section-heading {
-  border-color: var(--line);
-}
-
-#app .home .stat-num {
-  color: var(--navy);
-  font-family: Georgia, 'Times New Roman', serif;
-}#app .home .section-link,
-#app .home .demand-arrow { color: var(--brand); }
-
-#app .home .brief-launcher {
-  border-top-color: var(--ink);
-  border-bottom-color: transparent;
-}
-
-#app .home .brief-launcher-title,
-#app .home .section-title { color: var(--ink); }
-
-#app .home .quick-entry-card {
-  border-color: var(--line-soft);
-  border-radius: 4rpx;
-  background: var(--surface);
-}
-#app .home .filter-chip.active {
-  color: var(--surface);
-  background: var(--brand);
-}
-
 #app .network-page .hero-card {
   overflow: hidden;
   margin-top: 28rpx;
@@ -943,9 +859,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .brief-page .result-ready-primary,
 #app .brief-page .editor-submit { border-radius: 3rpx; background: var(--brand); }
 
-@media (max-width: 420px) {
-  #app .home { padding-right: 28rpx; padding-left: 28rpx; }
-  #app .network-page .hero-card { padding: 28rpx; }
+@media (max-width: 420px) {  #app .network-page .hero-card { padding: 28rpx; }
   #app .network-page .hero-title { font-size: 39rpx; }
 }
 
@@ -962,25 +876,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   --mm-motion-slow: .62s;
 }
 
-/* 首页是主入口，按阅读顺序进入；开屏结束后能自然接住视线。 */#app .home .service-alert,
-#app .home .service-note { animation-delay: .14s; }#app .home .brief-launcher { animation-delay: .24s; }#app .home .industry-atlas { animation-delay: .42s; }
-/* 普通页面的标题、摘要和内容块形成轻微的纵向层次。 */
+/* 首页是主入口，按阅读顺序进入；开屏结束后能自然接住视线。 *//* 普通页面的标题、摘要和内容块形成轻微的纵向层次。 */
 
 /* 已有列表级联统一节奏；保留各页面的 inline animationDelay。 */
-
-#app .home .todo-item:nth-child(1),
-#app .home .industry-lane:nth-child(1),
-#app .home .quick-entry-card:nth-child(1) { animation-delay: .12s; }
-#app .home .todo-item:nth-child(2),
-#app .home .industry-lane:nth-child(2),
-#app .home .quick-entry-card:nth-child(2) { animation-delay: .18s; }
-#app .home .todo-item:nth-child(3),
-#app .home .industry-lane:nth-child(3),
-#app .home .quick-entry-card:nth-child(3) { animation-delay: .24s; }
-#app .home .todo-item:nth-child(4),
-#app .home .industry-lane:nth-child(4),
-#app .home .quick-entry-card:nth-child(4) { animation-delay: .3s; }
-
 /* 点击反馈统一为“下沉 2rpx + 微弱收敛”，不会再被旧的 transform:none 抹掉。 */
 #app .card-press,
 #app .action-btn,
@@ -1089,10 +987,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   position: relative;
 }
 /* 首页入口的 icon 使用统一的“器物框”，保留原 SVG 线稿，不再让每个入口各自抢颜色。 */
-#app .home .quick-entry-card {
-  border-left: 2rpx solid rgba(168, 138, 88, .42);
-}
-
 #app .network-page .hero-seal {
   position: absolute;
   z-index: 0;
@@ -1253,21 +1147,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
     transition: none !important;
   }
 }
-/* Quiet Atelier v4：覆盖旧版首页视觉层，避免全局 polish 规则把新主视觉压回角落。 */
-#app .home {
-  padding-right: 28rpx;
-  padding-left: 28rpx;
-  background: var(--page-bg);
-}#app .home .brief-launcher-primary {
-  border-color: var(--brand);
-  border-radius: 5rpx;
-  color: var(--surface);
-  background: var(--brand);
-}
-#app .home .brief-launcher-primary:active { background: var(--brand-deep); }
-#app .home .brief-launcher-input { border-color: rgba(22, 25, 27, .16); border-radius: 0; background: transparent; }
-#app .home .home-loading-screen { background: var(--page-bg); }
-/* #endif */
+/* Quiet Atelier v4：覆盖旧版首页视觉层，避免全局 polish 规则把新主视觉压回角落。 *//* #endif */
 
 @keyframes mm-porcelain-float {
   from { transform: translate3d(0, 0, 0) scale(1); }
@@ -1463,20 +1343,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 /* 手机浏览器在软键盘改变 visual viewport 时，首页不能继续执行入场/位移动画；
  * 否则输入焦点可能随合成层重排丢失。 */
-#app .home {
-  animation: none !important;
-  transform: none !important;
-  will-change: auto !important;
-}
-
-#app .home .brief-launcher,
-#app .home .brief-launcher-input {
-  animation: none !important;
-  transition: none !important;
-  transform: none !important;
-  will-change: auto !important;
-}
-
 /* 弹层的 fixed 定位必须独立于页面内容层，避免出现半透明重影。 */
 #app .modal-mask,
 #app .picker-mask,
@@ -1613,9 +1479,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 
 /* 首页服务提示条沿用旧的全局揭示（含位移），改为纯透明度过场，保持版面静止。 */
 /* #ifdef H5 */
-#app .home .service-alert,
-#app .home .service-note { animation-name: maison-reveal; }
-
 /* 通用可点对象：按压只做透明度，时长放慢。 */
 #app .card-press { transition: border-color .36s ease, background-color .36s ease, opacity .36s ease; }
 #app .card-press:active { opacity: .72; transform: none; }
