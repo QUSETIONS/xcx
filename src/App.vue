@@ -587,24 +587,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .network-page .person-avatar,
 #app .network-page .group-cover { border: 1rpx solid rgba(168, 138, 88, .32); border-radius: 4rpx; }
 #app .network-page .follow-button { border-color: var(--brand); border-radius: 3rpx; color: var(--brand); background: var(--surface); }
-#app .network-page .group-action { color: var(--brand); }
-
-#app .friends-page .summary-card {
-  border: 1rpx solid rgba(168, 138, 88, .46);
-  box-shadow: none;
-}
-
-#app .friends-page .summary-number { font-family: Georgia, serif; font-weight: 400; }
-#app .friends-page .tabs { border-top: 1rpx solid var(--line); border-bottom: 1rpx solid var(--line); border-radius: 0; background: transparent; }
-#app .friends-page .tab { border-radius: 0; color: var(--ink-muted); background: transparent; }
-#app .friends-page .tab.active { border-bottom: 3rpx solid var(--accent); color: var(--brand) !important; background: transparent !important; }
-#app .friends-page .recent-card { border-top-color: var(--line); border-bottom-color: var(--line); border-radius: 0; background: transparent; }
-#app .friends-page .recent-item { border-color: var(--line-soft); border-radius: 4rpx; background: var(--surface); }
-#app .friends-page .person-card { border-radius: 0; background: transparent; box-shadow: none; }
-#app .friends-page .avatar,
-#app .friends-page .recent-avatar { border: 1rpx solid rgba(168, 138, 88, .32); }
-#app .friends-page .card-action.primary { border: 1rpx solid var(--brand); border-radius: 3rpx; color: var(--brand); background: var(--surface); }
-#app .friends-page .count { border-radius: 3rpx; color: var(--brand); background: var(--accent-soft); }/* 消息中心：待处理事项先给出语义信号，再读标题；窄屏时操作区自动落到标题下方。 */
+#app .network-page .group-action { color: var(--brand); }/* 消息中心：待处理事项先给出语义信号，再读标题；窄屏时操作区自动落到标题下方。 */
 
 #app .demand-page .list-intro,
 #app .mall-page .mall-intro,
@@ -927,36 +910,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   overflow-x: hidden;
   color: var(--ink);
   background: var(--page-bg) !important;
-}#app .friends-page { padding-right: 28rpx; padding-left: 28rpx; }
-#app .friends-page .topbar { margin-right: -28rpx; margin-left: -28rpx; padding: 32rpx 28rpx 24rpx; border-bottom-color: var(--line); }
-#app .friends-page .title { font-size: 44rpx; }
-#app .friends-page .subtitle { max-width: 480rpx; color: var(--ink-muted); }
-#app .friends-page .discover { min-width: 84rpx; min-height: 56rpx; border-color: var(--line); border-radius: 4rpx; color: var(--brand); background: var(--surface); }
-#app .friends-page .summary-card { margin-top: 28rpx; padding: 22rpx 14rpx; border-color: rgba(168, 138, 88, .52); border-radius: 6rpx; background: var(--ink); }
-#app .friends-page .summary-card::after { right: -76rpx; bottom: -128rpx; border-color: rgba(213, 189, 138, .2); box-shadow: 0 0 0 28rpx rgba(213, 189, 138, .055); }
-#app .friends-page .summary-label { color: rgba(252, 251, 248, .72); }
-#app .friends-page .summary-number { color: var(--surface); }
-#app .friends-page .summary-number.accent { color: var(--accent-light); }
-#app .friends-page .tabs { margin-top: 28rpx; margin-bottom: 24rpx; gap: 18rpx; padding: 0; border-top-color: var(--line); border-bottom-color: var(--line); }
-#app .friends-page .tab { min-width: 124rpx; min-height: 56rpx; padding: 15rpx 0 13rpx; }
-#app .friends-page .recent-card { padding-top: 22rpx; padding-bottom: 22rpx; }
-#app .friends-page .recent-item { width: 304rpx; min-width: 0; }
-#app .friends-page .recent-avatar,
-#app .friends-page .avatar { width: 62rpx; height: 62rpx; flex-basis: 62rpx; border-radius: 5rpx; }
-#app .friends-page .person-card { gap: 14rpx; padding: 21rpx 0; }
-#app .friends-page .name-line { align-items: flex-start; flex-wrap: wrap; gap: 6rpx; }
-#app .friends-page .name { font-size: 24rpx; }
-#app .friends-page .online { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-#app .friends-page .card-action { min-width: 78rpx; min-height: 52rpx; padding: 10rpx 10rpx; border-radius: 4rpx; }
-#app .friends-page .request-actions { gap: 6rpx; }
-#app .friends-page .empty { margin-top: 8rpx; padding: 68rpx 24rpx; border-color: rgba(22, 25, 27, .15); border-radius: 5rpx; background: rgba(252, 251, 248, .76); }
-#app .friends-page .empty-icon { background: var(--accent-soft); }
-#app .friends-page .empty-action { border: 1rpx solid rgba(90, 37, 48, .24); border-radius: 4rpx; color: var(--brand); background: transparent; }
-#app .friends-page .bottom-note { align-items: flex-start; }
-
-@media (max-width: 420px) {  #app .friends-page { padding-right: 24rpx; padding-left: 24rpx; }
-  #app .friends-page .topbar { margin-right: -24rpx; margin-left: -24rpx; padding-right: 24rpx; padding-left: 24rpx; }
-  #app .friends-page .recent-scroll { margin-right: -24rpx; margin-left: -24rpx; padding-right: 24rpx; padding-left: 24rpx; }
 }
 
 /* Visual stability patch：页面根节点不能带 transform。
@@ -1269,3 +1222,8 @@ uni-actionsheet .uni-actionsheet__action { border-radius: 2px; }
 #app .page.network-page .topbar .top-action image { width: 13px; height: 13px; flex-basis: 13px; padding: 1px; }
 /* #endif */
 </style>
+
+<!-- #ifdef H5 -->
+<!-- 排在 App.vue 全部规则之后：通讯录根节点同时带 .page，需保持原来“页面规则晚于 .page 通用规则”的胜出顺序。 -->
+<style src="./styles/h5-pages/friends.css"></style>
+<!-- #endif -->
