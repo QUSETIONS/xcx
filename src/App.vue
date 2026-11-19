@@ -38,6 +38,7 @@ onLaunch(async () => {
 @import './styles/utils.wxss';
 /* #ifdef H5 */
 @import './styles/h5-pages/home.css';
+@import './styles/h5-pages/message.css';
 @import './styles/h5-pages/chat.css';
 /* #endif */
 /* #ifdef MP-WEIXIN */
@@ -703,82 +704,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .friends-page .avatar,
 #app .friends-page .recent-avatar { border: 1rpx solid rgba(168, 138, 88, .32); }
 #app .friends-page .card-action.primary { border: 1rpx solid var(--brand); border-radius: 3rpx; color: var(--brand); background: var(--surface); }
-#app .friends-page .count { border-radius: 3rpx; color: var(--brand); background: var(--accent-soft); }
-
-#app .message-page .header {
-  padding-top: 34rpx;
-  padding-bottom: 28rpx;
-}
-
-#app .message-page .header-kicker,
-#app .message-page .reminder-kicker,
-#app .message-page .timeline-head {
-  color: var(--accent);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: .12em;
-}
-
-#app .message-page .header-title,
-#app .message-page .reminder-title { color: var(--ink); font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', Georgia, serif; font-weight: 400; }
-#app .message-page .header-copy { color: var(--ink-muted); }
-#app .message-page .action-desk { border: 1rpx solid var(--line); border-top: 3rpx solid var(--accent); border-radius: 5rpx; background: var(--surface); box-shadow: none; }
-#app .message-page .action-row { border-color: var(--line-soft); background: transparent; }
-#app .message-page .action-index { color: var(--accent); font-family: Georgia, serif; }
-#app .message-page .action-label { color: var(--brand); }
-#app .message-page .tab-bar { border-top: 1rpx solid var(--line); border-bottom: 1rpx solid var(--line); background: transparent; }
-#app .message-page .tab-item { border-radius: 0; color: var(--ink-muted); }
-#app .message-page .tab-item.active { border-bottom: 3rpx solid var(--accent); color: var(--brand); background: transparent; }
-#app .message-page .tab-count { color: var(--brand); background: var(--accent-soft); }
-#app .message-page .list-scroll { background: transparent; }
-#app .message-page .msg-item { border-radius: 0; }
-#app .message-page .msg-icon-box { border: 1rpx solid rgba(168, 138, 88, .28); border-radius: 4rpx; }
-#app .message-page .msg-title { color: var(--ink); }
-#app .message-page .msg-time,
-#app .message-page .msg-desc { color: var(--ink-muted); }
-#app .message-page .msg-dot { background: var(--accent); }
-/* 消息中心：待处理事项先给出语义信号，再读标题；窄屏时操作区自动落到标题下方。 */
-#app .message-page .action-row {
-  grid-template-columns: 46rpx minmax(0, 1fr) auto;
-}
-
-#app .message-page .action-index-cell {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 4rpx;
-  min-width: 0;
-}
-
-#app .message-page .action-icon {
-  display: block;
-  width: 26rpx;
-  height: 26rpx;
-  padding: 5rpx;
-  border: 1rpx solid rgba(168, 138, 88, .3);
-  border-radius: 50%;
-  background: var(--accent-soft);
-  box-sizing: border-box;
-  object-fit: contain;
-}
-
-#app .message-page .action-row:nth-child(2) { animation-delay: .06s; }
-#app .message-page .action-row:nth-child(3) { animation-delay: .12s; }
-#app .message-page .action-row:nth-child(4) { animation-delay: .18s; }
-
-#app .message-page .msg-item:nth-child(1) { animation-delay: .06s; }
-#app .message-page .msg-item:nth-child(2) { animation-delay: .1s; }
-#app .message-page .msg-item:nth-child(3) { animation-delay: .14s; }
-#app .message-page .msg-item:nth-child(4) { animation-delay: .18s; }
-
-@media (max-width: 420px) {
-  #app .message-page .header {
-    flex-direction: column;
-  }
-
-  #app .message-page .header-actions {
-    width: 100%;
-  }
-}
+#app .friends-page .count { border-radius: 3rpx; color: var(--brand); background: var(--accent-soft); }/* 消息中心：待处理事项先给出语义信号，再读标题；窄屏时操作区自动落到标题下方。 */
 
 #app .demand-page .list-intro,
 #app .mall-page .mall-intro,
@@ -1122,54 +1048,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
   overflow-x: hidden;
   color: var(--ink);
   background: var(--page-bg) !important;
-}
-
-#app .message-page .header {
-  margin: 0 28rpx;
-  padding: 32rpx 0 24rpx;
-  border-bottom-color: var(--line);
-}
-
-#app .message-page .header-actions {
-  display: flex;
-  max-width: 46%;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8rpx 14rpx;
-}
-
-#app .message-page .subscribe-btn,
-#app .message-page .read-all-btn {
-  display: inline-flex;
-  min-height: 48rpx;
-  align-items: center;
-  padding: 0 10rpx;
-  box-sizing: border-box;
-  white-space: nowrap;
-}
-
-#app .message-page .subscribe-btn {
-  border-color: rgba(90, 37, 48, .24);
-  color: var(--brand);
-  background: rgba(90, 37, 48, .035);
-}
-
-#app .message-page .action-desk { margin-right: 28rpx; margin-left: 28rpx; }
-#app .message-page .action-desk-head { padding-top: 20rpx; }
-#app .message-page .action-row { min-width: 0; padding: 17rpx 0; }
-#app .message-page .action-copy { overflow: hidden; }
-#app .message-page .action-label { max-width: 120rpx; overflow: hidden; text-overflow: ellipsis; }
-#app .message-page .tab-bar { gap: 14rpx; padding-right: 28rpx; padding-left: 28rpx; }
-#app .message-page .tab-item { min-height: 54rpx; padding-right: 0; padding-left: 0; }
-#app .message-page .list-scroll { padding-right: 28rpx; padding-left: 28rpx; }
-#app .message-page .msg-item { margin-bottom: 0; padding: 21rpx 0; border-top: 0; border-bottom: 1rpx solid var(--line-soft); background: transparent; }
-#app .message-page .msg-item.unread { padding-left: 14rpx; border-left: 2rpx solid var(--brand); background: rgba(90, 37, 48, .035); }
-#app .message-page .msg-icon-box { width: 58rpx; height: 58rpx; margin-right: 16rpx; flex-basis: 58rpx; border-color: rgba(168, 138, 88, .34); background: var(--accent-soft); }
-#app .message-page .msg-icon { width: 30rpx; height: 30rpx; }
-#app .message-page .msg-title { font-size: 24rpx; font-weight: 500; }
-#app .message-page .msg-desc { font-size: 19rpx; }
-#app .message-page .empty { padding: 72rpx 24rpx; }
-#app .friends-page { padding-right: 28rpx; padding-left: 28rpx; }
+}#app .friends-page { padding-right: 28rpx; padding-left: 28rpx; }
 #app .friends-page .topbar { margin-right: -28rpx; margin-left: -28rpx; padding: 32rpx 28rpx 24rpx; border-bottom-color: var(--line); }
 #app .friends-page .title { font-size: 44rpx; }
 #app .friends-page .subtitle { max-width: 480rpx; color: var(--ink-muted); }
@@ -1196,9 +1075,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .card-press:f
 #app .friends-page .empty-action { border: 1rpx solid rgba(90, 37, 48, .24); border-radius: 4rpx; color: var(--brand); background: transparent; }
 #app .friends-page .bottom-note { align-items: flex-start; }
 
-@media (max-width: 420px) {
-  #app .message-page .header-actions { max-width: 100%; justify-content: flex-start; }
-  #app .message-page .header { gap: 14rpx; }  #app .friends-page { padding-right: 24rpx; padding-left: 24rpx; }
+@media (max-width: 420px) {  #app .friends-page { padding-right: 24rpx; padding-left: 24rpx; }
   #app .friends-page .topbar { margin-right: -24rpx; margin-left: -24rpx; padding-right: 24rpx; padding-left: 24rpx; }
   #app .friends-page .recent-scroll { margin-right: -24rpx; margin-left: -24rpx; padding-right: 24rpx; padding-left: 24rpx; }
 }
