@@ -16,3 +16,6 @@ export function readPageSource(pagePath, hooksDir) {
 
 export const readAgentSource = () => readPageSource('src/pages/agent/index.vue', 'src/hooks/agent')
 export const readWorkspaceSource = () => readPageSource('src/pages/deals/workspace.vue', 'src/hooks/deal-workspace')
+export const readIntakeSource = () => readPageSource('src/pages/intake/index.vue', 'src/hooks/intake')
+export const readNetworkManageSource = () => readPageSource('src/pages/network/manage.vue', 'src/hooks/network-manage')
+export const readChatSource = () => readPageSource('src/pages/chat/index.vue', 'src/hooks/chat')

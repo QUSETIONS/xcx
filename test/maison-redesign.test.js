@@ -1,3 +1,4 @@
+import { readNetworkManageSource } from './helpers/page-source.js'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -74,7 +75,7 @@ describe('Maison 改版 · 字形', () => {
   })
 
   it('原生弹窗的纯文本名单用文字标注状态，而不是依赖字形', () => {
-    const manage = source('pages/network/manage.vue')
+    const manage = readNetworkManageSource()
     expect(manage).toContain('已签到')
     expect(manage).toContain('未签到')
   })

@@ -79,25 +79,28 @@
 </template>
 
 <script setup>
+/**
+ * 聊天页，两种模式：带 ?userId= 时是与某位用户的私聊，否则是平台客服。
+ * 页面保留加载与发送流程；流式回复占位、附件上传和附件查看分别在 hooks/chat/* 与 useMessageAttachments。
+ */
 import { useBrowserComposer, useChatTail } from '@/utils/chat-composer'
 import { onLoad } from '@dcloudio/uni-app'
-import { ref, computed, nextTick, onUnmounted } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import { bridge } from '@/api/bridge'
 import { useRequest } from '@/hooks/useRequest'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { t } from '@/i18n'
 import { toastError } from '@/utils/feedback'
-import { baseURL } from '@/config/env'
-import { getStoredSession } from '@/utils/session'
 import { useUserStore } from '@/stores/user'
 import { requirePageLogin } from '@/utils/require-login'
-import { createStreamBuffer } from '@/utils/stream-buffer'
+import { chatFileNameFromPath, createOptimisticMessage, decodeQueryValue, shortName } from '@/utils/chat-message'
+import { useMessageAttachments } from '@/hooks/useMessageAttachments'
+import { useStreamingReply } from '@/hooks/chat/useStreamingReply'
+import { hydrateAttachmentPreviews, openAttachment } from '@/hooks/chat/useChatAttachmentViewer'
 useNavTitle('titles.chat')
 
 const messages = ref([])
 const inputText = ref('')
-const attachments = ref([])
-const attachmentBusy = ref(false)
 const { scrollAnchor, scrollToBottom } = useChatTail('chat')
 const serviceTyping = ref(false)
 const serviceActions = ref([])
@@ -110,10 +113,8 @@ const directErrorText = ref('')
 const directNeedsConnection = ref(false)
 const directSending = ref(false)
 const directConnectionStatus = ref('')
-const streamingReply = ref(null)
 const quickQuestions = ref(t('chat.quick'))
 const userStore = useUserStore()
-let streamDeltaBuffer = null
 
 const { state: loadState, run: loadRequest } = useRequest(() => bridge.chat.list())
 const { state: sendState } = useRequest((content, history, outgoingAttachments) => bridge.chat.send(content, history, outgoingAttachments))
@@ -123,31 +124,17 @@ const directStatus = computed(() => directConnectionStatus.value === 'ai_test_te
 const directAvatar = computed(() => String(directPeer.value?.avatar || directPeer.value?.avatar_url || '').trim())
 const sending = computed(() => sendState.value === 'loading' || directSending.value || serviceTyping.value)
 
-function createOptimisticMessage(text, outgoingAttachments, clientMessageId = '') {
-  const now = new Date()
-  const messageKey = clientMessageId || `message_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
-  return {
-    id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    client_message_id: messageKey,
-    from: 'user',
-    is_mine: true,
-    content: text,
-    attachments: outgoingAttachments.map((item) => ({ ...item })),
-    time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
-    pending: true
-  }
-}
+const { attachments, attachmentBusy, removeAttachment, chooseAttachment } = useMessageAttachments({
+  sending,
+  limitMessage: '一条消息最多 3 个附件',
+  fileNameFromPath: chatFileNameFromPath
+})
+const { streamingReply, appendStreamingReply, flushStreamingReply, removeStreamingReply } = useStreamingReply({ messages, scrollToBottom })
 
 function avatarLabel(message = {}) {
-  if (message?.from === 'user') {
-    const ownName = String(userStore.nickname || t('chat.meLabel')).replace(/\s+/g, '').trim()
-    return Array.from(ownName).slice(0, 2).join('') || t('chat.meLabel')
-  }
+  if (message?.from === 'user') return shortName(userStore.nickname, t('chat.meLabel'))
   if (!directMode.value) return t('chat.serviceLabel')
-  const name = String(message?.sender?.nickname || directPeer.value?.nickname || directUserName.value || '对方')
-    .replace(/\s+/g, '')
-    .trim()
-  return Array.from(name).slice(0, 2).join('') || '对方'
+  return shortName(message?.sender?.nickname || directPeer.value?.nickname || directUserName.value, '对方')
 }
 
 function messageAvatar(message = {}) {
@@ -161,6 +148,7 @@ function markMessageFailed(messageId) {
     : item)
 }
 
+/** 失败消息放回输入框重发，沿用原 client_message_id。 */
 function retryMessage(message) {
   if (!message?.failed || sending.value) return
   const retryAttachments = (message.attachments || []).map((item) => ({ ...item }))
@@ -229,20 +217,6 @@ function leaveChat() {
   uni.navigateBack({ delta: 1, fail: () => uni.navigateTo({ url: '/pages/network/index' }) })
 }
 
-function decodeQueryValue(value) {
-  let decoded = String(value || '')
-  for (let i = 0; i < 2 && /%[0-9a-f]{2}/i.test(decoded); i += 1) {
-    try {
-      const next = decodeURIComponent(decoded)
-      if (next === decoded) break
-      decoded = next
-    } catch {
-      break
-    }
-  }
-  return decoded
-}
-
 onLoad(async (query) => {
   if (!(await requirePageLogin(userStore, '登录后才能开始对话'))) return
   directUserId.value = decodeQueryValue(query?.userId)
@@ -256,84 +230,40 @@ onLoad(async (query) => {
   }
 })
 
-
-function appendStreamingReply(delta) {
-  if (!streamDeltaBuffer) {
-    streamDeltaBuffer = createStreamBuffer({ delay: 32, onFlush: applyStreamingDelta })
-  }
-  streamDeltaBuffer.push(delta)
-}
-
-function applyStreamingDelta(delta) {
-  const text = String(delta || '')
-  if (!text) return
-  if (!streamingReply.value) {
-    streamingReply.value = {
-      id: `stream_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      from: 'service',
-      is_mine: false,
-      content: '',
-      attachments: [],
-      streaming: true
-    }
-  }
-  streamingReply.value = { ...streamingReply.value, content: `${streamingReply.value.content || ''}${text}`, streaming: true }
-  const current = streamingReply.value
-  messages.value = [...messages.value.filter((item) => item.id !== current.id), current]
+async function sendDirect(text, outgoingAttachments, clientMessageId) {
+  const optimisticMessage = createOptimisticMessage(text, outgoingAttachments, clientMessageId)
+  directSending.value = true
+  messages.value = [...messages.value, optimisticMessage]
+  inputText.value = ''
+  attachments.value = []
   scrollToBottom()
-}
-
-function flushStreamingReply() {
-  streamDeltaBuffer?.flush()
-}
-
-function removeStreamingReply() {
-  streamDeltaBuffer?.clear()
-  const id = streamingReply.value?.id
-  if (id) messages.value = messages.value.filter((item) => item.id !== id)
-  streamingReply.value = null
-}
-
-onUnmounted(() => {
-  streamDeltaBuffer?.stop()
-})
-
-async function send(clientMessageId = '') {
-  const text = inputText.value.trim()
-  if ((!text && !attachments.value.length) || sending.value || attachmentBusy.value) return
-  const outgoingAttachments = attachments.value.slice()
-  if (directMode.value) {
-    const optimisticMessage = createOptimisticMessage(text, outgoingAttachments, clientMessageId)
-    directSending.value = true
-    messages.value = [...messages.value, optimisticMessage]
-    inputText.value = ''
-    attachments.value = []
-    scrollToBottom()
-    try {
-      const message = await bridge.network.sendDirectMessageStream(directUserId.value, text, outgoingAttachments, {
-        onDelta: appendStreamingReply
-      }, optimisticMessage.client_message_id)
-      flushStreamingReply()
-      const streamingId = streamingReply.value?.id
-      messages.value = messages.value.filter((item) => item.id !== optimisticMessage.id && item.id !== streamingId)
-      streamingReply.value = null
-      if (message) {
-        const next = [message]
-        if (message.ai_reply) next.push(message.ai_reply)
-        messages.value = [...messages.value, ...next]
-        hydrateAttachmentPreviews(next)
-        if (message.ai_reply_error) toastError(message.ai_reply_error)
-      }
-      scrollToBottom()
-    } catch (error) {
-      removeStreamingReply()
-      markMessageFailed(optimisticMessage.id)
-      toastError(error?.message || '消息发送失败，请稍后重试')
-    } finally {
-      directSending.value = false
+  try {
+    const message = await bridge.network.sendDirectMessageStream(directUserId.value, text, outgoingAttachments, {
+      onDelta: appendStreamingReply
+    }, optimisticMessage.client_message_id)
+    flushStreamingReply()
+    const streamingId = streamingReply.value?.id
+    messages.value = messages.value.filter((item) => item.id !== optimisticMessage.id && item.id !== streamingId)
+    streamingReply.value = null
+    if (message) {
+      // AI 测试团队会随消息返回一条自动回执。
+      const next = [message]
+      if (message.ai_reply) next.push(message.ai_reply)
+      messages.value = [...messages.value, ...next]
+      hydrateAttachmentPreviews(next)
+      if (message.ai_reply_error) toastError(message.ai_reply_error)
     }
-    return
+    scrollToBottom()
+  } catch (error) {
+    removeStreamingReply()
+    markMessageFailed(optimisticMessage.id)
+    toastError(error?.message || '消息发送失败，请稍后重试')
+  } finally {
+    directSending.value = false
   }
+}
+
+async function sendToService(text, outgoingAttachments, clientMessageId) {
   const optimisticMessage = createOptimisticMessage(text, outgoingAttachments, clientMessageId)
   const history = messages.value.slice(-8).map((item) => ({ from: item.from, content: item.content, attachments: item.attachments || [] }))
   messages.value = [...messages.value, optimisticMessage]
@@ -357,6 +287,14 @@ async function send(clientMessageId = '') {
   scrollToBottom()
 }
 
+async function send(clientMessageId = '') {
+  const text = inputText.value.trim()
+  if ((!text && !attachments.value.length) || sending.value || attachmentBusy.value) return
+  const outgoingAttachments = attachments.value.slice()
+  if (directMode.value) return sendDirect(text, outgoingAttachments, clientMessageId)
+  return sendToService(text, outgoingAttachments, clientMessageId)
+}
+
 function onComposerConfirm() {
   // #ifndef H5
   sendFromInput()
@@ -366,132 +304,6 @@ const composerInput = ref(null)
 useBrowserComposer(composerInput, sendFromInput)
 function sendFromInput() {
   send()
-}
-
-function removeAttachment(attachment) {
-  attachments.value = attachments.value.filter((item) => item !== attachment && item.id !== attachment?.id)
-}
-
-function fileNameFromPath(path) {
-  return String(path || '').split(/[\\/]/).pop() || '附件'
-}
-
-async function chooseAttachment(kind = 'file') {
-  if (attachmentBusy.value || sending.value) return
-  const remaining = Math.max(0, 3 - attachments.value.length)
-  if (!remaining) {
-    uni.showToast({ title: '一条消息最多 3 个附件', icon: 'none' })
-    return
-  }
-  const handleFiles = async (files = [], paths = []) => {
-    const list = Array.isArray(files) && files.length
-      ? files.slice(0, remaining).map((file, index) => ({ path: file.path || file.tempFilePath || paths[index], name: file.name, size: file.size, type: file.type || file.mimeType }))
-      : paths.slice(0, remaining).map((path) => ({ path, name: fileNameFromPath(path) }))
-    const valid = list.filter((file) => file.path)
-    if (!valid.length) return
-    attachmentBusy.value = true
-    try {
-      for (const file of valid) {
-        const uploaded = await bridge.attachments.upload(file.path, {
-          kind,
-          name: file.name || fileNameFromPath(file.path),
-          mime_type: file.type || (kind === 'image' ? 'image/*' : 'application/octet-stream'),
-          size: file.size || 0
-        })
-        attachments.value.push({ ...uploaded, name: uploaded.name || file.name || fileNameFromPath(file.path), kind, preview: kind === 'image' ? file.path : '' })
-      }
-      uni.showToast({ title: `已添加 ${valid.length} 个附件`, icon: 'none' })
-    } catch (error) {
-      toastError(error?.message || '附件上传失败')
-    } finally {
-      attachmentBusy.value = false
-    }
-  }
-  const success = (result = {}) => handleFiles(result.tempFiles || [], result.tempFilePaths || [])
-  try {
-    if (kind === 'image' && typeof uni.chooseImage === 'function') {
-      uni.chooseImage({ count: remaining, sizeType: ['original', 'compressed'], sourceType: ['album', 'camera'], success })
-      return
-    }
-    if (typeof uni.chooseFile === 'function') {
-      uni.chooseFile({ count: remaining, type: 'all', success })
-      return
-    }
-    if (typeof uni.chooseMessageFile === 'function') {
-      uni.chooseMessageFile({ count: remaining, type: 'all', success })
-      return
-    }
-    uni.showToast({ title: '当前端暂不支持文件选择', icon: 'none' })
-  } catch {
-    toastError('打开文件选择器失败')
-  }
-}
-
-function attachmentUrl(attachment) {
-  if (attachment?.url && /^https?:\/\//i.test(attachment.url)) return attachment.url
-  const id = encodeURIComponent(attachment?.id || '')
-  return `${String(baseURL || '').replace(/\/+$/, '')}/attachments/${id}`
-}
-
-function authHeader() {
-  const token = getStoredSession()?.token || ''
-  return token ? { Authorization: `Bearer ${token}` } : {}
-}
-
-async function hydrateAttachmentPreview(attachment) {
-  if (!attachment || attachment.kind !== 'image' || attachment.preview || !attachment.id) return
-  const url = attachmentUrl(attachment)
-  try {
-    if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
-      const response = await window.fetch(url, { headers: authHeader() })
-      if (!response.ok) return
-      const blob = await response.blob()
-      attachment.preview = URL.createObjectURL(blob)
-      return
-    }
-    if (typeof uni.downloadFile !== 'function') return
-    uni.downloadFile({ url, header: authHeader(), success: (result) => { if (result?.statusCode === 200) attachment.preview = result.tempFilePath } })
-  } catch {
-    // 缩略图失败不影响消息正文和文件卡片展示。
-  }
-}
-
-function hydrateAttachmentPreviews(list = []) {
-  list.flatMap((message) => message?.attachments || []).forEach((attachment) => { hydrateAttachmentPreview(attachment) })
-}
-
-async function openAttachment(attachment) {
-  if (!attachment?.id) return
-  if (attachment.kind === 'image') {
-    await hydrateAttachmentPreview(attachment)
-    if (attachment.preview && typeof uni.previewImage === 'function') {
-      uni.previewImage({ urls: [attachment.preview], current: attachment.preview })
-      return
-    }
-  }
-  const url = attachmentUrl(attachment)
-  if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
-    try {
-      const response = await window.fetch(url, { headers: authHeader() })
-      if (!response.ok) throw new Error('附件读取失败')
-      const blobUrl = URL.createObjectURL(await response.blob())
-      const link = document.createElement('a')
-      link.href = blobUrl
-      link.download = attachment.name || '附件'
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000)
-      return
-    } catch {
-      toastError('附件读取失败，请稍后重试')
-      return
-    }
-  }
-  if (typeof uni.downloadFile === 'function') {
-    uni.downloadFile({ url, header: authHeader(), success: (result) => {
-      if (result?.statusCode !== 200) return uni.showToast({ title: '附件读取失败', icon: 'none' })
-      if (typeof uni.openDocument === 'function') uni.openDocument({ filePath: result.tempFilePath, showMenu: true })
-    }, fail: () => uni.showToast({ title: '附件读取失败', icon: 'none' }) })
-  }
 }
 
 function sendQuick(q) {

@@ -1,3 +1,4 @@
+import { readIntakeSource } from './helpers/page-source.js'
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -99,7 +100,7 @@ describe('内测资料表单契约', () => {
   })
 
   it('档案按屏翻页，敏感资料主动展开，圈层仍可补充', () => {
-    const source = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/intake/index.vue'), 'utf8')
+    const source = readIntakeSource()
     expect(source).toMatch(/\.circle-detail \.field-input\s*\{[^}]*min-height:\s*40rpx/)
     expect(source).toContain('wizardStep === \'matching\'')
     expect(source).toContain('wizardStep === \'details-private\'')
@@ -136,7 +137,7 @@ describe('内测资料表单契约', () => {
   })
 
   it('档案页在宽屏不再过窄，窄屏字段改为单列并保留触控高度', () => {
-    const source = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/intake/index.vue'), 'utf8')
+    const source = readIntakeSource()
     const appSource = fs.readFileSync(path.resolve(process.cwd(), 'src/App.vue'), 'utf8')
     expect(appSource).toContain('--h5-shell-width: min(960px, calc(100vw - 48px))')
     expect(source).toContain('.field-input { min-height: 72rpx; }')
@@ -150,7 +151,7 @@ describe('内测资料表单契约', () => {
       circle_ids: ['park'], circle_details: { finance_club: { city: '上海' }, park: { city: '  ', count: '\t', note: '' } }
     }
     expect(frontValidate(form)).toContain('圈层')
-    const source = fs.readFileSync(path.resolve(process.cwd(), 'src/pages/intake/index.vue'), 'utf8')
+    const source = readIntakeSource()
     expect(source).toContain('function toggleDisplayConsent()')
     expect(source).toContain("form.value.display_scope = 'operations'")
   })

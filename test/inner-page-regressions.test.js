@@ -1,4 +1,4 @@
-import { readAgentSource, readWorkspaceSource } from './helpers/page-source.js'
+import { readAgentSource, readChatSource, readWorkspaceSource } from './helpers/page-source.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -68,7 +68,7 @@ describe('内页真实使用回归', () => {
   })
 
   it('私聊页只在 onLoad 后启动对应接口，避免 H5 生命周期竞态', () => {
-    const chat = read('src', 'pages', 'chat', 'index.vue')
+    const chat = readChatSource()
     expect(chat).not.toContain('onMounted')
     expect(chat).toMatch(/onLoad\(\s*(?:async\s*)?\(query\)\s*=>\s*\{[\s\S]*if \(directMode\.value\)[\s\S]*else \{\s*reload\(\)\s*\}/)
     expect(chat).toContain("directNeedsConnection.value = Number(error?.code || error?.data?.code) === 403")
@@ -76,7 +76,7 @@ describe('内页真实使用回归', () => {
   })
 
   it('私聊输入框回车不会把输入事件误当成消息幂等 ID', () => {
-    const chat = read('src', 'pages', 'chat', 'index.vue')
+    const chat = readChatSource()
     expect(chat).toContain('@confirm="onComposerConfirm"')
     expect(chat).toContain('useBrowserComposer(composerInput, sendFromInput)')
     expect(chat).toContain('@tap="sendFromInput"')
@@ -87,7 +87,7 @@ describe('内页真实使用回归', () => {
     const network = read('src', 'pages', 'network', 'index.vue')
     const discover = read('src', 'pages', 'network', 'discover.vue')
     const profile = read('src', 'pages', 'profile', 'index.vue')
-    const chat = read('src', 'pages', 'chat', 'index.vue')
+    const chat = readChatSource()
     // 关注是次级操作：纸白底 + 品牌酒红字，不做实心按钮，避免与主操作争抢视线。
     expect(network).toMatch(/\.follow-button\s*\{[^}]*color:\s*var\(--brand\);[^}]*background:\s*var\(--surface\);/si)
     expect(discover).toMatch(/\.person-action\s*\{[^}]*color:\s*var\(--brand\);[^}]*background:\s*var\(--surface\);/si)

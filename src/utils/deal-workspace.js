@@ -2,8 +2,11 @@
  * 项目协作室（pages/deals/workspace）的选项、状态文案和日期/提醒计算。纯函数，单独测试。
  * 日期一律按 Asia/Shanghai 计算「今天/明天」，与服务端的截止日期口径一致。
  */
-import { baseURL } from '@/config/env'
 import { getStoredSession } from '@/utils/session'
+import { attachmentAuthHeader, attachmentUrl } from '@/utils/attachment-access'
+
+export { attachmentUrl }
+export const attachmentHeader = attachmentAuthHeader
 
 export const WORKSPACE_TABS = [
   { id: 'overview', label: '概览' },
@@ -120,15 +123,6 @@ export function fileKind(attachment = {}) {
   if (/\.pptx?$/.test(name)) return 'PPT'
   return '文件'
 }
-
-/** 附件下载地址：已是完整 URL 时直接用，否则拼到 API 根地址下（需要带登录凭证访问）。 */
-export function attachmentUrl(attachment = {}) {
-  if (/^https?:\/\//i.test(String(attachment.url || ''))) return attachment.url
-  const id = encodeURIComponent(attachment.id || attachment._id || '')
-  return `${String(baseURL || '').replace(/\/+$/, '')}/attachments/${id}`
-}
-
-export function attachmentHeader() { const token = getStoredSession()?.token || ''; return token ? { Authorization: `Bearer ${token}` } : {} }
 
 export function currentSessionUserId() {
   return String(getStoredSession()?.userInfo?.id || getStoredSession()?.user?.id || '').trim()

@@ -166,14 +166,22 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+/**
+ * 甲乙方档案（内测资料）。未登录也可填写（公开会话），登录后保存到账号。
+ * 页面负责加载、保存草稿和提交；自动保存、步骤向导、字段操作和邀请卡在 hooks/intake/*。
+ */
+import { computed, onMounted, ref } from 'vue'
 import { onLoad, onShareAppMessage } from '@dcloudio/uni-app'
 import { bridge } from '@/api/bridge'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { useUserStore } from '@/stores/user'
 import { toastError } from '@/utils/feedback'
-import { normalizeIndustryInterests, toggleIndustryInterest, cloneIntake, emptyIntakeForm, frontValidate, initialIntakeRole, INTAKE_OPTIONS, pruneRoleSpecificFields, REFERRAL_REWARD_OPTIONS, ROLE_OPTIONS, shouldQueueDraftSave, shouldResetPublicIntakeSession, STATUS_LABELS } from '@/utils/intake'
+import { normalizeIndustryInterests, cloneIntake, emptyIntakeForm, frontValidate, initialIntakeRole, INTAKE_OPTIONS, ROLE_OPTIONS, shouldResetPublicIntakeSession, STATUS_LABELS } from '@/utils/intake'
 import { clearPublicIntakeSession, hasStoredAccessToken } from '@/utils/session'
+import { useIntakeAutosave } from '@/hooks/intake/useIntakeAutosave'
+import { useIntakeWizard } from '@/hooks/intake/useIntakeWizard'
+import { useIntakeFields } from '@/hooks/intake/useIntakeFields'
+import { useIntakeInvite } from '@/hooks/intake/useIntakeInvite'
 
 useNavTitle('titles.intake', '甲乙方档案')
 
@@ -199,46 +207,55 @@ const profile = ref(null)
 const invite = ref(null)
 const loading = ref(true)
 const saving = ref(false)
-const autoSaving = ref(false)
-const autoSaveState = ref('')
-const inviteRewardSaving = ref(false)
 const validationMessage = ref('')
-const targetCityDraft = ref('')
 const referralCode = ref('')
-const wizardStep = ref('role')
 const financialExpanded = ref(false)
-const consentFromDetails = ref(false)
-const scrollIntoView = ref('')
-const hydrating = ref(true)
-let autoSaveTimer = null
-let lastSavedFingerprint = ''
-const inviterRewardType = computed(() => invite.value?.inviter_reward_type || REFERRAL_REWARD_OPTIONS[0].value)
 const platformEntryLabel = computed(() => usingPrivateSession() ? '进入平台首页' : '注册 / 登录后进入平台')
-const quickSteps = ['role', 'contact', 'matching', 'consent']
-const detailSteps = ['details-business', 'details-private', 'details-circle']
-const isDetailStep = computed(() => detailSteps.includes(wizardStep.value))
-const isSkippableStep = computed(() => wizardStep.value === 'matching' || isDetailStep.value)
-const wizardProgress = computed(() => {
-  const quickIndex = quickSteps.indexOf(wizardStep.value)
-  if (quickIndex >= 0) return `基础档案 ${quickIndex + 1} / ${quickSteps.length}`
-  return `自愿补充 ${detailSteps.indexOf(wizardStep.value) + 1} / ${detailSteps.length}`
-})
-const wizardProgressWidth = computed(() => {
-  const steps = isDetailStep.value ? detailSteps : quickSteps
-  return `${Math.round((steps.indexOf(wizardStep.value) + 1) / steps.length * 100)}%`
-})
-const autoSaveCopy = computed(() => ({
-  pending: profile.value && profile.value.status !== 'draft' ? '内容有修改，保存后会重新进入草稿状态' : '内容有修改，等待自动保存',
-  saving: '正在自动保存…',
-  saved: '草稿已自动保存',
-  failed: '自动保存失败，请点击“保存草稿”重试'
-}[autoSaveState.value] || ''))
-const matchingPreview = computed(() => {
-  const industry = normalizeIndustryInterests(form.value).map(value => industryOptions.find(item => item.value === value)?.label).filter(Boolean).join('、')
-  const cities = form.value.target_cities?.length ? form.value.target_cities.join('、') : form.value.city
-  const parts = [industry && `行业：${industry}`, cities && `城市：${cities}`, form.value.business_scope && `方向：${String(form.value.business_scope).trim()}`].filter(Boolean)
-  return parts.length ? parts.join(' · ') : '还没有填写线索；可以直接跳过，之后在「我的资料」补充。'
-})
+
+const {
+  hydrating,
+  autoSaving,
+  autoSaveState,
+  autoSaveCopy,
+  formFingerprint,
+  hasUnsavedChanges,
+  finishHydration,
+  clearAutoSaveTimer,
+  applyAutoSaveResponse,
+  queueFollowupSave
+} = useIntakeAutosave({ form, profile, invite, loading, saving, validationMessage, payload, usingPrivateSession, syncAccountSnapshot })
+const {
+  wizardStep,
+  consentFromDetails,
+  scrollIntoView,
+  isDetailStep,
+  isSkippableStep,
+  wizardProgress,
+  wizardProgressWidth,
+  showWizardStep,
+  nextWizardStep,
+  previousWizardStep,
+  skipWizardStep,
+  finishDetails,
+  continueEditing
+} = useIntakeWizard({ form, validationMessage, saveDraft, hasUnsavedChanges, enterPlatform })
+const {
+  targetCityDraft,
+  matchingPreview,
+  ensureCircleDetails,
+  selectRole,
+  selectIndustry,
+  toggleArray,
+  toggleCircle,
+  toggleDisplayConsent,
+  selectPlanRange,
+  addTarget,
+  removeTarget,
+  addTargetCity,
+  removeTargetCity
+} = useIntakeFields({ form, validationMessage })
+const { inviteRewardSaving, inviterRewardType, setInviteReward, copyInvite, copyInviteCode, previewInviteQr } =
+  useIntakeInvite({ invite, validationMessage, applyResponse })
 
 const statusLabel = (value) => STATUS_LABELS[value] || value || ''
 const statusCopy = (value) => ({
@@ -250,12 +267,7 @@ const statusCopy = (value) => ({
   rejected: '请查看审核说明，调整后可以重新提交。'
 }[value] || '')
 
-function ensureCircleDetails() {
-  circleOptions.forEach((item) => {
-    if (!form.value.circle_details[item.value]) form.value.circle_details[item.value] = { city: '', count: '', note: '' }
-  })
-}
-
+/** 把服务端资料写回表单；首次加载时决定从哪一步开始。没有资料时用账号信息预填。 */
 function applyProfile(nextProfile, nextInvite) {
   hydrating.value = true
   profile.value = cloneIntake(nextProfile)
@@ -283,33 +295,7 @@ function applyProfile(nextProfile, nextInvite) {
   finishHydration()
 }
 
-function formFingerprint() { return JSON.stringify(pruneRoleSpecificFields(form.value)) }
-
-function finishHydration() {
-  lastSavedFingerprint = formFingerprint()
-  nextTick(() => { hydrating.value = false })
-}
-
-function hasDraftContent() {
-  return Boolean(form.value.role && (
-    String(form.value.company_name || '').trim() || String(form.value.contact_name || '').trim() ||
-    String(form.value.contact_title || '').trim() || String(form.value.business_intro || '').trim()
-  ))
-}
-
-function clearAutoSaveTimer() {
-  if (autoSaveTimer) clearTimeout(autoSaveTimer)
-  autoSaveTimer = null
-}
-
-function applyAutoSaveResponse(result, fingerprint) {
-  profile.value = cloneIntake(result?.profile || profile.value)
-  invite.value = cloneIntake(result?.invite || result?.profile?.invite || invite.value)
-  syncAccountSnapshot(result?.profile)
-  lastSavedFingerprint = fingerprint
-  validationMessage.value = ''
-}
-
+/** 登录状态下把公司、职位、城市同步到账号资料（只更新本地快照）。 */
 function syncAccountSnapshot(nextProfile) {
   if (!nextProfile || !userStore.userInfo || !usingPrivateSession()) return
   userStore.mergeProfileSnapshot({
@@ -317,40 +303,6 @@ function syncAccountSnapshot(nextProfile) {
     title: nextProfile.contact_title || '',
     city: nextProfile.city || ''
   })
-}
-
-function queueFollowupSave(sentFingerprint) {
-  const currentFingerprint = formFingerprint()
-  const status = profile.value?.status || ''
-  if (!shouldQueueDraftSave({ sentFingerprint, currentFingerprint, lastSavedFingerprint, status })) {
-    if (currentFingerprint !== lastSavedFingerprint && status && status !== 'draft') autoSaveState.value = 'pending'
-    return
-  }
-  clearAutoSaveTimer()
-  autoSaveState.value = 'pending'
-  if (hasDraftContent()) autoSaveTimer = setTimeout(autoSaveDraft, 1200)
-}
-
-async function autoSaveDraft() {
-  autoSaveTimer = null
-  if (hydrating.value || loading.value || saving.value || autoSaving.value || !hasDraftContent()) return
-  const fingerprint = formFingerprint()
-  if (fingerprint === lastSavedFingerprint) return
-  // 已提交或已进入审核的资料不会被后台自动降回草稿，用户可明确点击“保存草稿”再修改。
-  if (profile.value && profile.value.status !== 'draft') { autoSaveState.value = 'pending'; return }
-  autoSaving.value = true
-  autoSaveState.value = 'saving'
-  const sentFingerprint = fingerprint
-  try {
-    const result = usingPrivateSession() ? await bridge.intake.save(payload()) : await bridge.intake.publicSave(payload())
-    applyAutoSaveResponse(result, fingerprint)
-    autoSaveState.value = 'saved'
-  } catch {
-    autoSaveState.value = 'failed'
-  } finally {
-    autoSaving.value = false
-    queueFollowupSave(sentFingerprint)
-  }
 }
 
 function usingPrivateSession() {
@@ -378,83 +330,7 @@ async function load() {
 
 onLoad((query) => { referralCode.value = String(query?.inviteCode || query?.invite_code || '').trim().toUpperCase() })
 onMounted(load)
-onUnmounted(clearAutoSaveTimer)
 onShareAppMessage(() => ({ title: '注册 MediaMatch，领取内测权益', path: invite.value?.register_path || invite.value?.path || '/pages/user/login' }))
-
-watch(form, () => {
-  if (hydrating.value || loading.value || saving.value || autoSaving.value) return
-  const fingerprint = formFingerprint()
-  if (fingerprint === lastSavedFingerprint) return
-  clearAutoSaveTimer()
-  if (!hasDraftContent()) { autoSaveState.value = ''; return }
-  autoSaveState.value = 'pending'
-  if (!profile.value || profile.value.status === 'draft') autoSaveTimer = setTimeout(autoSaveDraft, 1200)
-}, { deep: true })
-
-function selectRole(value) {
-  if (form.value.role === value) return
-  form.value = pruneRoleSpecificFields({ ...form.value, role: value })
-  ensureCircleDetails()
-  validationMessage.value = ''
-}
-
-function selectIndustry(value) { form.value = toggleIndustryInterest(form.value, value) }
-
-function toggleArray(field, value) {
-  const values = Array.isArray(form.value[field]) ? [...form.value[field]] : []
-  const index = values.indexOf(value)
-  if (index > -1) values.splice(index, 1)
-  else values.push(value)
-  form.value[field] = values
-}
-
-function toggleCircle(value) {
-  toggleArray('circle_ids', value)
-  ensureCircleDetails()
-}
-
-function toggleDisplayConsent() {
-  form.value.display_consent = !form.value.display_consent
-  if (!form.value.display_consent) form.value.display_scope = 'operations'
-}
-
-function showWizardStep(value) {
-  validationMessage.value = ''
-  wizardStep.value = value
-  scrollIntoView.value = ''
-  nextTick(() => { scrollIntoView.value = 'wizard-top' })
-}
-
-function nextWizardStep() {
-  if (wizardStep.value === 'role' && !form.value.role) { validationMessage.value = '请先选择资料类型'; return }
-  if (wizardStep.value === 'contact' && (!String(form.value.company_name || '').trim() || !String(form.value.contact_name || '').trim() || !String(form.value.contact_title || '').trim())) {
-    validationMessage.value = '请填写企业 / 机构、姓名和职位'; return
-  }
-  const steps = isDetailStep.value ? detailSteps : quickSteps
-  const next = steps[steps.indexOf(wizardStep.value) + 1]
-  if (next === 'consent') consentFromDetails.value = false
-  if (next) showWizardStep(next)
-}
-
-function previousWizardStep() {
-  if (wizardStep.value === 'role') { enterPlatform(); return }
-  if (wizardStep.value === 'consent' && consentFromDetails.value) { showWizardStep('details-circle'); return }
-  const steps = isDetailStep.value ? detailSteps : quickSteps
-  const previous = steps[steps.indexOf(wizardStep.value) - 1]
-  showWizardStep(previous || 'summary')
-}
-
-async function skipWizardStep() {
-  if (wizardStep.value === 'matching') { showWizardStep('consent'); return }
-  if (wizardStep.value === 'details-circle') { await finishDetails(); return }
-  nextWizardStep()
-}
-
-async function finishDetails() {
-  if (formFingerprint() !== lastSavedFingerprint && !(await saveDraft())) return
-  consentFromDetails.value = true
-  showWizardStep('consent')
-}
 
 function enterPlatform() {
   if (usingPrivateSession()) {
@@ -463,32 +339,6 @@ function enterPlatform() {
   }
   uni.reLaunch({ url: '/pages/user/login' })
 }
-
-function continueEditing() {
-  consentFromDetails.value = false
-  showWizardStep('details-business')
-}
-
-function selectPlanRange(value) {
-  form.value.investment_plan_range = value
-  if (value && !form.value.investment_plan_period) form.value.investment_plan_period = 'year'
-}
-
-function addTarget() {
-  if (form.value.target_companies.length >= 20) return
-  form.value.target_companies.push({ company_name: '', industry: '', intent: '', note: '' })
-}
-
-function removeTarget(index) { form.value.target_companies.splice(index, 1) }
-
-function addTargetCity() {
-  const city = targetCityDraft.value.trim()
-  if (!city || form.value.target_cities.includes(city)) return
-  form.value.target_cities.push(city.slice(0, 40))
-  targetCityDraft.value = ''
-}
-
-function removeTargetCity(city) { form.value.target_cities = form.value.target_cities.filter((item) => item !== city) }
 
 function payload() {
   const value = cloneIntake(form.value)
@@ -499,21 +349,7 @@ function payload() {
 
 function applyResponse(result) { applyProfile(result?.profile, result?.invite); validationMessage.value = '' }
 
-async function setInviteReward(value) {
-  if (inviteRewardSaving.value || !invite.value?.code || value === inviterRewardType.value) return
-  inviteRewardSaving.value = true
-  validationMessage.value = ''
-  try {
-    const result = await bridge.intake.setInviteReward(value)
-    applyResponse(result)
-    uni.showToast({ title: '邀请权益已保存', icon: 'success' })
-  } catch (error) {
-    validationMessage.value = error?.message || '邀请权益保存失败，请重试'
-  } finally {
-    inviteRewardSaving.value = false
-  }
-}
-
+/** 请求在途时用户又改了表单：只更新资料状态、保留本地修改，并排队下一次保存。 */
 async function saveDraft() {
   if (saving.value || autoSaving.value) return false
   if (!form.value.role) { validationMessage.value = '请选择你的身份后再保存'; return false }
@@ -562,26 +398,6 @@ async function submit() {
     if (formFingerprint() !== sentFingerprint) queueFollowupSave(sentFingerprint)
   }
 }
-
-function copyInvite() {
-  const code = invite.value?.code || ''
-  const path = invite.value?.register_path || `/pages/user/login?invite_code=${encodeURIComponent(code)}`
-  const value = invite.value?.share_url || invite.value?.register_url || (typeof window !== 'undefined' && window.location?.origin
-    ? `${window.location.origin}/#${path}`
-    : path)
-  uni.setClipboardData({ data: value, success: () => uni.showToast({ title: '邀请链接已复制', icon: 'success' }) })
-}
-
-function copyInviteCode() {
-  if (!invite.value?.code) return
-  uni.setClipboardData({ data: invite.value.code, success: () => uni.showToast({ title: '邀请码已复制', icon: 'success' }) })
-}
-
-function previewInviteQr() {
-  if (!invite.value?.qr_url || typeof uni.previewImage !== 'function') return
-  uni.previewImage({ urls: [invite.value.qr_url] })
-}
-
 </script>
 
 <style lang="scss" scoped>
