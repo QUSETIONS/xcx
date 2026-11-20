@@ -233,13 +233,55 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+/**
+ * 项目协作室。页面负责加载协作室、标签页切换和启动清单的跳转；各区块逻辑在
+ * hooks/deal-workspace/*（写操作统一经 useWorkspaceAction.runAction），文案与日期计算在 utils/deal-workspace。
+ */
+import { ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { bridge } from '@/api/bridge'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { toastError } from '@/utils/feedback'
-import { baseURL } from '@/config/env'
-import { getStoredSession } from '@/utils/session'
+import {
+  CONFIDENTIALITY_OPTIONS as confidentialityOptions,
+  DEFAULT_FILE_OPTIONS as defaultFileOptions,
+  FILE_SCOPE_OPTIONS as fileScopeOptions,
+  MEETING_TYPE_OPTIONS as meetingTypeOptions,
+  MEMBER_ACCESS_OPTIONS as memberAccessOptions,
+  MEMBER_ROLE_OPTIONS as memberRoleOptions,
+  PROJECT_STAGES as projectStages,
+  VISIBILITY_OPTIONS as visibilityOptions,
+  WORKSPACE_TABS as tabs,
+  accessLabel,
+  collaborationRoleLabel,
+  confidentialityLabel,
+  deliverableMark,
+  deliverableStatusLabel,
+  fileKind,
+  fileSize,
+  initial,
+  meetingDate,
+  meetingDueCopy,
+  meetingLinkActionLabel,
+  meetingLocationPlaceholder,
+  meetingReminder,
+  meetingStatusLabel,
+  meetingTime,
+  meetingTypeLabel,
+  milestoneLabel,
+  money,
+  simpleDateTime,
+  taskDueCopy,
+  taskReminder,
+  visibilityLabel
+} from '@/utils/deal-workspace'
+import { useWorkspaceAction } from '@/hooks/deal-workspace/useWorkspaceAction'
+import { useWorkspaceOverview } from '@/hooks/deal-workspace/useWorkspaceOverview'
+import { useWorkspacePlanning } from '@/hooks/deal-workspace/useWorkspacePlanning'
+import { useWorkspaceMembers } from '@/hooks/deal-workspace/useWorkspaceMembers'
+import { useWorkspaceFiles } from '@/hooks/deal-workspace/useWorkspaceFiles'
+import { useWorkspaceDelivery } from '@/hooks/deal-workspace/useWorkspaceDelivery'
+import { useWorkspaceDiscussion } from '@/hooks/deal-workspace/useWorkspaceDiscussion'
 
 useNavTitle('项目协作室')
 
@@ -247,67 +289,103 @@ const dealId = ref('')
 const workspace = ref(null)
 const loading = ref(true)
 const activeTab = ref('overview')
-const tabs = [
-  { id: 'overview', label: '概览' },
-  { id: 'conversation', label: '讨论' },
-  { id: 'tasks', label: '待办' },
-  { id: 'delivery', label: '交付' },
-  { id: 'schedule', label: '日程' },
-  { id: 'files', label: '文件' },
-  { id: 'activity', label: '动态' }
-]
-const showTaskSheet = ref(false)
-const taskSaving = ref(false)
-const taskForm = ref({ title: '', description: '', assignee_id: '', due_at: '' })
-const showMemberSheet = ref(false)
-const memberKeyword = ref('')
-const memberCandidates = ref([])
-const memberLoading = ref(false)
-const memberInviteForm = ref({ collaboration_role: 'participant', access_level: 'editor' })
-const memberRoleOptions = [
-  { value: 'participant', label: '协作成员' }, { value: 'investment', label: '投资方' },
-  { value: 'channel', label: '渠道方' }, { value: 'technology', label: '技术团队' },
-  { value: 'supplier', label: '供应商' }, { value: 'advisor', label: '顾问' },
-  { value: 'observer', label: '观察成员' }
-]
-const memberAccessOptions = [{ value: 'editor', label: '可编辑' }, { value: 'viewer', label: '仅查看' }]
-const fileBusy = ref(false)
-const activityText = ref('')
-const activitySaving = ref(false)
-const messageText = ref('')
-const messageAttachments = ref([])
-const messageSaving = ref(false)
-const messageSendFailed = ref(false)
-const pendingMessageId = ref('')
-const pendingMessageSignature = ref('')
-const showMeetingSheet = ref(false)
-const meetingSaving = ref(false)
-const meetingForm = ref({ title: '', date: '', time: '', location: '', agenda: '', meeting_type: 'online' })
-const showDeliverableSheet = ref(false)
-const deliverableSaving = ref(false)
-const deliverableForm = ref({ title: '', description: '', milestone_id: '' })
-const deliverableAttachment = ref(null)
-const showSettingsSheet = ref(false)
-const settingsSaving = ref(false)
-const settingsForm = ref({ visibility: 'invited', confidentiality: 'standard', default_file_permission: 'download' })
-const showFilePermissionSheet = ref(false)
-const filePermissionSaving = ref(false)
-const selectedFile = ref(null)
-const filePermissionForm = ref({ access_scope: 'workspace', allow_download: true, grant_user_ids: [] })
-const visibilityOptions = [
-  { value: 'private', label: '仅项目方' },
-  { value: 'circle', label: '圈内可见' },
-  { value: 'invited', label: '受邀可见' },
-  { value: 'confidential', label: '严格保密' }
-]
-const confidentialityOptions = [
-  { value: 'standard', label: '一般保密' },
-  { value: 'sensitive', label: '敏感项目' },
-  { value: 'nda', label: '保密协议' }
-]
-const defaultFileOptions = [{ value: 'view', label: '仅查看' }, { value: 'download', label: '可下载' }]
-const fileScopeOptions = [{ value: 'workspace', label: '全体成员' }, { value: 'restricted', label: '指定成员' }]
-const meetingTypeOptions = [{ value: 'online', label: '线上会议' }, { value: 'offline', label: '线下会面' }, { value: 'hybrid', label: '线上线下' }]
+
+const { runAction } = useWorkspaceAction({ dealId, workspace })
+const {
+  dealStatus,
+  completedMilestones,
+  milestoneProgress,
+  memberChoices,
+  milestoneChoices,
+  currentUserId,
+  grantableMembers,
+  focusItems,
+  nextMeeting,
+  followUpMeetings,
+  meetingHistory,
+  openTasks,
+  nextOpenTask,
+  pendingDeliverables,
+  latestActivity,
+  kickoffChecks,
+  kickoffCompletedCount,
+  projectStageIndex,
+  currentProjectStage
+} = useWorkspaceOverview(workspace)
+const {
+  showTaskSheet,
+  taskSaving,
+  taskForm,
+  selectedAssigneeLabel,
+  openTaskSheet,
+  onAssigneeChange,
+  onDueDateChange,
+  submitTask,
+  advanceTask,
+  advanceMilestone,
+  showMeetingSheet,
+  meetingSaving,
+  meetingForm,
+  openMeetingSheet,
+  onMeetingDateChange,
+  onMeetingTimeChange,
+  submitMeeting,
+  completeMeeting,
+  copyMeetingLocation
+} = useWorkspacePlanning({ workspace, runAction, memberChoices })
+const {
+  showMemberSheet,
+  memberKeyword,
+  memberCandidates,
+  memberLoading,
+  memberInviteForm,
+  canRemove,
+  openMemberPicker,
+  loadPeople,
+  addMember,
+  removeMember
+} = useWorkspaceMembers({ workspace, runAction })
+const {
+  fileBusy,
+  chooseFile,
+  openFile,
+  showFilePermissionSheet,
+  filePermissionSaving,
+  selectedFile,
+  filePermissionForm,
+  openFilePermissionSheet,
+  toggleFileGrant,
+  saveFilePermissions,
+  showSettingsSheet,
+  settingsSaving,
+  settingsForm,
+  openSettingsSheet,
+  saveSettings
+} = useWorkspaceFiles({ workspace, runAction })
+const {
+  showDeliverableSheet,
+  deliverableSaving,
+  deliverableForm,
+  deliverableAttachment,
+  selectedDeliverableMilestone,
+  openDeliverableSheet,
+  onDeliverableMilestoneChange,
+  chooseDeliverableAttachment,
+  submitDeliverable,
+  updateDeliverable
+} = useWorkspaceDelivery({ runAction, milestoneChoices })
+const {
+  messageText,
+  messageAttachments,
+  messageSaving,
+  messageSendFailed,
+  chooseMessageAttachment,
+  onMessageInput,
+  sendMessage,
+  activityText,
+  activitySaving,
+  postActivity
+} = useWorkspaceDiscussion({ workspace, dealId, runAction })
 
 onLoad((query) => {
   dealId.value = String(query?.id || '').trim()
@@ -315,101 +393,6 @@ onLoad((query) => {
   if (tabs.some((item) => item.id === tab)) activeTab.value = tab
   loadWorkspace()
 })
-
-const dealStatus = computed(() => ({ in_progress: '协作中', completed: '已完成', cancelled: '已结束' })[workspace.value?.status] || '项目')
-const completedMilestones = computed(() => (workspace.value?.milestones || []).filter((item) => item.status === 'completed').length)
-const milestoneProgress = computed(() => Number(workspace.value?.milestone_summary?.progress || 0))
-const memberChoices = computed(() => [{ id: '', label: '暂不指定负责人' }, ...(workspace.value?.members || []).map((member) => ({ id: member.user_id || member.id, label: member.display_name || '项目成员' }))])
-const selectedAssigneeLabel = computed(() => memberChoices.value.find((item) => item.id === taskForm.value.assignee_id)?.label || '暂不指定负责人')
-const milestoneChoices = computed(() => [{ id: '', label: '不关联里程碑' }, ...(workspace.value?.milestones || []).map((item) => ({ id: item._id || item.id, label: item.title || '项目节点' }))])
-const selectedDeliverableMilestone = computed(() => milestoneChoices.value.find((item) => item.id === deliverableForm.value.milestone_id)?.label || '不关联里程碑')
-const currentUserId = computed(() => String(getStoredSession()?.userInfo?.id || getStoredSession()?.user?.id || '').trim())
-const grantableMembers = computed(() => (workspace.value?.members || []).filter((member) => (member.user_id || member.id) !== currentUserId.value))
-const focusItems = computed(() => {
-  const tasks = (workspace.value?.tasks || [])
-    .filter((item) => item.status !== 'done')
-    .map((item) => ({
-      key: `task-${item._id}`,
-      kind: 'task',
-      title: item.title || '项目待办',
-      tone: taskReminder(item),
-      meta: taskDueCopy(item)
-    }))
-    .filter((item) => ['overdue', 'today', 'tomorrow'].includes(item.tone))
-  const meetings = (workspace.value?.meetings || [])
-    .filter((item) => item.status === 'scheduled')
-    .map((item) => ({
-      key: `meeting-${item._id}`,
-      kind: 'meeting',
-      title: item.title || '项目会议',
-      tone: meetingReminder(item),
-      meta: meetingDueCopy(item)
-    }))
-    .filter((item) => ['soon', 'today'].includes(item.tone))
-  const rank = { overdue: 0, soon: 1, today: 2, tomorrow: 3 }
-  return [...tasks, ...meetings].sort((left, right) => (rank[left.tone] ?? 9) - (rank[right.tone] ?? 9))
-})
-const scheduledMeetings = computed(() => (workspace.value?.meetings || [])
-  .filter((item) => item.status === 'scheduled' && meetingStartMs(item) >= Date.now())
-  .slice()
-  .sort((left, right) => meetingStartMs(left) - meetingStartMs(right)))
-const nextMeeting = computed(() => scheduledMeetings.value[0] || null)
-const followUpMeetings = computed(() => scheduledMeetings.value.slice(1))
-const meetingHistory = computed(() => (workspace.value?.meetings || [])
-  .filter((item) => item.status !== 'scheduled' || meetingStartMs(item) < Date.now())
-  .slice()
-  .sort((left, right) => meetingStartMs(right) - meetingStartMs(left)))
-const openTasks = computed(() => (workspace.value?.tasks || []).filter((item) => item.status !== 'done'))
-const nextOpenTask = computed(() => {
-  const order = { overdue: 0, today: 1, tomorrow: 2, later: 3 }
-  return openTasks.value.slice().sort((left, right) => (order[taskReminder(left)] ?? 9) - (order[taskReminder(right)] ?? 9))[0] || null
-})
-const pendingDeliverables = computed(() => (workspace.value?.deliverables || []).filter((item) => item.status !== 'accepted'))
-const latestActivity = computed(() => (workspace.value?.activities || [])[0] || null)
-const kickoffChecks = computed(() => {
-  const members = workspace.value?.members || []
-  const milestones = workspace.value?.milestones || []
-  const hasCoreMembers = members.length >= 2
-  const hasMeeting = scheduledMeetings.value.length > 0
-  const hasTask = openTasks.value.length > 0
-  const hasMilestone = milestones.length > 0
-  return [
-    {
-      id: 'members', index: '01', title: '确认协作成员',
-      copy: hasCoreMembers ? `已有 ${members.length} 位成员进入协作室` : '至少确认项目方和合作方进入协作室',
-      complete: hasCoreMembers, action: '添加成员', tab: 'overview', trigger: 'member'
-    },
-    {
-      id: 'meeting', index: '02', title: '安排启动会',
-      copy: hasMeeting ? `下一场：${nextMeeting.value?.title || '项目会议'}` : '先约一次对齐会，确认范围、负责人和协作节奏',
-      complete: hasMeeting, action: '安排会议', tab: 'schedule', trigger: 'meeting'
-    },
-    {
-      id: 'task', index: '03', title: '明确首个推进动作',
-      copy: hasTask ? `当前待办：${nextOpenTask.value?.title || '项目待办'}` : '把最需要推进的一件事写成待办，并指定截止时间',
-      complete: hasTask, action: '新增待办', tab: 'tasks', trigger: 'task'
-    },
-    {
-      id: 'milestone', index: '04', title: '确认交付节点',
-      copy: hasMilestone ? `已同步 ${milestones.length} 个可追踪的阶段节点` : '补充双方认可的阶段成果与验收节点',
-      complete: hasMilestone, action: '查看交付', tab: 'delivery', trigger: 'milestone'
-    }
-  ]
-})
-const kickoffCompletedCount = computed(() => kickoffChecks.value.filter((item) => item.complete).length)
-const projectStages = [
-  { id: 'kickoff', index: 0, title: '合作启动', copy: '范围、成员与权限确认' },
-  { id: 'alignment', index: 1, title: '对齐推进', copy: '会议、待办与方案展开' },
-  { id: 'delivery', index: 2, title: '交付验收', copy: '节点、交付物与确认推进' },
-  { id: 'review', index: 3, title: '归档复盘', copy: '成果沉淀与后续协作' }
-]
-const projectStageIndex = computed(() => {
-  if (workspace.value?.status === 'completed' || workspace.value?.status === 'cancelled') return 3
-  if (milestoneProgress.value >= 70 || pendingDeliverables.value.length > 0) return 2
-  if (openTasks.value.length || scheduledMeetings.value.length || completedMilestones.value) return 1
-  return 0
-})
-const currentProjectStage = computed(() => projectStages[projectStageIndex.value] || projectStages[0])
 
 async function loadWorkspace() {
   if (!dealId.value) { loading.value = false; return }
@@ -421,73 +404,10 @@ async function loadWorkspace() {
   } finally { loading.value = false }
 }
 
-function syncWorkspace(next) {
-  if (!next) return
-  workspace.value = next.workspace || next
-}
-
-function initial(value) { return String(value || '协').trim().slice(0, 1) }
-function money(value) { return `¥${Number(value || 0).toLocaleString('zh-CN')}` }
-function roleLabel(role) { return ({ requester: '需求方', provider: '合作方', advisor: '顾问', member: '协作成员' })[role] || '协作成员' }
-function collaborationRoleLabel(role, fallback) { return ({ project_owner: '项目负责人', delivery_lead: '交付负责人', investment: '投资方', channel: '渠道方', technology: '技术团队', supplier: '供应商', advisor: '顾问', observer: '观察成员', participant: roleLabel(fallback) })[role] || roleLabel(fallback) }
-function accessLabel(level) { return ({ manager: '可管理', editor: '可编辑', viewer: '仅查看' })[level] || '可编辑' }
-function confidentialityLabel(value) { return ({ standard: '一般保密', sensitive: '敏感项目', nda: '保密项目' })[value] || '一般保密' }
-function visibilityLabel(value) { return ({ private: '仅项目方', circle: '圈内可见', invited: '受邀成员可见', confidential: '严格保密' })[value] || '受邀成员可见' }
-function milestoneLabel(status) { return ({ pending: '待开始', in_progress: '进行中', completed: '已完成' })[status] || '待确认' }
-// accepted 由模板直接渲染 mm-check 字形，这里只返回文字状态。
-function deliverableMark(status) { return ({ submitted: '待', revision_requested: '改' })[status] || '待' }
-function deliverableStatusLabel(status) { return ({ submitted: '待验收', accepted: '已确认', revision_requested: '待修改' })[status] || '待确认' }
-function meetingTypeLabel(value) { return ({ online: '线上会议', offline: '线下会面', hybrid: '线上线下结合' })[value] || '项目会议' }
-function meetingStatusLabel(value) { return ({ scheduled: '已安排', completed: '已完成', cancelled: '已取消' })[value] || '待确认' }
-function meetingDate(value) { return String(value || '').slice(5, 10).replace('-', '/') || '待定' }
-function meetingTime(value) { return String(value || '').replace('T', ' ').slice(11, 16) || '时间待定' }
-function meetingStartMs(meeting) { const timestamp = new Date(meeting?.starts_at || '').getTime(); return Number.isFinite(timestamp) ? timestamp : Number.MAX_SAFE_INTEGER }
-function meetingLocationPlaceholder(meeting) { return meeting?.meeting_type === 'offline' ? '地点待补充' : '会议链接待补充' }
-function meetingLinkActionLabel(meeting) { return meeting?.meeting_type === 'offline' ? '复制地点' : '复制链接' }
-function simpleDate(value) { return String(value || '').replace('T', ' ').slice(0, 10) || '待确认' }
-function simpleDateTime(value) { return String(value || '').replace('T', ' ').slice(0, 16) || '刚刚' }
-function shanghaiDate(value = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(value)
-  const fields = Object.fromEntries(parts.filter((item) => item.type !== 'literal').map((item) => [item.type, item.value]))
-  return `${fields.year}-${fields.month}-${fields.day}`
-}
-function taskReminder(task) {
-  if (!task?.due_at || task.status === 'done') return 'later'
-  const dueAt = String(task.due_at).slice(0, 10)
-  const today = shanghaiDate()
-  if (dueAt < today) return 'overdue'
-  if (dueAt === today) return 'today'
-  if (dueAt === shanghaiDate(new Date(Date.now() + 24 * 60 * 60 * 1000))) return 'tomorrow'
-  return 'later'
-}
-function taskDueCopy(task) {
-  const state = taskReminder(task)
-  if (state === 'overdue') return '已逾期'
-  if (state === 'today') return '今天截止'
-  if (state === 'tomorrow') return '明天截止'
-  return task?.due_at ? `截至 ${simpleDate(task.due_at)}` : '待安排'
-}
-function meetingReminder(meeting) {
-  if (meeting?.status !== 'scheduled') return 'later'
-  const timestamp = new Date(meeting.starts_at || '').getTime()
-  if (!Number.isFinite(timestamp)) return 'later'
-  const minutes = Math.round((timestamp - Date.now()) / 60000)
-  if (minutes < 0 || minutes > 24 * 60) return 'later'
-  return minutes <= 60 ? 'soon' : 'today'
-}
-function meetingDueCopy(meeting) {
-  const state = meetingReminder(meeting)
-  if (state === 'soon') return '一小时内开始'
-  if (state === 'today') return '24 小时内开始'
-  return ''
-}
-function copyMeetingLocation(meeting) {
-  const location = String(meeting?.location || '').trim()
-  if (!location) { uni.showToast({ title: '还没有填写会议链接或地点', icon: 'none' }); return }
-  uni.setClipboardData({ data: location, success: () => uni.showToast({ title: meetingLinkActionLabel(meeting) === '复制链接' ? '会议链接已复制' : '会议地点已复制', icon: 'none' }) })
-}
 function openFocusItem(item) { activeTab.value = item?.kind === 'meeting' ? 'schedule' : 'tasks' }
 function openWorkspaceTab(tab) { if (tabs.some((item) => item.id === tab)) activeTab.value = tab }
+
+/** 启动清单：已完成或「交付节点」只跳到对应标签；其余直接打开对应的新建面板。 */
 function handleKickoffCheck(item) {
   if (!item) return
   if (item.complete || item.trigger === 'milestone') return openWorkspaceTab(item.tab)
@@ -495,303 +415,6 @@ function handleKickoffCheck(item) {
   if (item.trigger === 'meeting') return openMeetingSheet()
   if (item.trigger === 'task') return openTaskSheet()
   openWorkspaceTab(item.tab)
-}
-function fileSize(value) { const size = Number(value || 0); return size > 1024 * 1024 ? `${(size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(size / 1024))} KB` }
-function fileKind(attachment = {}) { if (attachment.kind === 'image') return '图'; const name = String(attachment.name || '').toLowerCase(); if (name.endsWith('.pdf')) return 'PDF'; if (/\.docx?$/.test(name)) return 'DOC'; if (/\.xlsx?$/.test(name)) return 'XLS'; if (/\.pptx?$/.test(name)) return 'PPT'; return '文件' }
-function canRemove(member) { return workspace.value?.permissions?.can_manage && !['requester', 'provider'].includes(member.role) && workspace.value.status === 'in_progress' }
-function openSettingsSheet() {
-  const settings = workspace.value?.collaboration_settings || {}
-  settingsForm.value = {
-    visibility: settings.visibility || 'invited',
-    confidentiality: settings.confidentiality || 'standard',
-    default_file_permission: settings.default_file_permission || 'download'
-  }
-  showSettingsSheet.value = true
-}
-async function saveSettings() {
-  if (settingsSaving.value) return
-  settingsSaving.value = true
-  try {
-    syncWorkspace(await bridge.deal.updateSettings(dealId.value, settingsForm.value))
-    showSettingsSheet.value = false
-    uni.showToast({ title: '项目设置已保存', icon: 'success' })
-  } catch (error) { toastError(error?.message || '项目设置保存失败') } finally { settingsSaving.value = false }
-}
-function openFilePermissionSheet(file) {
-  selectedFile.value = file
-  filePermissionForm.value = {
-    access_scope: file.access_scope || 'workspace',
-    allow_download: Boolean(file.permissions?.can_download),
-    grant_user_ids: Array.isArray(file.granted_user_ids) ? [...file.granted_user_ids] : []
-  }
-  showFilePermissionSheet.value = true
-}
-function toggleFileGrant(member) {
-  const userId = member.user_id || member.id
-  if (!userId) return
-  const selected = new Set(filePermissionForm.value.grant_user_ids)
-  if (selected.has(userId)) selected.delete(userId)
-  else selected.add(userId)
-  filePermissionForm.value.grant_user_ids = [...selected]
-}
-async function saveFilePermissions() {
-  const file = selectedFile.value
-  if (!file || filePermissionSaving.value) return
-  if (filePermissionForm.value.access_scope === 'restricted' && !filePermissionForm.value.grant_user_ids.length) {
-    return uni.showToast({ title: '请至少授权一位成员', icon: 'none' })
-  }
-  filePermissionSaving.value = true
-  try {
-    syncWorkspace(await bridge.deal.updateFilePermissions(dealId.value, file._id, filePermissionForm.value))
-    showFilePermissionSheet.value = false
-    uni.showToast({ title: '文件权限已更新', icon: 'success' })
-  } catch (error) { toastError(error?.message || '文件权限保存失败') } finally { filePermissionSaving.value = false }
-}
-function attachmentUrl(attachment = {}) {
-  if (/^https?:\/\//i.test(String(attachment.url || ''))) return attachment.url
-  const id = encodeURIComponent(attachment.id || attachment._id || '')
-  return `${String(baseURL || '').replace(/\/+$/, '')}/attachments/${id}`
-}
-function attachmentHeader() { const token = getStoredSession()?.token || ''; return token ? { Authorization: `Bearer ${token}` } : {} }
-
-async function advanceMilestone(item) {
-  if (!workspace.value || workspace.value.status !== 'in_progress' || item.status === 'completed') return
-  const status = item.status === 'pending' ? 'in_progress' : 'completed'
-  try { syncWorkspace(await bridge.deal.updateMilestone(dealId.value, item._id, status)) } catch (error) { toastError(error?.message || '里程碑更新失败') }
-}
-
-function openTaskSheet() {
-  taskForm.value = { title: '', description: '', assignee_id: '', due_at: '' }
-  showTaskSheet.value = true
-}
-function onAssigneeChange(event) { taskForm.value.assignee_id = memberChoices.value[Number(event?.detail?.value || 0)]?.id || '' }
-function onDueDateChange(event) { taskForm.value.due_at = String(event?.detail?.value || '').slice(0, 10) }
-async function submitTask() {
-  const title = taskForm.value.title.trim()
-  if (!title || taskSaving.value) return uni.showToast({ title: '请填写待办事项', icon: 'none' })
-  taskSaving.value = true
-  try {
-    syncWorkspace(await bridge.deal.addTask(dealId.value, { ...taskForm.value, title }))
-    showTaskSheet.value = false
-    uni.showToast({ title: '待办已添加', icon: 'success' })
-  } catch (error) { toastError(error?.message || '待办保存失败') } finally { taskSaving.value = false }
-}
-async function advanceTask(task) {
-  if (!workspace.value || workspace.value.status !== 'in_progress' || task.status === 'done') return
-  const status = task.status === 'todo' ? 'in_progress' : 'done'
-  try { syncWorkspace(await bridge.deal.updateTask(dealId.value, task._id, { status })) } catch (error) { toastError(error?.message || '待办更新失败') }
-}
-
-async function openMemberPicker() {
-  memberInviteForm.value = { collaboration_role: 'participant', access_level: 'editor' }
-  showMemberSheet.value = true
-  await loadPeople()
-}
-async function loadPeople() {
-  memberLoading.value = true
-  try {
-    const result = await bridge.network.people({ keyword: memberKeyword.value.trim(), page: 1, pageSize: 30 })
-    const existing = new Set((workspace.value?.members || []).map((member) => member.user_id || member.id))
-    memberCandidates.value = (result?.list || []).filter((person) => !existing.has(person.id || person._id)).slice(0, 20)
-  } catch (error) { toastError(error?.message || '成员列表暂时不可用') } finally { memberLoading.value = false }
-}
-async function addMember(person) {
-  const userId = person?.id || person?._id
-  if (!userId) return
-  try {
-    const collaborationRole = memberInviteForm.value.collaboration_role
-    syncWorkspace(await bridge.deal.addMember(dealId.value, {
-      user_id: userId,
-      role: collaborationRole === 'advisor' ? 'advisor' : 'member',
-      collaboration_role: collaborationRole,
-      access_level: memberInviteForm.value.access_level
-    }))
-    showMemberSheet.value = false
-    uni.showToast({ title: '已加入协作室', icon: 'success' })
-  } catch (error) { toastError(error?.message || '添加成员失败') }
-}
-function removeMember(member) {
-  uni.showModal({ title: '移除协作成员', content: `确认不再让${member.display_name}参与这个项目吗？`, success: async (result) => {
-    if (!result.confirm) return
-    try { syncWorkspace(await bridge.deal.removeMember(dealId.value, member._id)); uni.showToast({ title: '已移除', icon: 'success' }) } catch (error) { toastError(error?.message || '移除失败') }
-  } })
-}
-
-function chooseFile() {
-  if (fileBusy.value) return
-  const choose = (files = []) => uploadSelected(files)
-  if (typeof uni.chooseFile === 'function') return uni.chooseFile({ count: 1, type: 'all', success: (result) => choose(result?.tempFiles || []) })
-  uni.chooseImage({ count: 1, success: (result) => choose((result?.tempFilePaths || []).map((path) => ({ path, name: path.split('/').pop(), type: 'image' }))) })
-}
-async function uploadSelected(files) {
-  const file = files?.[0]
-  const path = file?.path || file?.tempFilePath
-  if (!path) return
-  fileBusy.value = true
-  try {
-    const name = file.name || path.split('/').pop() || '项目文件'
-    const isImage = String(file.type || '').startsWith('image') || /\.(png|jpe?g|gif|webp|heic)$/i.test(name)
-    const attachment = await bridge.attachments.upload(path, { name, size: Number(file.size || 0), kind: isImage ? 'image' : 'file' })
-    syncWorkspace(await bridge.deal.addFile(dealId.value, { attachment_id: attachment.id, attachment }))
-    uni.showToast({ title: '文件已共享', icon: 'success' })
-  } catch (error) { toastError(error?.message || '文件上传失败') } finally { fileBusy.value = false }
-}
-
-function chooseAttachment(callback) {
-  // 用对象承载回调，避免小程序页面接线扫描把回调参数误判为全局函数。
-  const handlers = { onReady: callback }
-  const choose = (files = []) => handlers.onReady(files)
-  if (typeof uni.chooseFile === 'function') return uni.chooseFile({ count: 1, type: 'all', success: (result) => choose(result?.tempFiles || []) })
-  return uni.chooseImage({ count: 1, success: (result) => choose((result?.tempFilePaths || []).map((path) => ({ path, name: path.split('/').pop(), type: 'image' }))) })
-}
-async function uploadAttachment(files) {
-  const file = files?.[0]
-  const path = file?.path || file?.tempFilePath
-  if (!path) return null
-  const name = file.name || path.split('/').pop() || '项目附件'
-  const isImage = String(file.type || '').startsWith('image') || /\.(png|jpe?g|gif|webp|heic)$/i.test(name)
-  return bridge.attachments.upload(path, { name, size: Number(file.size || 0), kind: isImage ? 'image' : 'file' })
-}
-function chooseMessageAttachment() {
-  if (messageSaving.value) return
-  chooseAttachment(async (files) => {
-    try {
-      const attachment = await uploadAttachment(files)
-      if (attachment) {
-        messageAttachments.value = [attachment]
-        messageSendFailed.value = false
-      }
-    } catch (error) { toastError(error?.message || '附件上传失败') }
-  })
-}
-
-function messageDraftSignature(content, attachments) {
-  return JSON.stringify([
-    content,
-    attachments.map((item) => String(item?.id || item?.name || item?.path || ''))
-  ])
-}
-
-function workspaceMessageId(content, attachments) {
-  const signature = messageDraftSignature(content, attachments)
-  if (!pendingMessageId.value || pendingMessageSignature.value !== signature) {
-    pendingMessageId.value = `workspace_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
-    pendingMessageSignature.value = signature
-  }
-  return pendingMessageId.value
-}
-
-function appendWorkspaceMessage(message) {
-  if (!message || !workspace.value) return
-  const messageId = String(message._id || message.id || '')
-  const clientMessageId = String(message.client_message_id || '')
-  const list = [...(workspace.value.messages || [])]
-  const index = list.findIndex((item) => (
-    (messageId && String(item._id || item.id || '') === messageId)
-    || (clientMessageId && String(item.client_message_id || '') === clientMessageId)
-  ))
-  if (index >= 0) list.splice(index, 1, message)
-  else list.push(message)
-  workspace.value.messages = list
-}
-
-function onMessageInput() {
-  messageSendFailed.value = false
-}
-
-async function sendMessage() {
-  if (messageSaving.value || (!messageText.value.trim() && !messageAttachments.value.length)) return
-  const content = messageText.value.trim()
-  const attachments = messageAttachments.value.slice()
-  const clientMessageId = workspaceMessageId(content, attachments)
-  messageSaving.value = true
-  messageSendFailed.value = false
-  try {
-    const result = await bridge.deal.sendMessage(dealId.value, { content, attachment_ids: attachments.map((item) => item.id), attachments, client_message_id: clientMessageId })
-    if (!result?.message) throw new Error('消息暂时未保存，请稍后重试')
-    appendWorkspaceMessage(result.message)
-    messageText.value = ''
-    messageAttachments.value = []
-    pendingMessageId.value = ''
-    pendingMessageSignature.value = ''
-  } catch (error) {
-    messageSendFailed.value = true
-    toastError(error?.message || '消息发送失败，草稿已保留，可再次点击发送')
-  } finally { messageSaving.value = false }
-}
-
-function openMeetingSheet() {
-  const now = new Date(Date.now() + 24 * 60 * 60 * 1000)
-  meetingForm.value = { title: '', date: now.toISOString().slice(0, 10), time: '10:00', location: '', agenda: '', meeting_type: 'online' }
-  showMeetingSheet.value = true
-}
-function onMeetingDateChange(event) { meetingForm.value.date = String(event?.detail?.value || '') }
-function onMeetingTimeChange(event) { meetingForm.value.time = String(event?.detail?.value || '') }
-async function submitMeeting() {
-  if (meetingSaving.value) return
-  const title = meetingForm.value.title.trim()
-  const startsAt = meetingForm.value.date && meetingForm.value.time ? `${meetingForm.value.date}T${meetingForm.value.time}:00` : ''
-  if (!title || !startsAt) return uni.showToast({ title: '请填写会议主题和时间', icon: 'none' })
-  meetingSaving.value = true
-  try {
-    syncWorkspace(await bridge.deal.addMeeting(dealId.value, { title, starts_at: startsAt, location: meetingForm.value.location.trim(), agenda: meetingForm.value.agenda.trim(), meeting_type: meetingForm.value.meeting_type }))
-    showMeetingSheet.value = false
-    uni.showToast({ title: '会议已安排', icon: 'success' })
-  } catch (error) { toastError(error?.message || '会议安排失败') } finally { meetingSaving.value = false }
-}
-async function completeMeeting(meeting) {
-  try { syncWorkspace(await bridge.deal.updateMeeting(dealId.value, meeting._id, { status: 'completed' })) } catch (error) { toastError(error?.message || '会议状态更新失败') }
-}
-
-function openDeliverableSheet() { deliverableForm.value = { title: '', description: '', milestone_id: '' }; deliverableAttachment.value = null; showDeliverableSheet.value = true }
-function onDeliverableMilestoneChange(event) { deliverableForm.value.milestone_id = milestoneChoices.value[Number(event?.detail?.value || 0)]?.id || '' }
-function chooseDeliverableAttachment() {
-  chooseAttachment(async (files) => {
-    try { deliverableAttachment.value = await uploadAttachment(files) } catch (error) { toastError(error?.message || '附件上传失败') }
-  })
-}
-async function submitDeliverable() {
-  const title = deliverableForm.value.title.trim()
-  if (!title || deliverableSaving.value) return uni.showToast({ title: '请填写交付物名称', icon: 'none' })
-  deliverableSaving.value = true
-  try {
-    syncWorkspace(await bridge.deal.addDeliverable(dealId.value, { ...deliverableForm.value, title, attachment_id: deliverableAttachment.value?.id || '', attachment: deliverableAttachment.value }))
-    showDeliverableSheet.value = false
-    uni.showToast({ title: '交付物已提交', icon: 'success' })
-  } catch (error) { toastError(error?.message || '交付物提交失败') } finally { deliverableSaving.value = false }
-}
-async function updateDeliverable(item, status) {
-  try { syncWorkspace(await bridge.deal.updateDeliverable(dealId.value, item._id, { status })) } catch (error) { toastError(error?.message || '交付状态更新失败') }
-}
-function openFile(file) {
-  const attachment = file?.attachment || {}
-  if (!attachment.id && !attachment.url) return
-  const url = attachmentUrl(attachment)
-  if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
-    window.fetch(url, { headers: attachmentHeader() })
-      .then((response) => { if (!response.ok) throw new Error('附件读取失败'); return response.blob() })
-      .then((blob) => {
-        const localUrl = URL.createObjectURL(blob)
-        if (attachment.kind === 'image') uni.previewImage({ urls: [localUrl], current: localUrl })
-        else window.open(localUrl, '_blank')
-      })
-      .catch(() => toastError('文件暂时无法打开'))
-    return
-  }
-  uni.downloadFile({ url, header: attachmentHeader(), success: (result) => {
-    if (attachment.kind === 'image') uni.previewImage({ urls: [result.tempFilePath], current: result.tempFilePath })
-    else uni.openDocument({ filePath: result.tempFilePath, showMenu: true })
-  }, fail: () => toastError('文件暂时无法打开') })
-}
-
-async function postActivity() {
-  const content = activityText.value.trim()
-  if (!content || activitySaving.value) return
-  activitySaving.value = true
-  try {
-    syncWorkspace(await bridge.deal.addActivity(dealId.value, { content }))
-    activityText.value = ''
-  } catch (error) { toastError(error?.message || '动态发布失败') } finally { activitySaving.value = false }
 }
 </script>
 

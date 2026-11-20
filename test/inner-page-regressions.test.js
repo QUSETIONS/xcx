@@ -1,4 +1,4 @@
-import { readAgentSource } from './helpers/agent-source.js'
+import { readAgentSource, readWorkspaceSource } from './helpers/page-source.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -139,7 +139,7 @@ describe('内页真实使用回归', () => {
   })
 
   it('项目讨论失败重试复用同一幂等键并保留草稿', () => {
-    const workspace = read('src', 'pages', 'deals', 'workspace.vue')
+    const workspace = readWorkspaceSource()
     expect(workspace).toContain('const pendingMessageId = ref(\'\')')
     expect(workspace).toContain('function workspaceMessageId(content, attachments)')
     expect(workspace).toContain('messageSendFailed.value = true')
