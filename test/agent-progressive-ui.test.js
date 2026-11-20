@@ -1,9 +1,10 @@
+import { readAgentSource } from './helpers/agent-source.js'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 describe('Agent 渐进式行动界面', () => {
-  const source = readFileSync(resolve(process.cwd(), 'src/pages/agent/index.vue'), 'utf8')
+  const source = readAgentSource()
 
   it('信息足够时先显示简短行动提示，详情由用户主动展开', () => {
     expect(source).toContain('class="result-ready-action"')

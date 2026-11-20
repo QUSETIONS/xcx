@@ -1,3 +1,4 @@
+import { readAgentSource } from './helpers/agent-source.js'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -97,7 +98,7 @@ describe('AI 小助手组件与页面接线', () => {
   const component = read('src/components/AiHelperStatus.vue')
   const demandAgent = read('src/pages/demand-agent/index.vue')
   const detail = read('src/pages/demand/detail.vue')
-  const agent = read('src/pages/agent/index.vue')
+  const agent = readAgentSource()
 
   it('小助手由 view 与样式绘制，没有图片、SVG 或伪造的百分比', () => {
     expect(component).toContain('class="a-core"')

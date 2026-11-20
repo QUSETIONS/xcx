@@ -213,38 +213,31 @@
 </template>
 
 <script setup>
+/**
+ * AI 助手页。页面只负责组装各个 hooks、生命周期和输入框平台差异：
+ *   useAgentMode         需求方 / 服务方两种模式的文案与结果说明
+ *   useAgentRuntime      模型与思考强度
+ *   useAgentAttachments  本轮附件
+ *   useAgentConversation 对话、发送与流式回复、重试、编辑面板、带入发布页
+ *   useAgentMatches      匹配结果的反馈、联系团队、邀约，以及关联的需求
+ */
 import { useBrowserComposer, useChatTail } from '@/utils/chat-composer'
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { bridge } from '@/api/bridge'
-import { STORAGE_KEYS } from '@/config/constants'
-import { buildAgentDraft } from '@/utils/agent'
-import { scoreAgentQuality } from '@/api/contracts'
 import { useNavTitle } from '@/hooks/useNavTitle'
-import { toastError } from '@/utils/feedback'
 import { useUserStore } from '@/stores/user'
-import { hasStoredAccessToken, scopedStorageKey } from '@/utils/session'
-import { createStreamBuffer } from '@/utils/stream-buffer'
-import { collapseRetriedFailures, getRetryPayload } from '@/utils/agent-conversation'
 import AgentMemoryPanel from '@/components/AgentMemoryPanel.vue'
 import AiHelperStatus from '@/components/AiHelperStatus.vue'
-import { classifyAiError, resolveResultState } from '@/utils/ai-status'
-import { FALLBACK_AGENT_CAPABILITIES, mergeAgentCapabilities } from '@/data/agent-capabilities'
+import { useAgentMode } from '@/hooks/agent/useAgentMode'
+import { useAgentRuntime } from '@/hooks/agent/useAgentRuntime'
+import { useAgentAttachments } from '@/hooks/agent/useAgentAttachments'
+import { displayValue, isResultReady, shouldShowResultCard, useAgentConversation } from '@/hooks/agent/useAgentConversation'
+import { useAgentMatches } from '@/hooks/agent/useAgentMatches'
 
 useNavTitle('titles.agent')
 const userStore = useUserStore()
 const memoryPanel = ref(null)
-
-const messages = ref([])
-const agentSessionId = ref('')
-const inputText = ref('')
-const attachments = ref([])
-const attachmentBusy = ref(false)
-const capabilities = ref(FALLBACK_AGENT_CAPABILITIES)
-const selectedModelId = ref(FALLBACK_AGENT_CAPABILITIES.default_model)
-const selectedReasoning = ref('none')
-// 模型与思考强度收进一个下拉菜单，触发条常驻输入区底部。
-const runtimeMenuOpen = ref(false)
+const sending = ref(false)
 const { scrollAnchor, scrollToBottom } = useChatTail('agent')
 let composerKeyType = 'send'
 // #ifdef H5
@@ -252,260 +245,95 @@ let composerKeyType = 'send'
 // Use standard textarea semantics on H5; our keydown handler owns submission.
 composerKeyType = 'return'
 // #endif
-const sending = ref(false)
-const lastFailedText = ref('')
-const lastFailedAttachments = ref([])
-const composerInput = ref(null)
-const inputFocused = ref(false)
-const editingMessageId = ref('')
-const editDraft = ref({ summary: '', category: '', region: '', budget: '', startTime: '', detail: '' })
-const linkedDemandId = ref('')
-const linkedDemand = ref(null)
-const linkedDemandLoading = ref(false)
-const invitingMessageId = ref('')
-const contactingTeamId = ref('')
-// 小助手状态：只跟随当前这一轮回复，由 thinking / retrying / matching / delta / result / error 驱动。
-const aiMessageId = ref('')
-const aiState = ref('idle')
-const aiStage = ref('')
-const aiErrorKind = ref('')
-const aiErrorMessage = ref('')
-let demandContextRequest = 0
 
-const hasUserMessage = computed(() => messages.value.some((message) => message.role === 'user'))
-const isServiceProvider = computed(() => userStore.userInfo?.workflow_role === 'service_provider')
-const assistantModeKey = computed(() => isServiceProvider.value ? 'service-provider' : 'demand-owner')
-const serverScopeId = computed(() => isServiceProvider.value ? 'service_provider_search' : 'demand_owner')
-const agentEyebrow = computed(() => isServiceProvider.value ? 'PROJECT SCOUT' : 'CURRENT BRIEF')
-const agentTitle = computed(() => isServiceProvider.value ? '说清你的能力，找到适合参与的项目' : '把合作意图，整理成可以推进的需求')
-const agentSubtitle = computed(() => isServiceProvider.value ? 'AI 会按服务能力、行业和城市，从已发布需求中筛选项目。' : '先聊清目标和交付，再决定什么时候发布、联系谁。')
-const introMessage = computed(() => isServiceProvider.value
-  ? '把你能提供的服务、擅长行业和希望承接的项目告诉我。信息不全也没关系，我们边聊边找。'
-  : '把想找的项目或服务直接写下来就行。我们先把服务类型、地区、预算和时间列清楚，缺哪项再补。')
-const quickPrompts = computed(() => isServiceProvider.value
-  ? ['我们擅长企业数字化，想找上海项目', '可做供应链协同，想接长期项目', '我们有医疗行业渠道资源，找合作需求']
-  : ['上海找产品研发团队', '预算 5 万，6 月开始', '想找长期合作的交付团队'])
-const composerPlaceholder = computed(() => isServiceProvider.value ? '补充服务能力、行业、城市或项目偏好…' : '补充预算、地区、时间或交付内容…')
-const selectedModel = computed(() => capabilities.value.models.find((model) => model.id === selectedModelId.value) || capabilities.value.models[0])
-const reasoningOptions = computed(() => selectedModel.value?.reasoning || [])
-const selectedReasoningLabel = computed(() => reasoningOptions.value.find((option) => option.id === selectedReasoning.value)?.label || '快速')
-// 保留最近 20 条给 Agent 作为上下文，但页面只渲染最近 12 条，避免历史结果
-// 卡片越来越多时拖慢滚动和输入响应。
-const visibleMessages = computed(() => messages.value.length > 12 ? messages.value.slice(-12) : messages.value)
-const userText = computed(() => messages.value.filter((message) => message.role === 'user').map((message) => message.content).join('；'))
-const linkedDemandTitle = computed(() => linkedDemand.value?.title || linkedDemand.value?.name || linkedDemandId.value)
-const aiScene = computed(() => isServiceProvider.value ? 'provider' : 'owner')
-// 完成后的下一步已由结果区承担；这里只给失败时的恢复方式。
-const aiActions = computed(() => {
-  if (aiState.value !== 'error') return []
-  if (aiErrorKind.value === 'auth') return [{ id: 'login', label: '去登录', primary: true }]
-  if (aiErrorKind.value === 'invalid') return [{ id: 'edit', label: '修改后再发', primary: true }]
-  return [{ id: 'retry', label: '重试这条', primary: true }]
-})
+const mode = useAgentMode(userStore)
+const {
+  isServiceProvider,
+  agentEyebrow,
+  agentTitle,
+  agentSubtitle,
+  quickPrompts,
+  composerPlaceholder,
+  aiScene,
+  resultActionTitle,
+  resultActionDescription,
+  conversationStateTitle,
+  conversationStateDescription
+} = mode
+const runtime = useAgentRuntime({ userStore, sending })
+const {
+  capabilities,
+  selectedModelId,
+  selectedReasoning,
+  runtimeMenuOpen,
+  selectedModel,
+  reasoningOptions,
+  selectedReasoningLabel,
+  toggleRuntimeMenu,
+  closeRuntimeMenu,
+  selectModel,
+  selectReasoning
+} = runtime
+const attachmentState = useAgentAttachments({ sending })
+const { attachments, attachmentBusy, removeAttachment, chooseAttachment } = attachmentState
+const conversation = useAgentConversation({ userStore, mode, runtime, attachmentState, sending, scrollToBottom, memoryPanel })
+const {
+  messages,
+  inputText,
+  composerInput,
+  inputFocused,
+  editingMessageId,
+  editDraft,
+  aiMessageId,
+  aiState,
+  aiStage,
+  aiErrorKind,
+  aiErrorMessage,
+  hasUserMessage,
+  visibleMessages,
+  aiActions,
+  focusInput,
+  sendPrompt,
+  send,
+  retryMessage,
+  handleAiAction,
+  openEditor,
+  closeEditor,
+  submitEdits,
+  toggleResultDetails,
+  resultPrimaryLabel,
+  handleResultPrimary,
+  applyResult,
+  clearConversation
+} = conversation
+const {
+  linkedDemandId,
+  linkedDemandLoading,
+  linkedDemandTitle,
+  invitingMessageId,
+  teamContactBusy,
+  teamContactLabel,
+  recordMatchFeedback,
+  handleMatchFeedbackTap,
+  handleContactTap,
+  viewTeam,
+  goMatchedDemand,
+  inviteMatchedTeams,
+  loadLinkedDemand
+} = useAgentMatches({ persistConversation: conversation.persistConversation })
 
 onMounted(() => {
-  loadConversation()
-  loadAgentCapabilities()
+  conversation.loadConversation()
+  runtime.loadAgentCapabilities()
 })
 onLoad(loadDemandContext)
 
-function agentPreferencesKey() {
-  return scopedStorageKey('agent-runtime', userStore.userId).split(':').pop()
-}
-
-function persistAgentPreferences() {
-  try {
-    uni.setStorageSync(agentPreferencesKey(), { model_id: selectedModelId.value, reasoning_effort: selectedReasoning.value })
-  } catch {}
-}
-
-function applyAgentPreferences() {
-  const model = selectedModel.value
-  if (!model?.available) selectedModelId.value = capabilities.value.default_model
-  const options = selectedModel.value?.reasoning || []
-  if (!options.some((option) => option.id === selectedReasoning.value)) selectedReasoning.value = options[0]?.id || 'none'
-  persistAgentPreferences()
-}
-
-async function loadAgentCapabilities() {
-  try {
-    // Guests may open the assistant introduction. Only a deliberate send asks them to log in.
-    // Fetching this protected endpoint on mount used to race navigation with a 401 redirect.
-    if (userStore.isLoggedIn || hasStoredAccessToken()) {
-      const remote = await bridge.agent.capabilities()
-      if (remote?.models?.length) capabilities.value = mergeAgentCapabilities(remote)
-    }
-  } catch (error) {
-    console.warn('[agent] capabilities unavailable, using local fallback:', error)
-  }
-  try {
-    const stored = uni.getStorageSync(agentPreferencesKey())
-    if (stored?.model_id) selectedModelId.value = String(stored.model_id)
-    if (stored?.reasoning_effort) selectedReasoning.value = String(stored.reasoning_effort)
-  } catch {}
-  applyAgentPreferences()
-}
-
-function toggleRuntimeMenu() {
-  if (sending.value) return
-  runtimeMenuOpen.value = !runtimeMenuOpen.value
-}
-
-function closeRuntimeMenu() {
-  runtimeMenuOpen.value = false
-}
-
-function selectModel(model) {
-  if (!model?.available || sending.value) {
-    if (model && !model.available) uni.showToast({ title: model.unavailable_message || `${model.label} 尚未配置`, icon: 'none' })
-    return
-  }
-  selectedModelId.value = model.id
-  applyAgentPreferences()
-  // 换模型会换掉思考强度选项，选完就收起，避免停在过期列表上。
-  closeRuntimeMenu()
-}
-
-function selectReasoning(value) {
-  if (sending.value || !reasoningOptions.value.some((option) => option.id === value)) return
-  selectedReasoning.value = value
-  persistAgentPreferences()
-}
-
-async function loadDemandContext(query = {}) {
+/** ?prefill= 预填输入框；?demandId= 关联一条已发布需求（之后联系团队走提案邀约）。 */
+function loadDemandContext(query = {}) {
   const demandId = String(query?.demandId || '').trim()
   const prefill = String(query?.prefill || '').trim().slice(0, 500)
   if (prefill) nextTick(() => focusInput(prefill))
-  if (!demandId) return
-  const requestId = ++demandContextRequest
-  linkedDemandId.value = demandId
-  linkedDemandLoading.value = true
-  try {
-    const detail = await bridge.demand.detail(demandId)
-    if (requestId === demandContextRequest) linkedDemand.value = detail
-  } catch (error) {
-    console.warn('[agent] load linked demand failed:', error)
-    if (requestId === demandContextRequest) linkedDemand.value = null
-  } finally {
-    if (requestId === demandContextRequest) linkedDemandLoading.value = false
-  }
-}
-
-async function loadConversation() {
-  try {
-    agentSessionId.value = String(uni.getStorageSync(agentSessionStorageKey()) || '').trim()
-    if (!agentSessionId.value) resetAgentSession()
-    const stored = uni.getStorageSync(agentConversationStorageKey())
-    if (Array.isArray(stored) && stored.length) {
-      messages.value = collapseRetriedFailures(stored.slice(-20).map(hydrateMessage))
-      if (messages.value.length !== stored.slice(-20).length) persistConversation()
-    } else {
-      resetMessages()
-    }
-  } catch {
-    resetMessages()
-  }
-  if (userStore.isLoggedIn || hasStoredAccessToken()) {
-    try {
-      const remote = await bridge.agent.history({ scope: 'main', scope_id: serverScopeId.value })
-      if (remote?.conversation?.id) {
-        agentSessionId.value = remote.conversation.id
-        uni.setStorageSync(agentSessionStorageKey(), agentSessionId.value)
-      }
-      if (Array.isArray(remote?.messages) && remote.messages.length) {
-        messages.value = [
-          { id: `agent_intro_remote_${Date.now()}`, role: 'assistant', content: introMessage.value, intro: true },
-          ...remote.messages.slice(-20).map(hydrateMessage)
-        ]
-        persistConversation()
-      }
-    } catch (error) {
-      console.warn('[agent] remote history unavailable, using local cache:', error)
-    }
-  }
-  scrollToBottom()
-}
-
-function resetMessages() {
-  resetAgentSession()
-  messages.value = [{ id: `agent_intro_${Date.now()}`, role: 'assistant', content: introMessage.value, intro: true }]
-}
-
-function resetAgentSession() {
-  agentSessionId.value = `agent_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-  try { uni.setStorageSync(agentSessionStorageKey(), agentSessionId.value) } catch (error) { console.warn('[agent] save session failed:', error) }
-}
-
-function persistConversation() {
-  try { uni.setStorageSync(agentConversationStorageKey(), messages.value.slice(-20)) } catch (error) { console.warn('[agent] save conversation failed:', error) }
-}
-
-function conversationOwnerKey() { return scopedStorageKey('agent-owner', userStore.userId).split(':').pop() }
-function agentSessionStorageKey() { return `${STORAGE_KEYS.AGENT_SESSION}:${conversationOwnerKey()}:${assistantModeKey.value}` }
-function agentConversationStorageKey() { return `${STORAGE_KEYS.AGENT_CONVERSATION}:${conversationOwnerKey()}:${assistantModeKey.value}` }
-
-// 质量分数只需在结果写入时计算一次。模板每次输入、滚动或上传附件触发
-// 更新时不再重复执行评分逻辑，尤其能减轻低端小程序设备的重排。
-function hydrateMessage(message) {
-  if (!message?.result) return message
-  return { ...message, quality: message.quality || qualityFor(message.result) }
-}
-
-
-function focusInput(prefill = '') {
-  if (prefill) inputText.value = prefill
-  inputFocused.value = false
-  nextTick(() => {
-    inputFocused.value = true
-    const target = composerInput.value?.$el || composerInput.value
-    target?.focus?.()
-    target?.querySelector?.('textarea')?.focus?.()
-    scrollToBottom()
-  })
-}
-
-function openEditor(message) {
-  const result = message?.result || {}
-  editingMessageId.value = message?.id || ''
-  editDraft.value = {
-    summary: editableValue(result.summary),
-    category: editableValue(result.category),
-    region: editableValue(result.region),
-    budget: editableValue(result.budget),
-    startTime: editableValue(result.start_time),
-    detail: ''
-  }
-  scrollToBottom()
-}
-
-function closeEditor() {
-  editingMessageId.value = ''
-  editDraft.value = { summary: '', category: '', region: '', budget: '', startTime: '', detail: '' }
-}
-
-function submitEdits(message) {
-  if (sending.value) return
-  const result = message?.result || {}
-  const updates = []
-  if (editDraft.value.summary && editDraft.value.summary !== editableValue(result.summary)) updates.push(`${isServiceProvider.value ? '能力简介' : '需求主题'}：${editDraft.value.summary}`)
-  if (editDraft.value.category && editDraft.value.category !== editableValue(result.category)) updates.push(`${isServiceProvider.value ? '擅长服务' : '服务类型'}：${editDraft.value.category}`)
-  if (editDraft.value.region && editDraft.value.region !== editableValue(result.region)) updates.push(`${isServiceProvider.value ? '目标城市' : '地区'}：${editDraft.value.region}`)
-  if (editDraft.value.budget && editDraft.value.budget !== editableValue(result.budget)) updates.push(`${isServiceProvider.value ? '项目预算偏好' : '预算'}：${editDraft.value.budget}`)
-  if (editDraft.value.startTime && editDraft.value.startTime !== editableValue(result.start_time)) updates.push(`${isServiceProvider.value ? '可承接时间' : '启动时间'}：${editDraft.value.startTime}`)
-  if (editDraft.value.detail.trim()) updates.push(`${isServiceProvider.value ? '补充能力' : '补充要求'}：${editDraft.value.detail.trim()}`)
-
-  if (!updates.length) {
-    uni.showToast({ title: '先填写或修改一项再更新', icon: 'none' })
-    return
-  }
-  closeEditor()
-  inputText.value = updates.join('；')
-  send()
-}
-
-async function sendPrompt(prompt) {
-  inputText.value = prompt
-  await send()
+  return loadLinkedDemand(demandId)
 }
 
 function onComposerConfirm() {
@@ -515,515 +343,7 @@ function onComposerConfirm() {
 }
 useBrowserComposer(composerInput, () => { void send() })
 
-async function send({ retryAssistantId = '' } = {}) {
-  if (sending.value || attachmentBusy.value) return
-  closeRuntimeMenu()
-  const retry = retryAssistantId
-    ? getRetryPayload(messages.value, retryAssistantId, {
-      text: lastFailedText.value,
-      attachments: lastFailedAttachments.value
-    })
-    : null
-  const text = retry ? retry.text : inputText.value.trim()
-  const outgoingAttachments = retry ? retry.attachments : attachments.value.slice()
-  if ((!text && !outgoingAttachments.length) || (retryAssistantId && !retry)) return
-  if (!userStore.isLoggedIn && !hasStoredAccessToken()) {
-    uni.showToast({ title: '请先登录后继续对话', icon: 'none' })
-    setTimeout(() => uni.navigateTo({ url: '/pages/user/login' }), 250)
-    return
-  }
-
-  const history = (retry ? messages.value.slice(0, retry.userIndex) : messages.value)
-    .filter((message) => !message.intro && !message.error && !message.streaming && (message.role === 'user' || message.role === 'assistant'))
-    .map((message) => ({ role: message.role, content: message.content, attachments: message.attachments || [] }))
-
-  const displayText = text || `已上传 ${outgoingAttachments.length} 个附件`
-  let assistantMessageId = ''
-  let clientMessageId = retry?.clientMessageId || ''
-  if (retry) {
-    assistantMessageId = retry.assistantId
-    if (!clientMessageId) {
-      clientMessageId = `agent_req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-      patchMessage(messages.value[retry.userIndex]?.id, { client_message_id: clientMessageId, clientMessageId })
-    }
-    patchMessage(assistantMessageId, { content: '', result: null, quality: null, streaming: true, error: false })
-  } else {
-    clientMessageId = `agent_req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
-    messages.value.push({
-      id: `agent_user_${Date.now()}`,
-      role: 'user',
-      content: displayText,
-      requestText: text,
-      attachments: outgoingAttachments,
-      client_message_id: clientMessageId,
-      clientMessageId
-    })
-    assistantMessageId = `agent_assistant_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
-    messages.value = [...messages.value, { id: assistantMessageId, role: 'assistant', content: '', streaming: true }]
-  }
-  inputText.value = ''
-  attachments.value = []
-  inputFocused.value = false
-  closeEditor()
-  lastFailedText.value = ''
-  sending.value = true
-  aiMessageId.value = assistantMessageId
-  aiState.value = 'pending'
-  aiStage.value = ''
-  aiErrorKind.value = ''
-  aiErrorMessage.value = ''
-  persistConversation()
-  scrollToBottom()
-
-  let streamed = false
-  let streamedContent = ''
-  let deltaBuffer = null
-  try {
-    deltaBuffer = createStreamBuffer({
-      delay: 32,
-      onFlush: (delta) => {
-        streamed = true
-        streamedContent += delta
-        if (aiMessageId.value === assistantMessageId) aiState.value = 'streaming'
-        patchMessage(assistantMessageId, { content: streamedContent, streaming: true })
-        scrollToBottom()
-      }
-    })
-    const result = await bridge.agent.chatStream(
-      { text, attachments: outgoingAttachments, history, result: latestResult(), session_id: agentSessionId.value, client_message_id: clientMessageId, model_id: selectedModelId.value, reasoning_effort: selectedReasoning.value },
-      {
-        onStatus: (status) => {
-          // 阶段只换小助手的文案，不再把占位文字写进回复正文。
-          if (aiMessageId.value !== assistantMessageId) return
-          if (['thinking', 'retrying', 'matching'].includes(status)) aiStage.value = status
-          scrollToBottom()
-        },
-        onRetry: () => {
-          deltaBuffer.clear()
-          streamed = false
-          streamedContent = ''
-          if (aiMessageId.value === assistantMessageId) aiState.value = 'pending'
-          patchMessage(assistantMessageId, { content: '', streaming: true })
-          scrollToBottom()
-        },
-        onDelta: (delta) => {
-          deltaBuffer.push(delta)
-        }
-      }
-    )
-    if (result?.session_id) {
-      agentSessionId.value = String(result.session_id)
-      try { uni.setStorageSync(agentSessionStorageKey(), agentSessionId.value) } catch {}
-    }
-    // result 事件到达时，最后一帧可能还在缓冲区，先刷完再落正式结果。
-    deltaBuffer.flush()
-    const fullReply = result.reply || fallbackReply(result)
-    // 结果已经到达：先切到完成状态，普通接口的渐进显示只是展示过程，不再算“仍在思考”。
-    if (aiMessageId.value === assistantMessageId) aiState.value = resolveResultState(result)
-    if (!streamed) await revealReply(assistantMessageId, fullReply)
-    patchMessage(assistantMessageId, {
-      content: fullReply,
-      result,
-      quality: qualityFor(result),
-      streaming: false,
-      error: false
-    })
-    persistConversation()
-    lastFailedText.value = ''
-    lastFailedAttachments.value = []
-  } catch (error) {
-    console.warn('[agent] conversation failed:', error)
-    deltaBuffer?.flush()
-    lastFailedText.value = text
-    lastFailedAttachments.value = outgoingAttachments
-    if (aiMessageId.value === assistantMessageId) {
-      const kind = classifyAiError(error)
-      aiErrorKind.value = kind
-      aiErrorMessage.value = kind === 'invalid' ? String(error?.message || '') : ''
-      aiStage.value = ''
-      aiState.value = 'error'
-    }
-    patchMessage(assistantMessageId, {
-      streaming: false,
-      error: true,
-      content: streamedContent || (isServiceProvider.value
-        ? '暂时没收到回复，刚才的内容还在。可以再试一次，也可以先去需求广场浏览项目。'
-        : '暂时没收到回复，刚才的内容还在。可以再试一次，也可以去发布页手动填写。')
-    })
-    // 失败说明由小助手常驻显示，不再只靠一闪而过的提示。
-    persistConversation()
-  } finally {
-    deltaBuffer?.stop()
-    sending.value = false
-    memoryPanel.value?.refresh()
-    scrollToBottom()
-  }
-}
-
-function latestResult() {
-  for (let index = messages.value.length - 1; index >= 0; index -= 1) {
-    if (messages.value[index]?.result) return messages.value[index].result
-  }
-  return null
-}
-
-function fallbackReply(result) {
-  const missing = Array.isArray(result?.missing) ? result.missing.slice(0, 2) : []
-  if (isServiceProvider.value) return missing.length ? `已记下目前的能力方向。再补充${missing.join('、')}，找项目会更准。` : '你的能力与找单条件已经整理好，可以查看匹配项目。'
-  return missing.length ? `已把目前写到的内容列好了。再补充${missing.join('、')}，找团队时会更方便。` : '这版信息已经比较完整，可以先检查一下，再带入发布页。'
-}
-
-function retryMessage(message) {
-  if (sending.value || !message?.id) return
-  void send({ retryAssistantId: message.id })
-}
-
-// 小助手上的恢复操作只调用页面已有能力：重试沿用原 client_message_id，不另起收费请求。
-function handleAiAction(id, message) {
-  if (id === 'retry') return retryMessage(message)
-  if (id === 'login') return void uni.navigateTo({ url: '/pages/user/login' })
-  if (id === 'edit') return focusInput(lastFailedText.value)
-}
-
-function resetAiStatus() {
-  aiMessageId.value = ''
-  aiState.value = 'idle'
-  aiStage.value = ''
-  aiErrorKind.value = ''
-  aiErrorMessage.value = ''
-}
-
-function isResultReady(message) {
-  const result = message?.result
-  if (!result || message?.intro) return false
-  return result.recommendation_ready === true || result.conversation_complete === true
-}
-
-function shouldShowResultCard(message) {
-  return isResultReady(message) && message?.show_result_card === true
-}
-
-function toggleResultDetails(message) {
-  if (!message?.id) return
-  patchMessage(message.id, { show_result_card: !message.show_result_card })
-  nextTick(scrollToBottom)
-}
-
-function resultActionTitle(result = {}) {
-  const count = resultMatchCount(result)
-  if (isServiceProvider.value) return count ? `已找到 ${count} 个可继续了解的项目` : '能力方向已整理，暂未找到完全匹配的项目'
-  return count ? `已找到 ${count} 个可继续了解的合作方` : '这版内容已经可以进入发布流程'
-}
-
-function resultActionDescription(result = {}) {
-  const reason = String(result?.recommendation_reason || '').trim()
-  if (isServiceProvider.value) return reason || '可以调整行业、城市或合作方向，继续缩小项目范围。'
-  if (resultMatchCount(result)) return reason || '先看看合作方向和匹配依据，再决定是否发布这条需求。'
-  return reason || '可以先发布需求；需要时再展开查看完整简报。'
-}
-
-function resultMatchCount(result = {}) {
-  const values = isServiceProvider.value ? result?.matches?.demands : result?.matches?.teams
-  return Array.isArray(values) ? values.length : 0
-}
-
-function resultPrimaryLabel(message) {
-  const count = resultMatchCount(message?.result)
-  if (count && !shouldShowResultCard(message)) return isServiceProvider.value ? `查看 ${count} 个项目` : `查看 ${count} 位合作方`
-  return isServiceProvider.value ? '调整找单条件' : '发布需求'
-}
-
-function handleResultPrimary(message) {
-  const count = resultMatchCount(message?.result)
-  if (count && !shouldShowResultCard(message)) {
-    patchMessage(message.id, { show_result_card: true })
-    nextTick(scrollToBottom)
-    return
-  }
-  if (isServiceProvider.value) return focusInput()
-  applyResult(message?.result)
-}
-
-function conversationStateTitle(result = {}) {
-  if (!result.recommendation_ready) return '先补一项关键信息'
-  return isServiceProvider.value ? '能力已整理，可以查看项目' : '信息已整理，可以发布'
-}
-
-function conversationStateDescription(result = {}) {
-  if (!result.recommendation_ready) return `还差：${result.next_action || '补充一个关键条件'}`
-  return result.recommendation_reason || (isServiceProvider.value ? '已按当前条件筛选已发布项目。' : '已按当前条件排好，可以先看团队。')
-}
-
-function patchMessage(id, patch) {
-  const messageId = String(id || '')
-  if (!messageId) return
-  messages.value = messages.value.map((message) => (
-    message.id === messageId ? { ...message, ...patch } : message
-  ))
-}
-
-async function revealReply(messageId, reply) {
-  const text = String(reply || '')
-  if (!text) return
-  let content = ''
-  for (let index = 0; index < text.length; index += 6) {
-    content += text.slice(index, index + 6)
-    patchMessage(messageId, { content, streaming: true })
-    await new Promise((resolve) => setTimeout(resolve, 18))
-    scrollToBottom()
-  }
-}
-
-function removeAttachment(attachment) {
-  attachments.value = attachments.value.filter((item) => item !== attachment && item.id !== attachment?.id)
-}
-
-async function chooseAttachment(kind = 'file') {
-  if (attachmentBusy.value || sending.value) return
-  const remaining = Math.max(0, 3 - attachments.value.length)
-  if (!remaining) {
-    uni.showToast({ title: '本轮最多上传 3 个附件', icon: 'none' })
-    return
-  }
-
-  const handleFiles = async (files = [], paths = []) => {
-    const list = Array.isArray(files) && files.length
-      ? files.slice(0, remaining).map((file, index) => ({ path: file.path || file.tempFilePath || paths[index], name: file.name, size: file.size, type: file.type || file.mimeType }))
-      : paths.slice(0, remaining).map((path) => ({ path, name: fileNameFromPath(path) }))
-    const valid = list.filter((file) => file.path)
-    if (!valid.length) return
-    attachmentBusy.value = true
-    try {
-      for (const file of valid) {
-        const uploaded = await bridge.attachments.upload(file.path, {
-          kind,
-          name: file.name || fileNameFromPath(file.path),
-          mime_type: file.type || (kind === 'image' ? 'image/*' : 'application/octet-stream'),
-          size: file.size || 0
-        })
-        attachments.value.push({ ...uploaded, name: uploaded.name || file.name || fileNameFromPath(file.path), kind, preview: kind === 'image' ? file.path : '' })
-      }
-      uni.showToast({ title: `已添加 ${valid.length} 个附件`, icon: 'none' })
-    } catch (error) {
-      console.warn('[agent] attachment upload failed:', error)
-      toastError(error?.message || '附件上传失败')
-    } finally {
-      attachmentBusy.value = false
-    }
-  }
-
-  const success = (result = {}) => handleFiles(result.tempFiles || [], result.tempFilePaths || [])
-  try {
-    if (kind === 'image' && typeof uni.chooseImage === 'function') {
-      uni.chooseImage({ count: remaining, sizeType: ['original', 'compressed'], sourceType: ['album', 'camera'], success })
-      return
-    }
-    if (typeof uni.chooseFile === 'function') {
-      uni.chooseFile({ count: remaining, type: 'all', success })
-      return
-    }
-    if (typeof uni.chooseMessageFile === 'function') {
-      uni.chooseMessageFile({ count: remaining, type: 'all', success })
-      return
-    }
-    uni.showToast({ title: '当前端暂不支持文件选择', icon: 'none' })
-  } catch (error) {
-    console.warn('[agent] choose attachment failed:', error)
-    toastError('打开文件选择器失败')
-  }
-}
-
-function fileNameFromPath(path) {
-  try {
-    const value = decodeURIComponent(String(path || '').split('?')[0])
-    return value.split('/').pop() || '未命名附件'
-  } catch {
-    return '未命名附件'
-  }
-}
-
-function clearConversation() {
-  uni.showModal({
-    title: '清空这次对话？',
-    content: '清空后不会影响已发布的需求。',
-    success: (result) => {
-      if (!result.confirm) return
-      resetMessages()
-      resetAiStatus()
-      lastFailedText.value = ''
-      lastFailedAttachments.value = []
-      attachments.value = []
-      closeEditor()
-      try { uni.removeStorageSync(agentConversationStorageKey()) } catch {}
-      scrollToBottom()
-    }
-  })
-}
-
-function applyResult(result) {
-  const sourceText = userText.value.trim()
-  try {
-    // Agent 结果代表用户刚刚确认的这一版，不能被上次手动保存的旧草稿覆盖。
-    uni.removeStorageSync(scopedStorageKey(STORAGE_KEYS.DEMAND_DRAFT, userStore.userId))
-    uni.setStorageSync(scopedStorageKey(STORAGE_KEYS.AGENT_DRAFT, userStore.userId), buildAgentDraft(sourceText, result || {}, agentSessionId.value))
-  } catch (error) { console.warn('[agent] save draft failed:', error) }
-  void bridge.agent.telemetry({
-    event_type: 'draft_applied',
-    session_id: agentSessionId.value,
-    source: result?.source || 'agent',
-    fallback: Boolean(result?.fallback),
-    fallback_reason: result?.fallback_reason || '',
-    quality: result?.quality || {},
-    metadata: { source: result?.source || 'agent' }
-  }).catch((error) => console.warn('[agent] draft telemetry failed:', error))
-  uni.navigateTo({ url: '/pages/demand/publish' })
-}
-
-function qualityFor(result) {
-  if (isServiceProvider.value) return scoreAgentQuality(result || {}, { mode: 'service_provider_search' })
-  return result?.quality || scoreAgentQuality(result || {})
-}
-function editableValue(value) {
-  const text = String(value || '').trim()
-  return !text || text === '未指定' || text === '未识别' ? '' : text
-}
-function displayValue(value) {
-  const text = String(value || '').trim()
-  return !text || text === '未指定' || text === '未识别' ? '待补充' : text
-}
 function initial(value) { return String(value || '团').trim().slice(0, 1) || '团' }
-function teamContactKey(team) { return String(team?.contact_user_id || '').trim() }
-function teamContactBusy(team) { return Boolean(teamContactKey(team) && contactingTeamId.value === teamContactKey(team)) }
-function teamContactLabel(team) {
-  if (team?.contact_ready) return '进入对话'
-  return linkedDemandId.value ? '发起邀约' : '申请联系'
-}
-function handleMatchFeedbackTap(event, ...args) {
-  event?.stopPropagation?.()
-  event?.preventDefault?.()
-  return recordMatchFeedback(...args)
-}
-function handleContactTap(event, team) {
-  event?.stopPropagation?.()
-  event?.preventDefault?.()
-  return contactTeam(team)
-}
-async function recordMatchFeedback(message, targetType, target, action) {
-  const targetId = String(target?.id || target?._id || '').trim()
-  if (!targetId) return
-  const previousAction = target.feedback_action
-  target.feedback_action = action
-  try {
-    await bridge.agent.feedback({
-      target_type: targetType,
-      target_id: targetId,
-      action,
-      context: {
-        category_id: message?.result?.category_id || '',
-        region: message?.result?.region || '',
-        keywords: message?.result?.keywords || []
-      }
-    })
-    persistConversation()
-    // “申请联系/发起邀约”也会记录 contacted 行为，但它不是负反馈，不能弹出“已减少类似结果”。
-    if (action === 'shortlisted' || action === 'not_relevant') {
-      uni.showToast({ title: action === 'shortlisted' ? '已记住这类结果' : '已减少类似结果', icon: 'none' })
-    }
-  } catch (error) {
-    target.feedback_action = previousAction
-    console.warn('[agent] feedback failed:', error)
-    toastError('反馈暂时没有保存')
-  }
-}
-function viewTeam(team) {
-  const userId = String(team?.contact_user_id || team?._id || '').trim()
-  if (!userId) return
-  void recordMatchFeedback(null, 'team', team, 'viewed')
-  uni.navigateTo({ url: `/pages/profile/index?id=${encodeURIComponent(userId)}` })
-}
-async function contactTeam(team) {
-  const userId = teamContactKey(team)
-  if (!userId) return viewTeam(team)
-
-  if (team?.contact_ready) {
-    void recordMatchFeedback(null, 'team', team, 'contacted')
-    return uni.navigateTo({ url: `/pages/chat/index?userId=${encodeURIComponent(userId)}&name=${encodeURIComponent(team.contact_user_name || team.name || '')}` })
-  }
-
-  // Agent 关联了已发布需求时，点击团队应进入真实提案链路，
-  // 不能直接打开一个尚未授权的私聊页。
-  if (linkedDemandId.value) {
-    if (linkedDemand.value?.status && linkedDemand.value.status !== 'published') {
-      uni.showToast({ title: '需求审核通过后才能发起邀约', icon: 'none' })
-      return
-    }
-    if (contactingTeamId.value === userId) return
-    contactingTeamId.value = userId
-    try {
-      const result = await bridge.proposal.invite(linkedDemandId.value, {
-        provider_ids: [userId],
-        message: `平台根据“${linkedDemandTitle.value}”整理出的合作邀约，请查看需求并回复方案。`
-      })
-      void recordMatchFeedback(null, 'team', team, 'contacted')
-      const count = Number(result?.created || 0) + Number(result?.reopened || 0)
-      uni.showToast({ title: count ? '邀约已发出，等待团队回复' : '这支团队已在提案池中', icon: 'success' })
-    } catch (error) {
-      console.warn('[agent] contact team failed:', error)
-      toastError(error?.message || '邀约暂时没有发出去')
-    } finally {
-      contactingTeamId.value = ''
-    }
-    return
-  }
-
-  // 没有关联需求时，先建立真实的人脉申请；对方通过后再进入私聊。
-  try {
-    const result = await bridge.network.sendFriendRequest({
-      target_user_id: userId,
-      message: '在 MediaMatch 看到你的服务介绍，想进一步聊聊合作。'
-    })
-    void recordMatchFeedback(null, 'team', team, 'contacted')
-    if (result?.friend_status === 'friends' || result?.status === 'accepted') {
-      return uni.navigateTo({ url: `/pages/chat/index?userId=${encodeURIComponent(userId)}&name=${encodeURIComponent(team.contact_user_name || team.name || '')}` })
-    }
-    uni.showToast({ title: '联系申请已发出，等对方回复', icon: 'success' })
-  } catch (error) {
-    console.warn('[agent] friend request failed:', error)
-    toastError(error?.message || '联系申请暂时没有发出去')
-  }
-}
-function goMatchedDemand(demand) {
-  const id = String(demand?._id || demand?.id || '').trim()
-  if (id) {
-    void recordMatchFeedback(null, 'demand', demand, 'viewed')
-    uni.navigateTo({ url: `/pages/demand/detail?id=${encodeURIComponent(id)}` })
-  }
-}
-
-async function inviteMatchedTeams(message) {
-  if (!linkedDemandId.value || invitingMessageId.value || !message?.result) return
-  if (linkedDemand.value && linkedDemand.value.status && linkedDemand.value.status !== 'published') {
-    uni.showToast({ title: '这条需求当前不能邀约', icon: 'none' })
-    return
-  }
-  invitingMessageId.value = message.id
-  try {
-    const result = await bridge.proposal.inviteMatches(linkedDemandId.value, {
-      limit: 6,
-      message: `平台根据“${message.result.summary || linkedDemandTitle.value}”整理出的合作邀请。`
-    })
-    message.proposalInvite = result
-    persistConversation()
-    const created = Number(result?.created || 0)
-    const reopened = Number(result?.reopened || 0)
-    uni.showToast({ title: created || reopened ? `已邀请 ${created + reopened} 支团队` : '这支团队已在申请列表中', icon: 'success' })
-  } catch (error) {
-    console.warn('[agent] invite matched teams failed:', error)
-    toastError('团队申请暂时没发出去')
-  } finally {
-    invitingMessageId.value = ''
-  }
-}
 </script>
 
 <style scoped>

@@ -1,3 +1,4 @@
+import { readAgentSource } from './helpers/agent-source.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -104,7 +105,7 @@ describe('内页真实使用回归', () => {
   })
 
   it('需求助手和群聊保持对方左、自己右的消息布局', () => {
-    const agent = read('src', 'pages', 'agent', 'index.vue')
+    const agent = readAgentSource()
     const group = read('src', 'pages', 'network', 'group-chat.vue')
     expect(agent).toContain('<view class="message-avatar" v-if="message.role === \'assistant\'">栖</view>')
     expect(agent).toContain('<view class="message-avatar user-avatar" v-if="message.role === \'user\'">我</view>')
@@ -115,7 +116,7 @@ describe('内页真实使用回归', () => {
   })
 
   it('需求助手流式片段通过响应式列表更新，不能只修改已插入的普通对象', () => {
-    const agent = read('src', 'pages', 'agent', 'index.vue')
+    const agent = readAgentSource()
     expect(agent).toContain('function patchMessage(id, patch)')
     expect(agent).toMatch(/messages\.value\s*=\s*messages\.value\.map\(\(message\)\s*=>/)
     expect(agent).toContain('patchMessage(assistantMessageId, { content: streamedContent, streaming: true })')
@@ -155,7 +156,7 @@ describe('内页真实使用回归', () => {
   })
 
   it('匹配团队的申请联系不会冒泡到结果卡片，也不会误报负反馈', () => {
-    const agent = read('src', 'pages', 'agent', 'index.vue')
+    const agent = readAgentSource()
     expect(agent).toContain('@tap.stop="handleContactTap($event, team)"')
     expect(agent).toContain("if (action === 'shortlisted' || action === 'not_relevant')")
     expect(agent).not.toContain("if (action !== 'viewed') uni.showToast({ title: action === 'shortlisted' ? '已记住这类结果' : '已减少类似结果'")
@@ -304,7 +305,7 @@ describe('内页真实使用回归', () => {
   })
 
   it('首页不再自行调用 Agent，真实对话页在游客状态先引导登录', () => {
-    const agent = read('src', 'pages', 'agent', 'index.vue')
+    const agent = readAgentSource()
     expect(agent).toContain('请先登录后继续对话')
     expect(agent).toMatch(/if \(!userStore\.isLoggedIn && !hasStoredAccessToken\(\)\)[\s\S]*?return\n\s*\}/)
   })
