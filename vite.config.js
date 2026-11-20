@@ -4,6 +4,7 @@ import { createRequire } from 'module'
 import { dirname, resolve } from 'path'
 import fontFloor from './scripts/postcss-font-floor.mjs'
 import h5Overrides from './scripts/h5-overrides-plugin.mjs'
+import excludeMocks from './scripts/exclude-mocks-plugin.mjs'
 
 const publicTunnelHost = String(process.env.PUBLIC_TUNNEL_HOST || '').trim()
 const require = createRequire(import.meta.url)
@@ -13,7 +14,7 @@ const uniH5Root = dirname(require.resolve('@dcloudio/uni-h5/package.json'))
 const vueRouterEntry = resolve(uniH5Root, 'node_modules/vue-router/dist/vue-router.mjs')
 
 export default defineConfig({
-  plugins: [uni(), h5Overrides({ dir: resolve(__dirname, 'h5-overrides') })],
+  plugins: [excludeMocks({ dir: resolve(__dirname, 'src/mock') }), uni(), h5Overrides({ dir: resolve(__dirname, 'h5-overrides') })],
   resolve: {
     alias: [
       { find: 'vue-router', replacement: vueRouterEntry },
