@@ -301,50 +301,52 @@ import { DEMAND_CATEGORIES, REGIONS } from '@/config/constants'
 import { bridge } from '@/api/bridge'
 import { useList } from '@/hooks/useList'
 import { formatRelativeTime as formatTime } from "@/utils/util"
-import { quoteLabel, quoteTypes, categoryName, regionName, companyName } from '@/utils/i18n-maps'
+import { quoteTypes, categoryName, regionName, companyName } from '@/utils/i18n-maps'
 import { a11yStyle } from '@/utils/accessibility'
 import { t } from '@/i18n'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { hasStoredAccessToken } from '@/utils/session'
 import PeopleDirectory from '@/components/PeopleDirectory.vue'
 import { isShowcaseDemand } from '@/utils/showcase-demand'
+import {
+  COLLABORATION_INTENTS,
+  DEFAULT_HOT_KEYWORDS,
+  categoryId,
+  categoryNumber,
+  consumeStoredCategoryFilter,
+  formatCount,
+  formatQuote,
+  getCompanyInitial,
+  getHeatClass,
+  getHeatLevel as resolveHeatLevel,
+  readSearchHistory,
+  readStoredFilters,
+  savedSearchSummary,
+  writeSearchHistory,
+  writeStoredFilters
+} from '@/hooks/demand/list-helpers'
+import { usePublicProjects } from '@/hooks/demand/usePublicProjects'
+import { useSavedSearches } from '@/hooks/demand/useSavedSearches'
 useNavTitle('titles.demandHall')
+
 const browseMode = ref('demands')
 // The web keeps its current toolbar; native phones open with the core filters only.
 const showAdvancedFilters = ref(true)
 // #ifdef MP-WEIXIN
 showAdvancedFilters.value = false
 // #endif
-const publicProjects = ref([])
-const publicProjectsTotal = ref(0)
-const publicProjectsExpanded = ref(false)
-const publicProjectsLoading = ref(false)
-const publicProjectsHasMore = ref(false)
-const publicProjectsError = ref(false)
-let publicProjectsPage = 0
-let retryPublicProjectsReset = true
-const visiblePublicProjects = computed(() => publicProjectsExpanded.value ? publicProjects.value : publicProjects.value.slice(0, 3))
 
-async function loadPublicProjects(reset = true) {
-  if (publicProjectsLoading.value || (!reset && !publicProjectsHasMore.value)) return
-  publicProjectsLoading.value = true
-  retryPublicProjectsReset = reset
-  publicProjectsError.value = false
-  const page = reset ? 1 : publicProjectsPage + 1
-  try {
-    const data = await bridge.projects.publicList({ page, pageSize: 30 })
-    if (!Array.isArray(data?.list)) throw new Error('invalid public project response')
-    const rows = reset ? data.list : [...publicProjects.value, ...data.list]
-    publicProjects.value = [...new Map(rows.map(item => [item.id, item])).values()]
-    publicProjectsTotal.value = Math.max(Number(data.total) || 0, publicProjects.value.length)
-    publicProjectsHasMore.value = data.has_more === true && data.list.length > 0
-    publicProjectsPage = page
-  } catch {
-    publicProjectsError.value = true
-  } finally {
-    publicProjectsLoading.value = false
-  }
-}
+const {
+  publicProjects,
+  publicProjectsTotal,
+  publicProjectsExpanded,
+  publicProjectsLoading,
+  publicProjectsHasMore,
+  publicProjectsError,
+  retryPublicProjectsReset,
+  visiblePublicProjects,
+  loadPublicProjects
+} = usePublicProjects()
 
 const categories = ref([...DEMAND_CATEGORIES])
 const regions = REGIONS
@@ -355,21 +357,10 @@ const sortOptions = computed(() => [
 ])
 
 const keyword = ref('')
-const collaborationIntents = [
-  { label: '找投资人', keyword: '投资人' },
-  { label: '找业务下游', keyword: '下游客户' },
-  { label: '找供应链', keyword: '供应链' },
-  { label: '找技术合作', keyword: '技术合作' },
-  { label: '找渠道', keyword: '渠道' },
-  { label: '找人才', keyword: '人才' }
-]
+const collaborationIntents = COLLABORATION_INTENTS
 const searchFocused = ref(false)
 const searchHistory = ref([])
 const hotKeywords = ref([])
-const savedSearches = ref([])
-const savedSearchesLoading = ref(false)
-const showSavedSearches = ref(false)
-const checkingSavedIds = ref(new Set())
 
 const currentCat = ref(null)
 const currentRegion = ref(null)
@@ -391,22 +382,57 @@ const showRegionPicker = ref(false)
 const showQuotePicker = ref(false)
 const showSortPicker = ref(false)
 
+const {
+  savedSearches,
+  savedSearchesLoading,
+  showSavedSearches,
+  fetchSavedSearches,
+  savedActionLabel,
+  saveCurrentSearch,
+  applySavedSearch,
+  checkSavedSearch,
+  removeSavedSearch
+} = useSavedSearches({
+  keyword,
+  currentCat,
+  currentCatName,
+  currentRegion,
+  currentQuoteType,
+  currentSort,
+  persistFilters,
+  loadList
+})
+
+async function loadSavedSearches() {
+  if (!hasStoredAccessToken()) {
+    savedSearches.value = []
+    savedSearchesLoading.value = false
+    return
+  }
+  await fetchSavedSearches()
+}
+
+function toggleSavedSearches() {
+  if (!hasStoredAccessToken()) {
+    uni.showToast({ title: '登录后可保存和管理筛选', icon: 'none' })
+    return
+  }
+  showSavedSearches.value = !showSavedSearches.value
+  if (showSavedSearches.value && !savedSearches.value.length) loadSavedSearches()
+}
+
 onMounted(async () => {
-  loadHistory()
-  try {
-    const storedFilters = uni.getStorageSync('demand_list_filters')
-    if (storedFilters && typeof storedFilters === 'object') {
-      keyword.value = storedFilters.keyword || ''
-      currentCat.value = storedFilters.currentCat || null
-      currentRegion.value = storedFilters.currentRegion || null
-      currentQuoteType.value = storedFilters.currentQuoteType || null
-      currentSort.value = storedFilters.currentSort || 'latest'
-    }
-  } catch {}
-  try {
-    const storedCategory = uni.getStorageSync('demand_category_filter')
-    if (storedCategory) { currentCat.value = storedCategory; uni.removeStorageSync('demand_category_filter') }
-  } catch {}
+  searchHistory.value = readSearchHistory()
+  const storedFilters = readStoredFilters()
+  if (storedFilters) {
+    keyword.value = storedFilters.keyword
+    currentCat.value = storedFilters.currentCat
+    currentRegion.value = storedFilters.currentRegion
+    currentQuoteType.value = storedFilters.currentQuoteType
+    currentSort.value = storedFilters.currentSort
+  }
+  const storedCategory = consumeStoredCategoryFilter()
+  if (storedCategory) currentCat.value = storedCategory
   startPageRequests()
 })
 
@@ -417,7 +443,7 @@ function startPageRequests() {
   pageInitialized = true
   lastPageLoadAt = Date.now()
   void loadCategories()
-  loadHotKeywords()
+  hotKeywords.value = [...DEFAULT_HOT_KEYWORDS]
   loadSavedSearches()
   void loadList(true)
   if (!publicProjectsExpanded.value || !publicProjects.value.length) void loadPublicProjects()
@@ -432,50 +458,18 @@ onShow(() => {
   if (pageInitialized && !loading.value && (listError.value || Date.now() - lastPageLoadAt > 30000)) startPageRequests()
 })
 
-function loadHistory() {
-  try { searchHistory.value = JSON.parse(uni.getStorageSync('demand_search_history') || '[]').slice(0, 5) } catch {}
-}
-async function loadHotKeywords() {
-  hotKeywords.value = ['投融资', '产业合作', '客户拓展', '供应链', '技术合作', '渠道', '人才', '专业服务']
-}
-async function loadSavedSearches() {
-  if (!hasStoredAccessToken()) {
-    savedSearches.value = []
-    savedSearchesLoading.value = false
-    return
-  }
-  savedSearchesLoading.value = true
-  try {
-    const list = await bridge.search.saved()
-    savedSearches.value = Array.isArray(list) ? list : []
-  } catch (error) {
-    // 游客或后端尚未登录时不打断需求浏览，只隐藏个人筛选入口的内容。
-    console.warn('[demand-list] load saved searches failed:', error)
-    savedSearches.value = []
-  } finally {
-    savedSearchesLoading.value = false
-  }
-}
 function saveHistory(k) {
   if (!k.trim()) return
   const list = [k, ...searchHistory.value.filter(h => h !== k)].slice(0, 5)
   searchHistory.value = list
-  uni.setStorageSync('demand_search_history', JSON.stringify(list))
+  writeSearchHistory(list)
 }
 
-function formatQuote(type) { return quoteLabel(type) }
-function categoryId(item) { return item?.id || item?._id || '' }
-function categoryNumber(item) { return Number(String(categoryId(item)).match(/(\d+)$/)?.[1] || 0) }
-
-function formatCount(n) { return n >= 10000 ? (n / 10000).toFixed(1) + 'w' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n }
-function getHeatClass(item) { const v = item.view_count || 0; if (v >= 2000) return 'heat-hot'; if (v >= 500) return 'heat-medium'; return 'heat-normal' }
-function getHeatLevel(item) { const v = item.view_count || 0; if (v >= 2000) return t('listPage.heatHot'); if (v >= 500) return t('listPage.heatMedium'); return t('listPage.heatNormal') }
-function getCompanyInitial(item) { return (companyName(item.company_name) || '企').trim().slice(0, 1) }
-
+function getHeatLevel(item) { return resolveHeatLevel(item, t) }
 function onRefresh() { refresh() }
 function goDetail(id) { uni.navigateTo({ url: `/pages/demand/detail?id=${id}` }) }
 function persistFilters() {
-  uni.setStorageSync('demand_list_filters', {
+  writeStoredFilters({
     keyword: keyword.value,
     currentCat: currentCat.value,
     currentRegion: currentRegion.value,
@@ -487,7 +481,7 @@ function persistFilters() {
 function doSearch() { saveHistory(keyword.value); persistFilters(); loadList(true) }
 function clearSearch() { keyword.value = ''; persistFilters(); loadList(true) }
 function useHistory(h) { keyword.value = h; doSearch() }
-function searchTag(t) { keyword.value = t; doSearch() }
+function searchTag(tag) { keyword.value = tag; doSearch() }
 function selectIntent(intent) {
   keyword.value = keyword.value === intent.keyword ? '' : intent.keyword
   doSearch()
@@ -497,87 +491,6 @@ function goPublish() { uni.navigateTo({ url: '/pages/demand/publish' }) }
 function goProject() { uni.navigateTo({ url: '/pages/projects/index' }) }
 function openDemandAssistant() { uni.navigateTo({ url: '/pages/agent/index' }) }
 function goPublicProject(id) { uni.navigateTo({ url: `/pages/projects/detail?id=${encodeURIComponent(id)}` }) }
-
-function currentSearchPayload() {
-  return {
-    name: [keyword.value.trim(), currentCatName.value, currentRegion.value || '全国'].filter(Boolean).join(' · '),
-    keyword: keyword.value.trim(),
-    category_id: currentCat.value || '',
-    region: currentRegion.value || '',
-    quote_type: currentQuoteType.value || '',
-    sort: currentSort.value
-  }
-}
-function hasSearchCondition(payload) { return !!(payload.keyword || payload.category_id || payload.region && payload.region !== '全国' || payload.quote_type) }
-function savedSearchSummary(saved) {
-  const parts = [saved.keyword, saved.category_id && categoryName(saved.category_id), saved.region || '全国', saved.quote_type && quoteLabel(saved.quote_type)].filter(Boolean)
-  return parts.join(' · ')
-}
-function savedActionLabel(saved) {
-  const id = saved?.id || saved?._id
-  if (checkingSavedIds.value.has(id)) return '检查中…'
-  return Number(saved?.new_count || 0) > 0 ? `新需求 ${saved.new_count}` : '检查新需求'
-}
-function toggleSavedSearches() {
-  if (!hasStoredAccessToken()) {
-    uni.showToast({ title: '登录后可保存和管理筛选', icon: 'none' })
-    return
-  }
-  showSavedSearches.value = !showSavedSearches.value
-  if (showSavedSearches.value && !savedSearches.value.length) loadSavedSearches()
-}
-async function saveCurrentSearch() {
-  if (!hasStoredAccessToken()) {
-    uni.showToast({ title: '登录后可保存筛选', icon: 'none' })
-    return
-  }
-  const payload = currentSearchPayload()
-  if (!hasSearchCondition(payload)) return uni.showToast({ title: '先选一个关键词或筛选条件', icon: 'none' })
-  try {
-    const saved = await bridge.search.save(payload)
-    if (saved) savedSearches.value = [saved, ...savedSearches.value.filter((item) => (item.id || item._id) !== (saved.id || saved._id))]
-    showSavedSearches.value = true
-    uni.showToast({ title: '已保存，下次可检查新需求', icon: 'none' })
-  } catch (error) { uni.showToast({ title: error?.message || '保存失败，请稍后重试', icon: 'none' }) }
-}
-function applySavedSearch(saved) {
-  keyword.value = saved.keyword || ''
-  currentCat.value = saved.category_id || null
-  currentRegion.value = saved.region || null
-  currentQuoteType.value = saved.quote_type || null
-  currentSort.value = saved.sort || 'latest'
-  persistFilters()
-  showSavedSearches.value = false
-  loadList(true)
-}
-async function checkSavedSearch(saved) {
-  const id = saved?.id || saved?._id
-  if (!id || checkingSavedIds.value.has(id)) return
-  checkingSavedIds.value = new Set([...checkingSavedIds.value, id])
-  try {
-    const result = await bridge.search.checkSaved(id)
-    if (result?.search) Object.assign(saved, result.search)
-    const count = Number(result?.new_count || 0)
-    applySavedSearch(saved)
-    uni.showToast({ title: count ? `发现 ${count} 条新需求` : '暂时没有新需求', icon: 'none' })
-  } catch (error) { uni.showToast({ title: error?.message || '检查失败，请稍后重试', icon: 'none' }) } finally {
-    const next = new Set(checkingSavedIds.value)
-    next.delete(id)
-    checkingSavedIds.value = next
-  }
-}
-function removeSavedSearch(saved) {
-  const id = saved?.id || saved?._id
-  if (!id) return
-  uni.showModal({ title: '删除这条筛选？', content: '删除后不会影响需求大厅里的公开需求。', confirmText: '删除', confirmColor: '#9E3B3B', success: async ({ confirm }) => {
-    if (!confirm) return
-    try {
-      await bridge.search.removeSaved(id)
-      savedSearches.value = savedSearches.value.filter((item) => (item.id || item._id) !== id)
-      uni.showToast({ title: '已删除', icon: 'none' })
-    } catch (error) { uni.showToast({ title: error?.message || '删除失败，请稍后重试', icon: 'none' }) }
-  } })
-}
 
 function selectCat(id) { currentCat.value = id; showCatPicker.value = false; persistFilters(); loadList(true) }
 function selectRegion(r) { currentRegion.value = r; showRegionPicker.value = false; persistFilters(); loadList(true) }

@@ -226,15 +226,32 @@
 import { computed, ref } from 'vue'
 import { isShowcaseDemand } from '@/utils/showcase-demand'
 import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
-import { quoteLabel, categoryName, regionName, companyName, demandStatusMap } from '@/utils/i18n-maps'
+import { categoryName, regionName, companyName, demandStatusMap } from '@/utils/i18n-maps'
 import { bridge } from '@/api/bridge'
 import { useRequest } from '@/hooks/useRequest'
 import { useNavTitle } from '@/hooks/useNavTitle'
 import { useUserStore } from '@/stores/user'
-import { ENV } from '@/utils/env'
 import { hasStoredAccessToken } from '@/utils/session'
 import { t } from '@/i18n'
 import AiHelperStatus from '@/components/AiHelperStatus.vue'
+import {
+  budgetLabel,
+  displayDemandDescription,
+  formatDate,
+  formatQuote,
+  getHeatScore,
+  getStars,
+  proposalDelivery,
+  proposalInitial,
+  proposalQuote,
+  proposalStatusLabel,
+  proposalTrust,
+  resolveCurrentUserId,
+  resolveDecisionStageCopy,
+  resolveDecisionStageIndex,
+  resolveDecisionStages
+} from '@/hooks/demand/detail-helpers'
+import { useDemandProposals } from '@/hooks/demand/useDemandProposals'
 useNavTitle('titles.demandDetail')
 
 const userStore = useUserStore()
@@ -244,70 +261,40 @@ const matchedProviders = ref([])
 const reviews = ref([])
 const reviewAvg = ref({ avg: 0, count: 0 })
 const isFavorited = ref(false)
-const proposalPool = ref({ list: [], total: 0, summary: { total: 0, pending: 0 } })
-const proposalLoading = ref(false)
-const invitingMatches = ref(false)
-const showProposalCompare = ref(false)
 const showLeadModal = ref(false)
 const submitting = ref(false)
 const leadForm = ref({ contact_name: '', phone: '', wechat: '', message: '' })
-const proposalStatusMap = { invited: '已邀约', viewed: '已查看', quoted: '已报价', accepted: '已选中', declined: '已婉拒', closed: '已关闭', expired: '已过期', withdrawn: '已撤回' }
 
 const isServiceProvider = computed(() => userStore.userInfo?.workflow_role === 'service_provider')
-const isDemandOwner = computed(() => isOwner(demand.value))
-const quotedProposals = computed(() => (proposalPool.value.list || [])
-  .filter((item) => item.status === 'quoted')
-  .slice()
-  .sort((a, b) => Number(b.proposal_score || 0) - Number(a.proposal_score || 0)))
-const acceptedProposal = computed(() => (proposalPool.value.list || []).find((item) => item.status === 'accepted') || null)
-const demandOwnerDecisionStages = [
-  { id: 'brief', index: 0, title: '需求确认', copy: '范围与合作条件明确' },
-  { id: 'proposal', index: 1, title: '收集方案', copy: '邀请合适团队提交回应' },
-  { id: 'selection', index: 2, title: '选择团队', copy: '并排比较报价与交付' },
-  { id: 'workspace', index: 3, title: '项目协作', copy: '进入协作室持续推进' }
-]
-const serviceProviderDecisionStages = [
-  { id: 'brief', index: 0, title: '了解需求', copy: '确认项目范围与公开条件' },
-  { id: 'agent', index: 1, title: '询问 Agent', copy: '先确认合作城市与边界' },
-  { id: 'contact', index: 2, title: '申请联系', copy: '双方确认是否继续对接' },
-  { id: 'workspace', index: 3, title: '推进合作', copy: '进入协作室持续沟通' }
-]
-const decisionStages = computed(() => isServiceProvider.value ? serviceProviderDecisionStages : demandOwnerDecisionStages)
-const decisionStageIndex = computed(() => {
-  if (isServiceProvider.value) return demand.value?.status === 'published' ? 1 : 0
-  if (acceptedProposal.value) return 3
-  if (quotedProposals.value.length) return 2
-  if (demand.value?.status === 'published') return 1
-  return 0
-})
-const decisionStageCopy = computed(() => decisionStages[decisionStageIndex.value]?.title || '需求确认')
-const proposalDecisionCopy = computed(() => {
-  if (acceptedProposal.value) return '已选择团队'
-  if (quotedProposals.value.length) return `${quotedProposals.value.length} 份可比较`
-  const pending = Number(proposalPool.value.summary?.pending || 0)
-  return pending ? `${pending} 个进行中` : '等待回应'
-})
-
-function formatQuote(type) { return quoteLabel(type) }
-function formatDate(t) { if (!t) return ''; const d = new Date(t); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}` }
-function budgetLabel(item) {
-  if (item?.quote_type !== 'self') return formatQuote(item?.quote_type)
-  const min = Number(item?.budget_min || 0) / 100
-  const max = Number(item?.budget_max || 0) / 100
-  if (min && max) return `¥${min.toLocaleString('zh-CN')}–${max.toLocaleString('zh-CN')}`
-  return min || max ? `约 ¥${(min || max).toLocaleString('zh-CN')}` : '预算待沟通'
-}
-function getHeat() { return demand.value ? Math.min(100, Math.round((demand.value.view_count / 3000) * 100)) : 0 }
-function getStars(rating) { const r = Math.round(rating); return '★'.repeat(r) + '☆'.repeat(5 - r) }
-function displayDemandDescription(item) {
-  const description = String(item?.description || '').trim()
-  if (!description || description.includes('该项目仅用于演示资源对接流程') || description.includes('包含具体要求、时间节点和交付物标准')) {
-    return '详情还没补全，先看看已有信息。'
-  }
-  return description
-}
-
 const { data: demand, state: detailState, run: loadRequest } = useRequest(loadDetail)
+const isDemandOwner = computed(() => isOwner(demand.value))
+
+const {
+  proposalPool,
+  proposalLoading,
+  invitingMatches,
+  showProposalCompare,
+  quotedProposals,
+  acceptedProposal,
+  proposalDecisionCopy,
+  inviteMatches,
+  acceptProposal,
+  openProposalWorkspace,
+  closeProposal
+} = useDemandProposals({ demandId, demand, isDemandOwner })
+
+const decisionStages = computed(() => resolveDecisionStages(isServiceProvider.value))
+const decisionStageIndex = computed(() => resolveDecisionStageIndex({
+  isServiceProvider: isServiceProvider.value,
+  demand: demand.value,
+  acceptedProposal: acceptedProposal.value,
+  quotedCount: quotedProposals.value.length
+}))
+const decisionStageCopy = computed(() => resolveDecisionStageCopy(decisionStages.value, decisionStageIndex.value))
+
+function getHeat() { return getHeatScore(demand.value) }
+function getCurrentUserId() { return resolveCurrentUserId(userStore) }
+function isOwner(item) { return Boolean(item?.created_by && String(item.created_by) === getCurrentUserId()) }
 
 async function loadDetail(id) {
   const detail = await bridge.demand.detail(id)
@@ -344,34 +331,6 @@ async function loadDetail(id) {
   return detail
 }
 
-function getCurrentUserId() {
-  if (userStore.userId) return String(userStore.userId)
-  try {
-    const stored = uni.getStorageSync('user') || uni.getStorageSync('user_store')
-    const state = typeof stored === 'string' ? JSON.parse(stored) : stored
-    const id = state?.userInfo?.id || state?.userInfo?.openid || state?.id
-    if (id) return String(id)
-  } catch {
-    // 真实接口会在未登录时返回登录提示；Mock 环境保留本地演示收藏。
-  }
-  return ENV.USE_MOCK ? 'demo_user_001' : ''
-}
-
-function isOwner(item) { return Boolean(item?.created_by && String(item.created_by) === getCurrentUserId()) }
-function proposalStatusLabel(status) { return proposalStatusMap[status] || status || '待处理' }
-function proposalInitial(name) { return String(name || '团').trim().slice(0, 1) || '团' }
-function proposalQuote(item) { return Number(item?.quote_amount) > 0 ? `¥${Number(item.quote_amount).toLocaleString('zh-CN')}` : '待沟通' }
-function proposalTrust(item) {
-  const trust = Number(item?.proposal_score_breakdown?.trust)
-  if (trust > 0) return `${trust} / 100`
-  const rating = Number(item?.provider?.rating || 0)
-  return rating > 0 ? `${rating.toFixed(1)} 分` : '资料待补充'
-}
-function proposalDelivery(item) {
-  const milestones = Array.isArray(item?.milestones) ? item.milestones : []
-  return milestones.length ? milestones.slice(0, 2).map((part) => part.title).filter(Boolean).join('；') || `${milestones.length} 个节点` : '待补充交付节点'
-}
-
 function openProvider(item) {
   const userId = String(item?.contact_user_id || item?.provider_user_id || item?._id || item?.id || '').trim()
   if (!userId) {
@@ -381,67 +340,11 @@ function openProvider(item) {
   uni.navigateTo({ url: `/pages/profile/index?id=${encodeURIComponent(userId)}` })
 }
 
-async function refreshProposalPool() {
-  if (!demandId.value || !isDemandOwner.value || demand.value?.status !== 'published') return
-  proposalLoading.value = true
-  try { proposalPool.value = await bridge.proposal.list(demandId.value) } catch (error) { console.warn('[demand-detail] refresh proposals failed:', error) } finally { proposalLoading.value = false }
-}
-
-async function inviteMatches() {
-  if (invitingMatches.value || !demandId.value) return
-  invitingMatches.value = true
-  try {
-    const result = await bridge.proposal.inviteMatches(demandId.value, { limit: 6, message: '已按你的需求筛选，请提交方案、报价和预计周期。' })
-    await refreshProposalPool()
-    uni.showToast({ title: result.created || result.reopened ? `已邀请 ${result.created + result.reopened} 支团队` : '这些团队已在申请列表里', icon: 'success' })
-  } catch (error) {
-    uni.showToast({ title: error?.message || '暂时没有找到合适团队', icon: 'none' })
-  } finally { invitingMatches.value = false }
-}
-
 function goAgentForDemand() { uni.navigateTo({ url: `/pages/agent/index?demandId=${encodeURIComponent(demandId.value)}` }) }
 
 function goDemandAgent() {
   if (!demandId.value) return
   uni.navigateTo({ url: `/pages/demand-agent/index?id=${encodeURIComponent(demandId.value)}` })
-}
-
-function acceptProposal(item) {
-  uni.showModal({
-    title: '确认选择这支团队？',
-    content: '确认后会锁定该方案、生成项目协作室，并关闭其他未选中的提案。',
-    success: async ({ confirm }) => {
-      if (!confirm) return
-      try {
-        const result = await bridge.proposal.decide(item._id, 'accepted')
-        await refreshProposalPool()
-        const dealId = result?.deal_id || result?.proposal?.deal_id || item.deal_id
-        if (!dealId) {
-          uni.showToast({ title: '方案已选定，协作室正在建立', icon: 'none' })
-          return
-        }
-        uni.showToast({ title: '协作室已建立', icon: 'success' })
-        setTimeout(() => uni.navigateTo({ url: `/pages/deals/workspace?id=${encodeURIComponent(dealId)}&tab=overview` }), 350)
-      } catch (error) { uni.showToast({ title: error?.message || '选择失败，请稍后再试', icon: 'none' }) }
-    }
-  })
-}
-
-function openProposalWorkspace(item) {
-  const dealId = String(item?.deal_id || '').trim()
-  if (!dealId) return
-  uni.navigateTo({ url: `/pages/deals/workspace?id=${encodeURIComponent(dealId)}&tab=overview` })
-}
-
-function closeProposal(item) {
-  uni.showModal({
-    title: '暂不考虑这支团队？',
-    content: '提案会从当前比较池关闭，之后仍可再次邀约。',
-    success: async ({ confirm }) => {
-      if (!confirm) return
-      try { await bridge.proposal.decide(item._id, 'closed'); await refreshProposalPool(); uni.showToast({ title: '已关闭提案', icon: 'none' }) } catch (error) { uni.showToast({ title: error?.message || '操作失败', icon: 'none' }) }
-    }
-  })
 }
 
 async function reload() {
