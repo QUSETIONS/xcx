@@ -66,6 +66,17 @@ import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { bridge } from '@/api/bridge'
 import { useRequest } from '@/hooks/useRequest'
 import { useNavTitle } from '@/hooks/useNavTitle'
+import {
+  actionIcon,
+  actionRank,
+  buildActionableMessages,
+  buildReminderItems,
+  getIcon,
+  openAgendaItem,
+  openMessageTarget
+} from '@/hooks/message/helpers'
+import { useMessageRealtime } from '@/hooks/message/useMessageRealtime'
+import { useMessageSubscribe } from '@/hooks/message/useMessageSubscribe'
 import { t } from '@/i18n'
 import { isAuthError, toastError } from '@/utils/feedback'
 import { useUserStore } from '@/stores/user'
@@ -74,7 +85,6 @@ useNavTitle('titles.message')
 
 const tab = ref('all')
 const refreshing = ref(false)
-const subscribeTemplateIds = ref([])
 const userStore = useUserStore()
 
 const messages = ref([])
@@ -82,13 +92,12 @@ const unreadCount = ref(0)
 const agendaItems = ref([])
 const agendaMeetings = ref([])
 const agendaSummary = ref({ total: 0, overdue: 0, today: 0, tomorrow: 0, upcoming: 0, unscheduled: 0 })
-let realtimeActive = false
-let realtimeRequestActive = false
-let realtimeTimer = null
-let realtimeGeneration = 0
-let notifyCursor = ''
 let reloadInFlight = false
 let lastReloadAt = 0
+
+const { subscribeTemplateIds, loadSubscribeTemplates, enableSubscribe } = useMessageSubscribe()
+const { setCursor, startRealtime, stopRealtime } = useMessageRealtime({ messages, unreadCount })
+
 const unreadByType = computed(() => messages.value.reduce((result, item) => {
   if (!item.read) result[item.type] = (result[item.type] || 0) + 1
   return result
@@ -124,7 +133,7 @@ async function applyMessages(data) {
   agendaItems.value = data.agenda?.list || []
   agendaMeetings.value = data.agenda?.meetings || []
   agendaSummary.value = { ...agendaSummary.value, ...(data.agenda?.summary || {}) }
-  notifyCursor = data.cursor || messages.value[0]?.cursor || messages.value[0]?.created_at || ''
+  setCursor(data.cursor || messages.value[0]?.cursor || messages.value[0]?.created_at || '')
 }
 
 async function reload() {
@@ -143,41 +152,6 @@ async function reload() {
   }
 }
 
-async function loadSubscribeTemplates() {
-  try {
-    const config = await bridge.config.public()
-    subscribeTemplateIds.value = Object.entries(config?.wechat_subscribe_templates || {})
-      .map(([purpose, templateId]) => ({ purpose, template_id: String(templateId || '').trim() }))
-      .filter((item) => item.template_id)
-  } catch {
-    subscribeTemplateIds.value = []
-  }
-}
-
-function enableSubscribe() {
-  if (typeof uni.requestSubscribeMessage !== 'function') {
-    uni.showToast({ title: '请在微信小程序中开启提醒', icon: 'none' })
-    return
-  }
-  const templateIds = subscribeTemplateIds.value.map((item) => item.template_id)
-  uni.requestSubscribeMessage({
-    tmplIds: templateIds,
-    success: async (result = {}) => {
-      const subscriptions = subscribeTemplateIds.value.map((item) => ({
-        ...item,
-        status: result[item.template_id] || 'reject'
-      }))
-      try {
-        const saved = await bridge.notify.subscriptions(subscriptions)
-        uni.showToast({ title: saved?.saved ? '提醒已开启' : '没有新增提醒', icon: 'none' })
-      } catch (error) {
-        uni.showToast({ title: error?.message || '提醒设置失败', icon: 'none' })
-      }
-    },
-    fail: () => uni.showToast({ title: '未完成提醒授权', icon: 'none' })
-  })
-}
-
 onShow(() => {
   if (Date.now() - lastReloadAt < 5000) return
   void reload()
@@ -185,91 +159,12 @@ onShow(() => {
 onHide(stopRealtime)
 onUnload(stopRealtime)
 
-function stopRealtime() {
-  realtimeActive = false
-  realtimeRequestActive = false
-  realtimeGeneration += 1
-  if (realtimeTimer) clearTimeout(realtimeTimer)
-  realtimeTimer = null
-}
-
-function startRealtime() {
-  stopRealtime()
-  realtimeActive = true
-  const generation = realtimeGeneration
-  pollRealtime(generation)
-}
-
-async function pollRealtime(generation = realtimeGeneration) {
-  if (!realtimeActive || generation !== realtimeGeneration || realtimeRequestActive) return
-  realtimeRequestActive = true
-  let nextDelay = 600
-  try {
-    const result = await bridge.notify.poll(notifyCursor, 20)
-    if (!realtimeActive || generation !== realtimeGeneration) return
-    const incoming = Array.isArray(result?.list) ? result.list : []
-    if (incoming.length) {
-      const known = new Set(messages.value.map((item) => item._id || item.id))
-      messages.value = [...incoming.filter((item) => !known.has(item._id || item.id)), ...messages.value]
-        .sort((left, right) => String(right.created_at || '').localeCompare(String(left.created_at || '')))
-      notifyCursor = result.cursor || incoming[incoming.length - 1]?.cursor || incoming[incoming.length - 1]?.created_at || notifyCursor
-      nextDelay = 100
-    } else if (result?.cursor) {
-      notifyCursor = result.cursor
-    }
-    if (result?.unread !== undefined) unreadCount.value = Number(result.unread) || 0
-  } catch {
-    // 页面主列表仍可用；实时通道短暂失败时稍后自动重连。
-    nextDelay = 3000
-  } finally {
-    // 只处理当前这一轮轮询；页面切走或重连后旧轮次直接作废（不在 finally 里 return，避免吞掉异常）。
-    if (generation === realtimeGeneration) {
-      realtimeRequestActive = false
-      if (realtimeActive) realtimeTimer = setTimeout(() => pollRealtime(generation), nextDelay)
-    }
-  }
-}
-
 const filteredList = computed(() => {
   if (tab.value === 'all') return messages.value
   return messages.value.filter(m => m.type === tab.value)
 })
 
-const reminderItems = computed(() => {
-  const tasks = agendaItems.value
-    .filter((item) => ['overdue', 'today', 'tomorrow'].includes(item.reminder))
-    .map((item) => ({
-      key: `task-${item._id}`,
-      kind: 'task',
-      dealId: item.deal_id,
-      title: item.title || '项目待办',
-      project: item.demand_title || '合作项目',
-      tone: item.reminder === 'overdue' ? 'urgent' : item.reminder === 'today' ? 'today' : 'soon',
-      meta: item.reminder === 'overdue' ? '已逾期' : item.reminder === 'today' ? '今天截止' : '明天截止'
-    }))
-  const now = Date.now()
-  const meetings = agendaMeetings.value
-    .filter((item) => item.status === 'scheduled')
-    .map((item) => {
-      const startsAt = new Date(item.starts_at).getTime()
-      const minutes = Number.isFinite(startsAt) ? Math.round((startsAt - now) / 60000) : Number.POSITIVE_INFINITY
-      return {
-        key: `meeting-${item._id}`,
-        kind: 'meeting',
-        dealId: item.deal_id,
-        title: item.title || '项目会议',
-        project: item.demand_title || '合作项目',
-        tone: minutes <= 60 ? 'urgent' : 'today',
-        meta: minutes <= 60 ? '一小时内开始' : (item.starts_at || '').replace('T', ' ').slice(5, 16) || '待确认时间',
-        timestamp: startsAt
-      }
-    })
-    .filter((item) => Number.isFinite(item.timestamp) && item.timestamp >= now && item.timestamp <= now + 24 * 60 * 60 * 1000)
-  return [...tasks, ...meetings].sort((left, right) => {
-    const rank = { urgent: 0, today: 1, soon: 2 }
-    return (rank[left.tone] || 3) - (rank[right.tone] || 3)
-  })
-})
+const reminderItems = computed(() => buildReminderItems(agendaItems.value, agendaMeetings.value))
 
 const reminderTitle = computed(() => {
   if (agendaSummary.value.overdue) return `有 ${agendaSummary.value.overdue} 项需要尽快处理`
@@ -277,73 +172,7 @@ const reminderTitle = computed(() => {
   return '接下来 24 小时的协作安排'
 })
 
-function notificationLinkType(item) {
-  return String(item?.link_type || item?.linkType || '').trim()
-}
-
-function isActionableMessage(item) {
-  const linkType = notificationLinkType(item)
-  return ['lead', 'deal', 'deal_task', 'deal_meeting', 'proposal', 'referral', 'friends', 'demand', 'order'].includes(linkType)
-    || ['lead', 'deal', 'proposal'].includes(item?.type)
-}
-
-function messageActionTone(item) {
-  const linkType = notificationLinkType(item)
-  if (['proposal', 'lead', 'referral', 'friends'].includes(linkType) || item?.type === 'proposal') return 'urgent'
-  if (['deal', 'deal_task', 'deal_meeting'].includes(linkType) || item?.type === 'deal') return 'today'
-  return 'soon'
-}
-
-function messageActionLabel(item) {
-  const linkType = notificationLinkType(item)
-  if (linkType === 'proposal' || item?.type === 'proposal') return '处理提案'
-  if (linkType === 'referral' || linkType === 'friends') return '查看申请'
-  if (linkType === 'lead' || item?.type === 'lead') return '查看对接'
-  if (linkType === 'deal_task') return '处理待办'
-  if (linkType === 'deal_meeting') return '查看日程'
-  if (linkType === 'deal' || item?.type === 'deal') return '进入项目'
-  if (linkType === 'demand') return '查看需求'
-  if (linkType === 'order') return '查看订单'
-  return '查看详情'
-}
-
-function notificationContext(linkType) {
-  const context = {
-    proposal: '有新的方案或报价等待确认',
-    referral: '有人请求通过你建立引荐关系',
-    friends: '有新的合作关系申请',
-    lead: '有新的项目对接进展',
-    deal_task: '项目中有待完成的协作事项',
-    deal_meeting: '项目会议需要查看或确认',
-    deal: '项目协作室有新的动态',
-    demand: '需求状态发生了变化',
-    order: '订单状态发生了变化'
-  }
-  return context[linkType] || '有新的合作动态等待查看'
-}
-
-function actionRank(item) {
-  const toneRank = { urgent: 0, today: 1, soon: 2 }
-  const sourceRank = item.source === 'agenda' ? 0 : 1
-  return (toneRank[item.tone] ?? 3) * 10 + sourceRank
-}
-
-const actionableMessages = computed(() => messages.value
-  .filter((item) => !item.read && isActionableMessage(item))
-  .filter((item) => !['deal_task', 'deal_meeting'].includes(notificationLinkType(item)))
-  .map((item) => {
-    const linkType = notificationLinkType(item)
-    return {
-      key: `message-${item._id || item.id}`,
-      source: 'message',
-      message: item,
-      tone: messageActionTone(item),
-      title: item.title || '一条待处理通知',
-      context: item.desc || notificationContext(linkType),
-      meta: item.time || '',
-      action: messageActionLabel(item)
-    }
-  }))
+const actionableMessages = computed(() => buildActionableMessages(messages.value))
 
 const actionItems = computed(() => [
   ...reminderItems.value.map((item) => ({
@@ -367,17 +196,6 @@ const actionMessageIds = computed(() => new Set(actionableMessages.value
 const timelineList = computed(() => filteredList.value
   .filter((item) => !actionMessageIds.value.has(String(item._id || item.id || ''))))
 
-function getIcon(type) {
-  const map = { system: '/static/icons/bell.svg', lead: '/static/icons/handshake.svg', deal: '/static/icons/shield.svg', interact: '/static/icons/chat.svg', proposal: '/static/icons/file.svg' }
-  return map[type] || '/static/icons/chat.svg'
-}
-
-function actionIcon(item) {
-  if (item?.kind === 'meeting') return '/static/icons/ticket.svg'
-  if (item?.kind === 'task') return '/static/icons/tab/list.svg'
-  return getIcon(item?.message?.type)
-}
-
 async function readMsg(item) {
   if (!item.read) {
     try {
@@ -388,58 +206,14 @@ async function readMsg(item) {
       return
     }
   }
-
   openMessageTarget(item)
 }
 
 function unreadFor(type) { return unreadByType.value[type] || 0 }
 
-function openAgendaItem(item) {
-  if (!item?.dealId) return
-  const tab = item.kind === 'meeting' ? 'schedule' : 'tasks'
-  uni.navigateTo({ url: `/pages/deals/workspace?id=${encodeURIComponent(item.dealId)}&tab=${tab}` })
-}
-
 function handleActionItem(item) {
   if (item?.source === 'agenda') return openAgendaItem(item)
   if (item?.message) return readMsg(item.message)
-}
-
-function openWorkspaceTarget(value, tab = 'overview') {
-  const dealId = String(value || '').split('::')[0]
-  if (!dealId) return uni.navigateTo({ url: '/pages/deals/index' })
-  return uni.navigateTo({ url: `/pages/deals/workspace?id=${encodeURIComponent(dealId)}&tab=${tab}` })
-}
-
-function openMessageTarget(item) {
-  const linkType = item.link_type || item.linkType || ''
-  const linkId = item.link_id || item.linkId || ''
-  if (linkType === 'friends') return uni.navigateTo({ url: '/pages/network/friends' })
-  if (linkType === 'referral') return uni.navigateTo({ url: '/pages/network/friends' })
-  if (linkType === 'proposal') return uni.navigateTo({ url: '/pages/proposal/inbox' })
-  if (linkType === 'appeal') {
-    const [targetType, targetId] = String(linkId).split('::')
-    const query = targetType && targetId
-      ? `?target_type=${encodeURIComponent(targetType)}&target_id=${encodeURIComponent(targetId)}`
-      : ''
-    return uni.navigateTo({ url: `/pages/governance/index${query}` })
-  }
-  if (linkType === 'chat' && linkId) return uni.navigateTo({ url: `/pages/chat/index?userId=${encodeURIComponent(linkId)}` })
-  if (linkType === 'deal_task' && linkId) return openWorkspaceTarget(linkId, 'tasks')
-  if (linkType === 'deal_meeting' && linkId) return openWorkspaceTarget(linkId, 'schedule')
-  if (linkType === 'deal' && linkId) return openWorkspaceTarget(linkId)
-  if (linkType === 'group' && linkId) return uni.navigateTo({ url: `/pages/network/detail?id=${encodeURIComponent(linkId)}` })
-  if ((linkType === 'post' || linkType === 'network_post') && linkId) return uni.navigateTo({ url: `/pages/community/detail?id=${encodeURIComponent(linkId)}` })
-  if (linkType === 'demand' && linkId) return uni.navigateTo({ url: `/pages/demand/detail?id=${encodeURIComponent(linkId)}` })
-  if (linkType === 'resource' && linkId) return uni.navigateTo({ url: `/pages/resource/detail?id=${encodeURIComponent(linkId)}` })
-  if (linkType === 'product' && linkId) return uni.navigateTo({ url: `/pages/mall/detail?id=${encodeURIComponent(linkId)}` })
-  if (linkType === 'order' && linkId) return uni.navigateTo({ url: `/pages/order/index?id=${encodeURIComponent(linkId)}` })
-  if (linkType === 'lead' && linkId) return uni.navigateTo({ url: '/pages/deals/index' })
-
-  // 兼容旧通知：旧数据没有 link_type，保留原来的可用跳转。
-  if (item.type === 'lead' && linkId) return uni.navigateTo({ url: '/pages/deals/index' })
-  if (item.type === 'deal' && linkId) return openWorkspaceTarget(linkId)
-  if (item.type === 'interact' && linkId) return uni.navigateTo({ url: `/pages/network/detail?id=${encodeURIComponent(linkId)}` })
 }
 
 async function readAll() {
