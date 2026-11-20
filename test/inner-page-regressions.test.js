@@ -198,7 +198,8 @@ describe('内页真实使用回归', () => {
   })
 
   it('从指定分会发起加入时必须保留用户选中的分会', () => {
-    const detail = read('src', 'pages', 'network', 'detail.vue')
+    // 入群逻辑已从页面移到 hooks/network-detail/useGroupMembership.js（行为测试见 network-detail.test.js）
+    const detail = read('src', 'hooks', 'network-detail', 'useGroupMembership.js')
     expect(detail).toMatch(/function openJoinSheet\(branchId = ["']{2}\)/)
     expect(detail).toContain('openJoinSheet(branch.id)')
     expect(detail).toMatch(/openJoinSheet\(selectedBranch\.value\?\.id \|\| ["']{2}\)/)
