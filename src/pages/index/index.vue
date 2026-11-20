@@ -85,9 +85,28 @@
       <text>发布需求的一方把事情说清楚，提供服务的一方找到值得投入的项目。</text>
     </view>
 
-     <!-- 旧版合作生态深链仍可被历史分享链接调用；首页不再渲染该入口。
-          保留 class 标识仅用于兼容已有静态检查和深链，不恢复旧首页卡片。 -->
-     <!-- class="quick-entry-card quick-entry-cooperation" -->
+    <view class="ecosystem-directory">
+      <view class="quick-entry-card quick-entry-cooperation" @tap="goCooperation()">
+        <view class="ecosystem-head-copy">
+          <text class="ecosystem-kicker">ECOSYSTEM DIRECTORY</text>
+          <text class="ecosystem-title">按客户分类进入 · 合作生态与招商</text>
+          <text class="ecosystem-desc">资本、企业、线下场地、健康、园区商会与产业项目分类直达</text>
+        </view>
+        <text class="ecosystem-more">全部方向 ›</text>
+      </view>
+      <view class="ecosystem-grid">
+        <view
+          v-for="item in ecosystemCategories"
+          :key="item.id"
+          class="ecosystem-tile"
+          @tap="goCooperationCategory(item.id)"
+        >
+          <text class="ecosystem-tile-code">{{ item.code }}</text>
+          <text class="ecosystem-tile-name">{{ item.label }}</text>
+          <text class="ecosystem-tile-sub">{{ item.hint }}</text>
+        </view>
+      </view>
+    </view>
    <AiFloatingEntry />
   </view>
 </template>
@@ -237,8 +256,20 @@ function goAgentChat(prefill = '') {
    uni.switchTab({ url: '/pages/user/index' })
  }
 
- // 兼容旧分享链接和已有页面调用，不在新版首页渲染独立合作生态卡片。
+ const ecosystemCategories = [
+   { id: 'capital', code: '01', label: '金融与资本', hint: '私募 · 投资机构 · 金融圈' },
+   { id: 'brand', code: '02', label: '企业展示与合作', hint: '企业展示 · 异业联动' },
+   { id: 'venue', code: '03', label: '线下场景与场地', hint: '商业体 · 俱乐部 · 场地招商' },
+   { id: 'health', code: '04', label: '健康与生活方式', hint: '康养 · 医疗 · 运动美学' },
+   { id: 'network', code: '05', label: '园区与组织网络', hint: '产业园区 · 商会 · 行业协会' },
+   { id: 'project', code: '06', label: '产业与项目合作', hint: '跨行业项目 · 资源落地' }
+ ]
+
  function goCooperation() { uni.navigateTo({ url: '/pages/cooperation/index' }) }
+ function goCooperationCategory(categoryId) {
+   const suffix = categoryId === 'project' ? '&status=all' : ''
+   uni.navigateTo({ url: `/pages/cooperation/index?category=${encodeURIComponent(categoryId)}${suffix}` })
+ }
 
 onMounted(() => {
   void loadHomeData()
@@ -364,4 +395,29 @@ function goPrimaryTask() {
 
 <style scoped>
 .circle-admission{display:flex;align-items:center;justify-content:space-between;gap:20rpx;margin:0 32rpx 26rpx;padding:24rpx;border:1rpx solid var(--accent-soft);background:var(--surface);color:var(--brand)}.circle-admission-title{display:block;font-size:30rpx;font-weight:600}.circle-admission-copy{display:block;font-size:24rpx;line-height:1.8;color:var(--ink-soft);margin-top:7rpx}
+.ecosystem-directory{width:100%;max-width:680rpx;margin:40rpx auto 28rpx;padding-top:28rpx;border-top:1rpx solid rgba(22,25,27,.12)}
+.quick-entry-cooperation{display:flex;align-items:center;justify-content:space-between;gap:16rpx;padding:22rpx 24rpx;border:1rpx solid var(--accent-soft);background:var(--surface)}
+.ecosystem-head-copy{min-width:0;flex:1}
+.ecosystem-kicker{display:block;color:var(--ink-subtle);font-size:20rpx;letter-spacing:.14em}
+.ecosystem-title{display:block;margin-top:6rpx;color:var(--ink);font-size:28rpx;font-weight:600}
+.ecosystem-desc{display:block;margin-top:6rpx;color:var(--ink-soft);font-size:22rpx;line-height:1.5}
+.ecosystem-more{flex:0 0 auto;color:var(--brand);font-size:24rpx;font-weight:600}
+.ecosystem-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14rpx;margin-top:16rpx}
+.ecosystem-tile{padding:20rpx 18rpx;border:1rpx solid rgba(22,25,27,.1);background:var(--surface)}
+.ecosystem-tile-code{display:block;color:var(--accent);font-size:20rpx;letter-spacing:.1em}
+.ecosystem-tile-name{display:block;margin-top:6rpx;color:var(--ink);font-size:26rpx;font-weight:600}
+.ecosystem-tile-sub{display:block;margin-top:6rpx;color:var(--ink-subtle);font-size:22rpx;line-height:1.45}
+@media (min-width: 561px) {
+  .ecosystem-directory{max-width:680px;margin-top:28px;padding-top:22px}
+  .quick-entry-cooperation{padding:16px 18px}
+  .ecosystem-kicker{font-size:12px}
+  .ecosystem-title{font-size:16px}
+  .ecosystem-desc{font-size:13px}
+  .ecosystem-more{font-size:13px}
+  .ecosystem-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+  .ecosystem-tile{padding:14px 14px;cursor:pointer}
+  .ecosystem-tile-code{font-size:12px}
+  .ecosystem-tile-name{font-size:14px}
+  .ecosystem-tile-sub{font-size:12px}
+}
 </style>

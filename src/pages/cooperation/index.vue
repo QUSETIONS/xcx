@@ -106,6 +106,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import { bridge } from '@/api/bridge'
 import { a11yStyle } from '@/utils/accessibility'
 import { DEFAULT_COOPERATION_STATUS, filterCooperationEntries, groupCooperationEntries } from '@/utils/cooperation-filter'
@@ -114,6 +115,7 @@ import { useNavTitle } from '@/hooks/useNavTitle'
 
 useNavTitle('titles.cooperation')
 
+const VALID_CATEGORIES = new Set(['all', 'capital', 'brand', 'venue', 'health', 'network', 'project'])
 const categories = ref([])
 const entries = ref([])
 const summary = ref({ total: 0, open: 0, pending: 0, categories: 0 })
@@ -122,6 +124,14 @@ const activeCategory = ref('all')
 const activeStatus = ref(DEFAULT_COOPERATION_STATUS)
 const loadState = ref('loading')
 const showNoticePanel = ref(false)
+
+onLoad((query = {}) => {
+  const category = String(query?.category || '').trim()
+  if (VALID_CATEGORIES.has(category)) activeCategory.value = category
+  const status = String(query?.status || '').trim()
+  if (status === 'open' || status === 'all') activeStatus.value = status
+  else if (category === 'project') activeStatus.value = 'all'
+})
 
 const filteredItems = computed(() => filterCooperationEntries(entries.value, {
   status: activeStatus.value,
