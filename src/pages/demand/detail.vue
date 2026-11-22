@@ -311,18 +311,20 @@ async function loadDetail(id) {
   const providerRequest = showcase || isServiceProvider.value
     ? Promise.resolve([])
     : bridge.match.providers(detail)
-  const [favoriteState, all, providers, reviewRes, average, proposals] = await Promise.all([
+  const [favoriteState, similarRes, providers, reviewRes, average, proposals] = await Promise.all([
     favoriteRequest,
-    bridge.demand.list({ pageSize: 100 }),
+    detail.category_id
+      ? bridge.demand.list({ category_id: detail.category_id, sort: 'hot', pageSize: 6 })
+      : Promise.resolve({ list: [] }),
     providerRequest,
     showcase ? Promise.resolve({ list: [] }) : bridge.review.list({ target_id: id, pageSize: 5 }),
     showcase ? Promise.resolve({ avg: 0, count: 0 }) : bridge.review.avgRating(id),
     proposalRequest
   ])
   isFavorited.value = favoriteState
-  similarDemands.value = all.list
+  similarDemands.value = (similarRes?.list || [])
     .filter(d => d._id !== id && d.category_id === detail.category_id)
-    .sort((a, b) => b.view_count - a.view_count)
+    .sort((a, b) => Number(b.view_count || 0) - Number(a.view_count || 0))
     .slice(0, 3)
   matchedProviders.value = providers
   reviews.value = reviewRes.list
