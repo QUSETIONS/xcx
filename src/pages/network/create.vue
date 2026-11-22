@@ -77,8 +77,9 @@ onHide(()=>{if(dirty)void saveDraft()});onUnload(()=>{if(timer)clearTimeout(time
 function goJoin(){uni.reLaunch({url:'/pages/network/index?tab=groups'})}
 function openGroup(id){uni.navigateTo({url:`/pages/network/detail?id=${encodeURIComponent(id)}`})}
 function startAnother(){restoring=true;Object.assign(form,empty());editingId.value='';submitted.value=false;restoring=false;dirty=true;void saveDraft()}
+function parseIdList(raw){try{const v=JSON.parse(raw||'[]');return Array.isArray(v)?v:[]}catch{return []}}
 function editApplication(item){
- restoring=true;Object.assign(form,empty(),item,{industry_ids:JSON.parse(item.industry_ids_json||'[]'),cooperation_ids:JSON.parse(item.cooperation_ids_json||'[]'),mature_confirmed:false,verification_consent:false});editingId.value=item.id;applicationRevision.value=item.revision;submitted.value=false;restoring=false;dirty=true
+ restoring=true;Object.assign(form,empty(),item,{industry_ids:parseIdList(item.industry_ids_json),cooperation_ids:parseIdList(item.cooperation_ids_json),mature_confirmed:false,verification_consent:false});editingId.value=item.id;applicationRevision.value=item.revision;submitted.value=false;restoring=false;dirty=true
 }
 async function submit(){
  if(submitting.value)return

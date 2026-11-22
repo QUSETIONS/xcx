@@ -170,7 +170,12 @@ async function completeDownload() {
     }
     if (typeof uni.downloadFile !== 'function') throw new Error(t('resource.downloadFailed'))
     const stored = uni.getStorageSync('user')
-    const token = typeof stored === 'string' ? JSON.parse(stored || '{}')?.token : stored?.token
+    let token = ''
+    try {
+      token = typeof stored === 'string' ? JSON.parse(stored || '{}')?.token || '' : stored?.token || ''
+    } catch {
+      token = ''
+    }
     uni.downloadFile({
       url,
       header: token ? { Authorization: `Bearer ${token}` } : {},
