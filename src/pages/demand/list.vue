@@ -89,13 +89,14 @@
     <!-- #ifndef MP-WEIXIN -->
     <!-- H5：与线上 2026-11-09 需求大厅一致——公开项目在前，筛选区在后并可独立滚动，展开项目不会把筛选挤走。 -->
     <view v-if="publicProjects.length || publicProjectsError" class="public-projects">
-      <text class="public-heading">公开项目咨询{{ publicProjectsTotal ? ' · ' + publicProjectsTotal + ' 条' : '' }}</text>
+      <text class="public-heading">{{ publicProjectsMemberView ? '项目互看' : '公开项目咨询' }}{{ publicProjectsTotal ? ' · ' + publicProjectsTotal + ' 条' : '' }}</text>
       <button v-if="publicProjectsError" type="button" class="public-compact-action" @tap="loadPublicProjects(retryPublicProjectsReset)">公开项目加载失败，重试</button>
       <view :class="publicProjectsExpanded ? 'public-project-rows expanded' : 'public-project-rows'">
         <view v-for="item in visiblePublicProjects" :key="item.id" class="public-row" @tap="goPublicProject(item.id)">
-          <text>{{ item.title }}</text><text class="public-meta">{{ item.industry }} · {{ item.city }}　›</text>
+          <text>{{ item.title }}</text><text class="public-meta">{{ item.audience === 'members' ? '会员可见 · ' : '' }}{{ item.industry }} · {{ item.city }}{{ dealSummary(item) ? ' · ' + dealSummary(item) : '' }}　›</text>
         </view>
       </view>
+      <text v-if="!publicProjectsMemberView" class="public-meta member-hint" @tap="goLoginForProjects">登录后可查看更多会员项目，并与项目方互相咨询 ›</text>
       <button v-if="publicProjectsTotal > 3" type="button" class="public-compact-action" :aria-expanded="publicProjectsExpanded" @tap="publicProjectsExpanded = !publicProjectsExpanded">{{ publicProjectsExpanded ? '收起公开项目' : '查看全部公开项目（' + publicProjectsTotal + '）' }}</button>
       <button v-if="publicProjectsExpanded && publicProjectsHasMore" type="button" class="public-compact-action" :disabled="publicProjectsLoading" @tap="loadPublicProjects(false)">{{ publicProjectsLoading ? '加载中…' : '加载更多项目' }}</button>
     </view>
@@ -125,13 +126,14 @@
     <!-- #endif -->
     <!-- #ifdef MP-WEIXIN -->
     <view v-if="publicProjects.length || publicProjectsError" class="public-projects">
-      <text class="public-heading">公开项目咨询{{ publicProjectsTotal ? ' · ' + publicProjectsTotal + ' 条' : '' }}</text>
+      <text class="public-heading">{{ publicProjectsMemberView ? '项目互看' : '公开项目咨询' }}{{ publicProjectsTotal ? ' · ' + publicProjectsTotal + ' 条' : '' }}</text>
       <view v-if="publicProjectsError" class="public-status"><text>公开项目加载失败</text><button @tap="loadPublicProjects(retryPublicProjectsReset)">重试</button></view>
       <view class="public-project-rows" :class="{ expanded: publicProjectsExpanded }">
         <view v-for="item in visiblePublicProjects" :key="item.id" class="public-row" @tap="goPublicProject(item.id)">
-          <text>{{ item.title }}</text><text class="public-meta">{{ item.industry }} · {{ item.city }}　›</text>
+          <text>{{ item.title }}</text><text class="public-meta">{{ item.audience === 'members' ? '会员可见 · ' : '' }}{{ item.industry }} · {{ item.city }}{{ dealSummary(item) ? ' · ' + dealSummary(item) : '' }}　›</text>
         </view>
       </view>
+      <text v-if="!publicProjectsMemberView" class="public-meta member-hint" @tap="goLoginForProjects">登录后可查看更多会员项目，并与项目方互相咨询 ›</text>
       <view v-if="publicProjectsTotal > 3" class="public-actions">
         <button @tap="publicProjectsExpanded = !publicProjectsExpanded">{{ publicProjectsExpanded ? '收起公开项目' : '查看全部公开项目（' + publicProjectsTotal + '）' }}</button>
         <button v-if="publicProjectsExpanded && publicProjectsHasMore" :disabled="publicProjectsLoading" @tap="loadPublicProjects(false)">{{ publicProjectsLoading ? '加载中…' : '加载更多项目' }}</button>
@@ -326,6 +328,7 @@ import {
   writeStoredFilters
 } from '@/hooks/demand/list-helpers'
 import { usePublicProjects } from '@/hooks/demand/usePublicProjects'
+import { dealSummary } from '@/utils/project-deal-terms'
 import { useSavedSearches } from '@/hooks/demand/useSavedSearches'
 useNavTitle('titles.demandHall')
 
@@ -343,6 +346,7 @@ const {
   publicProjectsLoading,
   publicProjectsHasMore,
   publicProjectsError,
+  publicProjectsMemberView,
   retryPublicProjectsReset,
   visiblePublicProjects,
   loadPublicProjects
@@ -491,6 +495,7 @@ function goPublish() { uni.navigateTo({ url: '/pages/demand/publish' }) }
 function goProject() { uni.navigateTo({ url: '/pages/projects/index' }) }
 function openDemandAssistant() { uni.navigateTo({ url: '/pages/agent/index' }) }
 function goPublicProject(id) { uni.navigateTo({ url: `/pages/projects/detail?id=${encodeURIComponent(id)}` }) }
+function goLoginForProjects() { uni.navigateTo({ url: '/pages/user/login' }) }
 
 function selectCat(id) { currentCat.value = id; showCatPicker.value = false; persistFilters(); loadList(true) }
 function selectRegion(r) { currentRegion.value = r; showRegionPicker.value = false; persistFilters(); loadList(true) }
@@ -822,5 +827,6 @@ function selectSort(v) { currentSort.value = v; showSortPicker.value = false; pe
 .page.demand-page .public-projects { padding: 18rpx; }
 .page.demand-page .public-row { flex-wrap: wrap; }
 .page.demand-page .public-meta { color: #585149; white-space: normal; }
+.page.demand-page .member-hint { display: block; margin-top: 12rpx; color: var(--accent); font-size: 24rpx; }
 /* #endif */
 </style>

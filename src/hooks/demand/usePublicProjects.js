@@ -8,6 +8,8 @@ export function usePublicProjects() {
   const publicProjectsLoading = ref(false)
   const publicProjectsHasMore = ref(false)
   const publicProjectsError = ref(false)
+  // 后端按是否登录决定是否包含「会员可见」项目，并用 member_view 告知当前看到的范围。
+  const publicProjectsMemberView = ref(false)
   const retryPublicProjectsReset = ref(true)
   let publicProjectsPage = 0
 
@@ -28,6 +30,7 @@ export function usePublicProjects() {
       publicProjects.value = [...new Map(rows.map((item) => [item.id, item])).values()]
       publicProjectsTotal.value = Math.max(Number(data.total) || 0, publicProjects.value.length)
       publicProjectsHasMore.value = data.has_more === true && data.list.length > 0
+      publicProjectsMemberView.value = data.member_view === true
       publicProjectsPage = page
     } catch {
       publicProjectsError.value = true
@@ -43,6 +46,7 @@ export function usePublicProjects() {
     publicProjectsLoading,
     publicProjectsHasMore,
     publicProjectsError,
+    publicProjectsMemberView,
     retryPublicProjectsReset,
     visiblePublicProjects,
     loadPublicProjects

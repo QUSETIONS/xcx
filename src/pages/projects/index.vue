@@ -22,6 +22,11 @@
       <text class="label">需要什么资源 *</text><textarea v-model="form.needs" class="field textarea small" placeholder="例如：寻找长三角渠道合作伙伴" />
       <text class="label">能提供什么资源</text><textarea v-model="form.offers" class="field textarea small" placeholder="例如：具备产品研发和交付能力" />
       <text class="label">当前阶段</text><input v-model="form.stage" class="field" placeholder="例如：产品验证、规模化" />
+      <text class="label">交易类型 · 选填</text>
+      <view class="chips"><text v-for="item in dealTypeOptions" :key="item.key || 'none'" class="chip" :class="{ chosen: form.deal_type === item.key }" @tap="form.deal_type = item.key">{{ item.label }}</text></view>
+      <text class="label">{{ form.deal_type === 'acquire' ? '希望标的年营收' : '年营收区间' }} · 选填</text><picker :range="revenueLabels" :value="optionIndex(revenueOptions, form.revenue_band)" @change="form.revenue_band = revenueOptions[$event.detail.value].key"><view class="field picker">{{ revenueLabels[optionIndex(revenueOptions, form.revenue_band)] }}</view></picker>
+      <text class="label">{{ form.deal_type === 'acquire' ? '希望标的净利润' : '净利润区间' }} · 选填</text><picker :range="profitLabels" :value="optionIndex(profitOptions, form.profit_band)" @change="form.profit_band = profitOptions[$event.detail.value].key"><view class="field picker">{{ profitLabels[optionIndex(profitOptions, form.profit_band)] }}</view></picker>
+      <text class="hint">按区间自报，不需要精确数字，平台不做核验；公开后会员能看到这些区间，用于互相筛选和后续匹配。</text>
       <view class="switch-row"><view><text class="label">帮我推荐合适的社群</text><text class="hint">仅用行业、方向、城市及经核验的区间匹配</text></view><switch :checked="form.match_opt_in" color="#5A2530" @change="form.match_opt_in = $event.detail.value" /></view>
     </view>
 
@@ -39,8 +44,8 @@
       <text class="panel-title">决定谁能看到什么</text>
       <text class="hint">默认完全私有。公开咨询需你主动选择并确认，提交后还要经过审核。</text>
       <view class="visibility" v-for="item in visibilityOptions" :key="item.key" :class="{ selected: form.visibility === item.key }" @tap="form.visibility = item.key"><text class="visibility-title">{{ item.label }}</text><text class="hint">{{ item.desc }}</text></view>
-      <template v-if="form.visibility !== 'private'"><text class="label">希望获得的公开咨询</text><textarea v-model="form.consultation_question" class="field textarea small" placeholder="例如：怎样找到符合条件的渠道伙伴？" /><view v-if="requiresPublicConsent" class="switch-row"><text class="hint">我确认公开项目标题、简介、行业、城市、合作方向及上方问题{{ form.visibility === 'named' ? '，并展示企业名称' : '，不展示企业名称' }}。</text><switch :checked="publicConfirmed" color="#5A2530" @change="publicConfirmed = $event.detail.value" /></view><text v-else class="unchanged-note">公开内容未变化，更新私有资料不会重新送审。</text></template>
-      <view class="preview"><text class="label">公开预览</text><text class="preview-copy">{{ form.visibility === 'private' ? '无公开内容' : `${form.title || '项目名称'} · ${form.industry || '行业'} · ${form.city || '城市'}${form.visibility === 'named' ? ` · ${form.company_name || '企业名称'}` : ''}` }}</text></view>
+      <template v-if="form.visibility !== 'private'"><text class="label">谁能看到</text><view class="visibility" v-for="item in audienceOptions" :key="item.key" :class="{ selected: form.audience === item.key }" @tap="form.audience = item.key"><text class="visibility-title">{{ item.label }}</text><text class="hint">{{ item.desc }}</text></view><text class="label">希望获得的公开咨询</text><textarea v-model="form.consultation_question" class="field textarea small" placeholder="例如：怎样找到符合条件的渠道伙伴？" /><view v-if="requiresPublicConsent" class="switch-row"><text class="hint">我确认向{{ form.audience === 'public' ? '所有人' : '登录会员' }}公开项目标题、简介、行业、城市、合作方向、交易区间及上方问题{{ form.visibility === 'named' ? '，并展示企业名称' : '，不展示企业名称' }}。</text><switch :checked="publicConfirmed" color="#5A2530" @change="publicConfirmed = $event.detail.value" /></view><text v-else class="unchanged-note">公开内容未变化，更新私有资料不会重新送审。</text></template>
+      <view class="preview"><text class="label">公开预览</text><text class="preview-copy">{{ form.visibility === 'private' ? '无公开内容' : `${form.title || '项目名称'} · ${form.industry || '行业'} · ${form.city || '城市'}${form.visibility === 'named' ? ` · ${form.company_name || '企业名称'}` : ''}${dealSummary(form) ? ` · ${dealSummary(form)}` : ''}（${form.audience === 'public' ? '所有人可见' : '仅登录会员可见'}）` }}</text></view>
     </view>
 
     <view class="actions"><button v-if="step > 1" class="secondary" @tap="step--">上一步</button><button v-if="step < 4" class="primary" @tap="next">下一步</button><button v-else class="primary" :disabled="busy" @tap="submit">{{ busy ? '提交中…' : '提交项目' }}</button></view>
@@ -57,6 +62,7 @@ import { bridge } from '@/api/bridge'
 import { ENV } from '@/utils/env'
 import { hasStoredAccessToken } from '@/utils/session'
 import { publicFingerprint, needsPublicConsent, confirmProjectWithdraw } from '@/utils/project-consent'
+import { DEAL_TYPE_OPTIONS, REVENUE_OPTIONS, PROFIT_OPTIONS, AUDIENCE_OPTIONS, dealSummary, optionIndex } from '@/utils/project-deal-terms'
 const step = ref(1), busy = ref(false), organizing = ref(false), showMy = ref(false), publicConfirmed = ref(false)
 const projectId = ref(''), statusText = ref('尚未保存'), aiSuggestion = ref(null), recommendations = ref([]), myProjects = ref([]), matching = ref(false), matchMethod = ref('可解释规则匹配')
 const goalOptions = [{ key: 'industry', label: '产业协作' }, { key: 'capital', label: '投资融资' }, { key: 'channel', label: '渠道客户' }, { key: 'technology', label: '技术产品' }, { key: 'talent', label: '人才团队' }, { key: 'supply', label: '供应链' }, { key: 'place', label: '城市落地' }]
@@ -64,8 +70,10 @@ const rangeKeys = ['withheld', 'lt_100w', '100_500w', '500_2000w', 'ge_2000w']
 const rangeLabels = ['暂不披露', '100 万以下', '100–500 万', '500–2000 万', '2000 万以上']
 const rangeIndex = (value) => Math.max(0, rangeKeys.indexOf(value))
 const rangeLabel = (value) => rangeLabels[rangeIndex(value)]
+const dealTypeOptions = DEAL_TYPE_OPTIONS, revenueOptions = REVENUE_OPTIONS, profitOptions = PROFIT_OPTIONS, audienceOptions = AUDIENCE_OPTIONS
+const revenueLabels = REVENUE_OPTIONS.map((item) => item.label), profitLabels = PROFIT_OPTIONS.map((item) => item.label)
 const visibilityOptions = [{ key: 'private', label: '仅自己可见', desc: '默认选项，不进入公开咨询列表' }, { key: 'anonymous', label: '匿名公开咨询', desc: '展示项目内容，不展示企业名称' }, { key: 'named', label: '实名公开咨询', desc: '展示项目内容及企业名称' }]
-const form = reactive({ title: '', summary: '', industry: '', city: '', goals: [], needs: '', offers: '', stage: '', company_name: '', visibility: 'private', match_opt_in: false, consultation_question: '', expected_range: 'withheld', financing_range: 'withheld', invested_range: 'withheld', capital_note: '' })
+const form = reactive({ title: '', summary: '', industry: '', city: '', goals: [], needs: '', offers: '', stage: '', company_name: '', visibility: 'private', match_opt_in: false, consultation_question: '', expected_range: 'withheld', financing_range: 'withheld', invested_range: 'withheld', capital_note: '', audience: 'members', deal_type: '', revenue_band: '', profit_band: '' })
 let timer = null, hydrated = false, submitting = false
 const loadedSubmitted = ref(false)
 const savedPublicFingerprint = ref('')

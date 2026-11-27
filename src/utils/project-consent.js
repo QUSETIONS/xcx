@@ -9,7 +9,11 @@ export function publicFingerprint(project) {
     String(project.city || '').trim(),
     Array.isArray(project.goals) ? project.goals : [],
     String(project.consultation_question || '').trim(),
-    project.visibility === 'named' ? String(project.company_name || '').trim() : ''
+    project.visibility === 'named' ? String(project.company_name || '').trim() : '',
+    project.audience || 'public',
+    project.deal_type || '',
+    project.revenue_band || '',
+    project.profit_band || ''
   ])
 }
 
