@@ -38,12 +38,15 @@
 
     <view v-for="group in matchGroups" :key="group.project.id" class="block">
       <text class="block-title">与「{{ group.project.title }}」匹配的项目</text>
-      <text v-if="group.loading" class="hint">正在计算匹配度…</text>
+      <text v-if="group.loading" class="hint">正在计算匹配度，AI 复评可能需要十几秒…</text>
+      <text v-else-if="group.method" class="method">{{ group.method }}</text>
       <text v-else-if="!group.list.length" class="hint">暂时没有高匹配项目。有新项目审核上线、且匹配度较高时，会在消息里提醒你。</text>
       <view v-for="item in group.list" :key="item.id" class="intro">
         <view class="row"><text class="name" @tap="openProject(item)">{{ item.title }}</text><text class="score">{{ item.score }}%</text></view>
         <text class="meta">{{ cardMeta(item) }}</text>
-        <text class="reasons">{{ item.reasons.join(' · ') }}</text>
+        <text v-if="item.ai_reason" class="ai">AI 点评：{{ item.ai_reason }}</text>
+        <text v-if="item.reasons.length" class="reasons">{{ item.reasons.join(' · ') }}</text>
+        <text v-if="item.ai_score !== null && item.ai_score !== undefined" class="hint">{{ scoreBreakdown(item) }}</text>
         <text v-if="item.introduction" class="hint">{{ introductionLabel(item.introduction) }}</text>
         <button v-else class="secondary" :disabled="busyId === item.id" @tap="request(group.project, item)">申请对接</button>
       </view>
@@ -55,7 +58,7 @@
 import { ref, computed, watch } from 'vue'
 import { bridge } from '@/api/bridge'
 import { dealSummary } from '@/utils/project-deal-terms'
-import { introductionLabel } from '@/utils/project-matchmaking'
+import { introductionLabel, scoreBreakdown } from '@/utils/project-matchmaking'
 
 const props = defineProps({ projects: { type: Array, default: () => [] } })
 const intros = ref([])
@@ -72,9 +75,9 @@ async function loadIntros() {
 }
 async function loadMatches() {
   const submitted = props.projects.filter((item) => item.status === 'submitted').slice(0, 3)
-  matchGroups.value = submitted.map((project) => ({ project, list: [], loading: true }))
+  matchGroups.value = submitted.map((project) => ({ project, list: [], method: '', loading: true }))
   await Promise.all(matchGroups.value.map(async (group) => {
-    try { group.list = (await bridge.projects.matches(group.project.id)).list || [] } catch { group.list = [] } finally { group.loading = false }
+    try { const result = await bridge.projects.matches(group.project.id); group.list = result.list || []; group.method = result.method || '' } catch { group.list = [] } finally { group.loading = false }
   }))
 }
 async function reload() { await Promise.all([loadIntros(), loadMatches()]) }
@@ -130,6 +133,8 @@ function copy(text) { uni.setClipboardData({ data: text, success: () => toast('�
 .name{font-size:29rpx;font-weight:700;color:var(--ink)}
 .score{font-size:26rpx;font-weight:700;color:var(--brand)}
 .reasons{font-size:24rpx;line-height:1.55;color:var(--ink)}
+.ai{font-size:25rpx;line-height:1.55;color:var(--brand)}
+.method{display:block;font-size:22rpx;color:var(--accent);margin-bottom:4rpx}
 .note{color:var(--ink)}
 .contact{display:flex;flex-direction:column;gap:6rpx;padding:18rpx;background:var(--paper-warm);border-radius:8rpx;font-size:26rpx;color:var(--ink)}
 .link{color:var(--brand)}

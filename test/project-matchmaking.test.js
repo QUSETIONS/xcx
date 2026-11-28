@@ -24,3 +24,11 @@ describe('项目对接', () => {
     expect(notificationContext('project_intro')).toBe('有项目对接等待你确认')
   })
 })
+
+import { scoreBreakdown } from '../src/utils/project-matchmaking'
+describe('AI 匹配度', () => {
+  it('有 AI 分时说明综合分来源，没有时不显示', () => {
+    expect(scoreBreakdown({ score: 86, rule_score: 80, ai_score: 92 })).toBe('综合 86% = 规则 80 · AI 92 各占一半')
+    expect(scoreBreakdown({ score: 70, rule_score: 70, ai_score: null })).toBe('')
+  })
+})

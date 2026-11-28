@@ -16,3 +16,9 @@ export function adminIntroductionLine(row) {
   if (row.status !== 'pending') return status
   return `${status} · ${row.a_owner || 'A'} ${RESPONSE[row.a_response] || ''} / ${row.b_owner || 'B'} ${RESPONSE[row.b_response] || ''}`
 }
+
+/** 综合分的来源说明，例如「综合 86% = 规则 80 · AI 92 各占一半」。 */
+export function scoreBreakdown(item) {
+  if (!item || item.ai_score === null || item.ai_score === undefined) return ''
+  return `综合 ${item.score}% = 规则 ${item.rule_score} · AI ${item.ai_score} 各占一半`
+}
