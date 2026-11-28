@@ -22,3 +22,8 @@ export function scoreBreakdown(item) {
   if (!item || item.ai_score === null || item.ai_score === undefined) return ''
   return `综合 ${item.score}% = 规则 ${item.rule_score} · AI ${item.ai_score} 各占一半`
 }
+
+/** AI 推断的交易条件，例如「交易类型：业务合作 · 营收：年营收 2 亿以上」。 */
+export function inferredLine(inferred) {
+  return (inferred?.fields || []).map((field) => `${field.label}：${field.value_label}`).join(' · ')
+}

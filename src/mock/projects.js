@@ -13,6 +13,7 @@ export const projectMock = {
   publicDetail() { throw new Error('预览模式暂无公开咨询') },
   ask() { throw new Error('预览模式暂不提交咨询') },
   matches() { return { list: [], method: '预览模式不连接真实项目' } },
+  decideInferred() { return { ok: true, applied: [] } },
   introductions() { return { list: [] } },
   requestIntro() { throw new Error('预览模式暂不发起对接') }
 }

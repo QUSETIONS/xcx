@@ -32,3 +32,11 @@ describe('AI 匹配度', () => {
     expect(scoreBreakdown({ score: 70, rule_score: 70, ai_score: null })).toBe('')
   })
 })
+
+import { inferredLine } from '../src/utils/project-matchmaking'
+describe('AI 推断的交易条件', () => {
+  it('逐项列出推断值，没有推断时为空', () => {
+    expect(inferredLine({ fields: [{ label: '交易类型', value_label: '业务合作' }, { label: '营收', value_label: '年营收 2 亿以上' }] })).toBe('交易类型：业务合作 · 营收：年营收 2 亿以上')
+    expect(inferredLine(null)).toBe('')
+  })
+})

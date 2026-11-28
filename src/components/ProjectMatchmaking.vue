@@ -39,11 +39,23 @@
     <view v-for="group in matchGroups" :key="group.project.id" class="block">
       <text class="block-title">与「{{ group.project.title }}」匹配的项目</text>
       <text v-if="group.loading" class="hint">正在计算匹配度，AI 复评可能需要十几秒…</text>
-      <text v-else-if="group.method" class="method">{{ group.method }}</text>
-      <text v-else-if="!group.list.length" class="hint">暂时没有高匹配项目。有新项目审核上线、且匹配度较高时，会在消息里提醒你。</text>
+      <template v-else>
+        <text v-if="group.method" class="method">{{ group.method }}</text>
+        <view v-if="group.inferred" class="inferred">
+          <text class="inferred-title">AI 根据简介补全了你没填的交易条件</text>
+          <text class="inferred-line">{{ inferredLine(group.inferred) }}</text>
+          <text v-if="group.inferred.reason" class="hint">依据：{{ group.inferred.reason }}</text>
+          <text class="hint">这些值目前只用于匹配，并对其他人标注为「AI 推断」。确认后写进你的项目信息；不对的话可以忽略。</text>
+          <view class="buttons">
+            <button class="primary" :disabled="busyId === group.project.id" @tap="decide(group, 'confirm')">确认无误</button>
+            <button class="secondary" :disabled="busyId === group.project.id" @tap="decide(group, 'reject')">不准确，忽略</button>
+          </view>
+        </view>
+        <text v-if="!group.list.length" class="hint">暂时没有高匹配项目。有新项目审核上线、且匹配度较高时，会在消息里提醒你。</text>
+      </template>
       <view v-for="item in group.list" :key="item.id" class="intro">
         <view class="row"><text class="name" @tap="openProject(item)">{{ item.title }}</text><text class="score">{{ item.score }}%</text></view>
-        <text class="meta">{{ cardMeta(item) }}</text>
+        <text class="meta">{{ cardMeta(item) }}<text v-if="item.inferred_fields && item.inferred_fields.length" class="tag">AI 推断</text></text>
         <text v-if="item.ai_reason" class="ai">AI 点评：{{ item.ai_reason }}</text>
         <text v-if="item.reasons.length" class="reasons">{{ item.reasons.join(' · ') }}</text>
         <text v-if="item.ai_score !== null && item.ai_score !== undefined" class="hint">{{ scoreBreakdown(item) }}</text>
@@ -58,7 +70,7 @@
 import { ref, computed, watch } from 'vue'
 import { bridge } from '@/api/bridge'
 import { dealSummary } from '@/utils/project-deal-terms'
-import { introductionLabel, scoreBreakdown } from '@/utils/project-matchmaking'
+import { introductionLabel, scoreBreakdown, inferredLine } from '@/utils/project-matchmaking'
 
 const props = defineProps({ projects: { type: Array, default: () => [] } })
 const intros = ref([])
@@ -75,9 +87,12 @@ async function loadIntros() {
 }
 async function loadMatches() {
   const submitted = props.projects.filter((item) => item.status === 'submitted').slice(0, 3)
-  matchGroups.value = submitted.map((project) => ({ project, list: [], method: '', loading: true }))
+  matchGroups.value = submitted.map((project) => ({ project, list: [], method: '', inferred: null, loading: true }))
   await Promise.all(matchGroups.value.map(async (group) => {
-    try { const result = await bridge.projects.matches(group.project.id); group.list = result.list || []; group.method = result.method || '' } catch { group.list = [] } finally { group.loading = false }
+    try {
+      const result = await bridge.projects.matches(group.project.id)
+      group.list = result.list || []; group.method = result.method || ''; group.inferred = result.inferred || null
+    } catch { group.list = [] } finally { group.loading = false }
   }))
 }
 async function reload() { await Promise.all([loadIntros(), loadMatches()]) }
@@ -115,6 +130,14 @@ function answer(intro, decision) {
     }
   })
 }
+async function decide(group, decision) {
+  busyId.value = group.project.id
+  try {
+    await bridge.projects.decideInferred(group.project.id, decision)
+    toast(decision === 'confirm' ? '已写进项目信息' : '已忽略')
+    await loadMatches()
+  } catch (error) { toast(error.message || '操作失败') } finally { busyId.value = '' }
+}
 function openProject(item) { if (item?.public) uni.navigateTo({ url: `/pages/projects/detail?id=${encodeURIComponent(item.id)}` }) }
 function call(phone) { uni.makePhoneCall({ phoneNumber: phone, fail: () => copy(phone) }) }
 function copy(text) { uni.setClipboardData({ data: text, success: () => toast('已复制') }) }
@@ -136,6 +159,10 @@ function copy(text) { uni.setClipboardData({ data: text, success: () => toast('�
 .ai{font-size:25rpx;line-height:1.55;color:var(--brand)}
 .method{display:block;font-size:22rpx;color:var(--accent);margin-bottom:4rpx}
 .note{color:var(--ink)}
+.inferred{display:flex;flex-direction:column;gap:6rpx;margin:10rpx 0 6rpx;padding:18rpx;background:var(--paper-warm);border-radius:8rpx}
+.inferred-title{font-size:25rpx;font-weight:700;color:var(--ink)}
+.inferred-line{font-size:26rpx;color:var(--brand)}
+.tag{margin-left:10rpx;padding:2rpx 10rpx;font-size:20rpx;color:var(--accent);border:1rpx solid var(--accent);border-radius:6rpx}
 .contact{display:flex;flex-direction:column;gap:6rpx;padding:18rpx;background:var(--paper-warm);border-radius:8rpx;font-size:26rpx;color:var(--ink)}
 .link{color:var(--brand)}
 .buttons{display:flex;gap:14rpx;margin-top:8rpx}
