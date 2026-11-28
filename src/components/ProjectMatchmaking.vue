@@ -13,7 +13,7 @@
         <text class="meta">{{ cardMeta(intro.other) }}</text>
         <text v-if="intro.score" class="score">匹配度 {{ intro.score }}%</text>
         <text v-if="intro.reasons.length" class="reasons">{{ intro.reasons.join(' · ') }}</text>
-        <text v-if="intro.note" class="note">顾问说明：{{ intro.note }}</text>
+        <text v-if="intro.note" class="note">{{ intro.source === 'advisor' ? '顾问说明' : '对方留言' }}：{{ intro.note }}</text>
         <text v-if="intro.my_response === 'accepted'" class="hint">你已同意，等待对方确认。</text>
         <view v-else class="buttons">
           <button class="primary" :disabled="busyId === intro.id" @tap="answer(intro, 'accept')">同意对接</button>
@@ -63,12 +63,26 @@
         <button v-else class="secondary" :disabled="busyId === item.id" @tap="request(group.project, item)">申请对接</button>
       </view>
     </view>
+    <NoteComposer
+      v-model="composer.text"
+      :visible="composer.visible"
+      :loading="composer.loading"
+      :busy="composer.busy"
+      :source="composer.source"
+      :title="composer.item ? `向「${composer.item.title}」申请对接` : '申请对接'"
+      hint="留言会和申请一起发给对方。对方同意后，双方可以看到彼此的联系方式（昵称、手机号、邮箱）。"
+      placeholder="给对方的留言（可选，最多 300 字）"
+      confirm-text="发送申请"
+      @confirm="sendRequest"
+      @cancel="composer.visible = false"
+    />
   </view>
 </template>
 
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { bridge } from '@/api/bridge'
+import NoteComposer from '@/components/NoteComposer.vue'
 import { dealSummary } from '@/utils/project-deal-terms'
 import { introductionLabel, scoreBreakdown, inferredLine } from '@/utils/project-matchmaking'
 
@@ -99,20 +113,25 @@ async function reload() { await Promise.all([loadIntros(), loadMatches()]) }
 watch(() => props.projects.map((item) => `${item.id}:${item.status}`).join(','), reload, { immediate: true })
 defineExpose({ reload })
 
-function request(project, item) {
-  uni.showModal({
-    title: '申请对接',
-    content: `向「${item.title}」的项目方发起对接。对方同意后，双方可以看到彼此的联系方式（昵称、手机号、邮箱）。`,
-    success: async ({ confirm }) => {
-      if (!confirm) return
-      busyId.value = item.id
-      try {
-        const result = await bridge.projects.requestIntro(project.id, item.id)
-        toast(result.status === 'connected' ? '对接已建立' : '已发出申请，等待对方确认')
-        await reload()
-      } catch (error) { toast(error.message || '申请失败') } finally { busyId.value = '' }
-    }
-  })
+// 申请对接：先打开输入层并请 AI 起草留言，用户可修改或清空后发送；起草失败不影响申请。
+const composer = ref({ visible: false, loading: false, busy: false, text: '', source: '', project: null, item: null })
+async function request(project, item) {
+  composer.value = { visible: true, loading: true, busy: false, text: '', source: '', project, item }
+  try {
+    const draft = await bridge.projects.draftIntro(project.id, item.id)
+    if (composer.value.item?.id === item.id) Object.assign(composer.value, { text: draft.text || '', source: draft.source || '' })
+  } catch { /* 留空即可 */ } finally { composer.value.loading = false }
+}
+async function sendRequest(note) {
+  const { project, item } = composer.value
+  if (!project || !item) return
+  composer.value.busy = true
+  try {
+    const result = await bridge.projects.requestIntro(project.id, item.id, note)
+    composer.value.visible = false
+    toast(result.status === 'connected' ? '对接已建立' : '已发出申请，等待对方确认')
+    await reload()
+  } catch (error) { toast(error.message || '申请失败') } finally { composer.value.busy = false }
 }
 function answer(intro, decision) {
   const accept = decision === 'accept'

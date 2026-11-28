@@ -126,6 +126,8 @@ export const bridge = {
     requestIntro: adapt(() => projectMock.requestIntro(), (id, targetId, note) => http.post(`/projects/${encodeURIComponent(id)}/introductions`, { target_project_id: targetId, note })),
     introductions: adapt(() => projectMock.introductions(), () => http.get('/projects/introductions/mine')),
     respondIntro: adapt(() => projectMock.requestIntro(), (id, decision) => http.put(`/projects/introductions/${encodeURIComponent(id)}/respond`, { decision })),
+    draftIntro: adapt(() => projectMock.draftIntro(), (id, targetId) => http.post(`/projects/${encodeURIComponent(id)}/introductions/draft`, { target_project_id: targetId })),
+    adminDraftIntro: adapt(() => projectMock.draftIntro(), (a, b) => http.post('/projects/admin/introductions/draft', { project_a: a, project_b: b })),
     decideInferred: adapt(() => projectMock.decideInferred(), (id, decision) => http.put(`/projects/${encodeURIComponent(id)}/inferred-terms`, { decision })),
     adminProjects: adapt(() => ({ list: [] }), (q) => http.get('/projects/admin/projects', q ? { q } : {})),
     adminMatches: adapt(() => ({ list: [] }), (id) => http.get(`/projects/admin/${encodeURIComponent(id)}/matches`, { ai: 1 })),

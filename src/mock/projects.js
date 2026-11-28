@@ -14,6 +14,7 @@ export const projectMock = {
   ask() { throw new Error('预览模式暂不提交咨询') },
   matches() { return { list: [], method: '预览模式不连接真实项目' } },
   decideInferred() { return { ok: true, applied: [] } },
+  draftIntro() { return { text: '预览模式：这里会显示 AI 起草的留言，可以修改后再发送。', source: 'template' } },
   introductions() { return { list: [] } },
   requestIntro() { throw new Error('预览模式暂不发起对接') }
 }
