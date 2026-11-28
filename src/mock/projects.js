@@ -11,5 +11,8 @@ export const projectMock = {
   recommendations() { return { list: [], method: '预览模式不连接真实社群' } },
   publicList() { return { list: [], total: 0 } },
   publicDetail() { throw new Error('预览模式暂无公开咨询') },
-  ask() { throw new Error('预览模式暂不提交咨询') }
+  ask() { throw new Error('预览模式暂不提交咨询') },
+  matches() { return { list: [], method: '预览模式不连接真实项目' } },
+  introductions() { return { list: [] } },
+  requestIntro() { throw new Error('预览模式暂不发起对接') }
 }

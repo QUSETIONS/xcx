@@ -4,7 +4,8 @@
 
 const ACTIONABLE_LINK_TYPES = new Set([
   'lead', 'deal', 'deal_task', 'deal_meeting', 'proposal',
-  'referral', 'friends', 'demand', 'order'
+  'referral', 'friends', 'demand', 'order',
+  'project', 'project_intro', 'project_matches'
 ])
 
 const CONTEXT_MAP = {
@@ -16,7 +17,10 @@ const CONTEXT_MAP = {
   deal_meeting: '项目会议需要查看或确认',
   deal: '项目协作室有新的动态',
   demand: '需求状态发生了变化',
-  order: '订单状态发生了变化'
+  order: '订单状态发生了变化',
+  project: '有与你项目相关的新动态',
+  project_intro: '有项目对接等待你确认',
+  project_matches: '平台为你的项目找到了匹配项目'
 }
 
 const ICON_MAP = {
@@ -48,6 +52,8 @@ export function messageActionLabel(item) {
   if (linkType === 'proposal' || item?.type === 'proposal') return '处理提案'
   if (linkType === 'referral' || linkType === 'friends') return '查看申请'
   if (linkType === 'lead' || item?.type === 'lead') return '查看对接'
+  if (linkType === 'project_intro' || linkType === 'project_matches') return '查看对接'
+  if (linkType === 'project') return '查看项目'
   if (linkType === 'deal_task') return '处理待办'
   if (linkType === 'deal_meeting') return '查看日程'
   if (linkType === 'deal' || item?.type === 'deal') return '进入项目'
@@ -161,6 +167,8 @@ export function resolveMessageTargetUrl(item) {
   if (linkType === 'product' && linkId) return `/pages/mall/detail?id=${encodeURIComponent(linkId)}`
   if (linkType === 'order' && linkId) return `/pages/order/index?id=${encodeURIComponent(linkId)}`
   if (linkType === 'lead' && linkId) return '/pages/deals/index'
+  if (linkType === 'project' && linkId) return `/pages/projects/detail?id=${encodeURIComponent(linkId)}`
+  if (linkType === 'project_intro' || linkType === 'project_matches') return '/pages/projects/index'
 
   // 兼容旧通知：旧数据没有 link_type，保留原来的可用跳转。
   if (item?.type === 'lead' && linkId) return '/pages/deals/index'

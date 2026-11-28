@@ -1,6 +1,7 @@
 <template>
   <view class="project-page">
     <view class="hero"><text class="eyebrow">PROJECT · COLLABORATION</text><text class="title">把合作项目讲清楚</text><text class="subtitle">先填核心信息，补充资料和公开范围由你决定。</text></view>
+    <ProjectMatchmaking v-if="submittedProjects.length" :projects="submittedProjects" />
     <view class="progress"><view v-for="n in 4" :key="n" class="progress-segment" :class="{ active: n <= step }" /></view>
     <view class="step-line"><text>第 {{ step }} / 4 步</text><text>{{ statusText }}</text></view>
 
@@ -63,6 +64,7 @@ import { ENV } from '@/utils/env'
 import { hasStoredAccessToken } from '@/utils/session'
 import { publicFingerprint, needsPublicConsent, confirmProjectWithdraw } from '@/utils/project-consent'
 import { DEAL_TYPE_OPTIONS, REVENUE_OPTIONS, PROFIT_OPTIONS, AUDIENCE_OPTIONS, dealSummary, optionIndex } from '@/utils/project-deal-terms'
+import ProjectMatchmaking from '@/components/ProjectMatchmaking.vue'
 const step = ref(1), busy = ref(false), organizing = ref(false), showMy = ref(false), publicConfirmed = ref(false)
 const projectId = ref(''), statusText = ref('尚未保存'), aiSuggestion = ref(null), recommendations = ref([]), myProjects = ref([]), matching = ref(false), matchMethod = ref('可解释规则匹配')
 const goalOptions = [{ key: 'industry', label: '产业协作' }, { key: 'capital', label: '投资融资' }, { key: 'channel', label: '渠道客户' }, { key: 'technology', label: '技术产品' }, { key: 'talent', label: '人才团队' }, { key: 'supply', label: '供应链' }, { key: 'place', label: '城市落地' }]
@@ -76,6 +78,7 @@ const visibilityOptions = [{ key: 'private', label: '仅自己可见', desc: '�
 const form = reactive({ title: '', summary: '', industry: '', city: '', goals: [], needs: '', offers: '', stage: '', company_name: '', visibility: 'private', match_opt_in: false, consultation_question: '', expected_range: 'withheld', financing_range: 'withheld', invested_range: 'withheld', capital_note: '', audience: 'members', deal_type: '', revenue_band: '', profit_band: '' })
 let timer = null, hydrated = false, submitting = false
 const loadedSubmitted = ref(false)
+const submittedProjects = computed(() => myProjects.value.filter((item) => item.status === 'submitted'))
 const savedPublicFingerprint = ref('')
 const requiresPublicConsent = computed(() => needsPublicConsent(form, savedPublicFingerprint.value))
 const toast = (title) => uni.showToast({ title, icon: 'none' })
